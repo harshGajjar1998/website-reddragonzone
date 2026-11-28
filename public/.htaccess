@@ -20,7 +20,7 @@ ErrorDocument 404 /404.html
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
     # Inline scripts/styles: Next's static export and the desktop-zoom snippet in layout.tsx.
     # Images and forms reach the CMS on its own domain (https:).
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; frame-src 'self' https://www.youtube-nocookie.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; media-src 'self' https:; frame-src 'self' https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
     # Pages change on every CMS publish: always re-check them
     <FilesMatch "\.(html|txt)$">
         Header set Cache-Control "no-cache"

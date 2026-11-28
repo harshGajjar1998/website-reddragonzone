@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { SocialPost } from "@/data/social";
+import { embedUrl, type SocialPost } from "@/data/social";
 import { Chevron, ExternalIcon, PlatformIcon, PlayIcon } from "./icons";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -12,14 +12,16 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * Figma "Social wall / Immersive post" (1440×900): the post on a dark stage, its story on the right
  * (publisher, title, caption, "View on <platform>", three more posts, previous/next with "01 / 05").
  *
- * Until the audience is confirmed (PENDING-TASKS D4) nothing loads from Instagram, TikTok or YouTube:
- * a post with a self-hosted MP4 plays here; any other shows its cover, and play opens the original.
+ * The post plays here as soon as it opens: a self-hosted MP4 in our own player, otherwise the platform's
+ * player (YouTube, TikTok or Instagram). Nothing loads from the platforms until a post is opened; the wall
+ * shows self-hosted covers. A link we can't embed shows its cover, and play opens the original.
  */
 export default function SocialPostViewer({ posts, start, onClose }: { posts: SocialPost[]; start: number; onClose: () => void }) {
   const [index, setIndex] = useState(start);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const count = posts.length;
   const post = posts[index];
+  const embed = post.video ? null : embedUrl(post);
   const go = (i: number) => setIndex((i + count) % count);
   const more = Array.from({ length: Math.min(3, count - 1) }, (_, k) => (index + k + 1) % count);
 
@@ -66,6 +68,15 @@ export default function SocialPostViewer({ posts, start, onClose }: { posts: Soc
               autoPlay
               playsInline
               className="aspect-[9/16] h-full max-w-full rounded-[6px] bg-black object-contain"
+            />
+          ) : embed ? (
+            <iframe
+              key={embed}
+              src={embed}
+              title={`${post.title} (${post.platform} player)`}
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write"
+              allowFullScreen
+              className="aspect-[9/16] h-full max-w-full rounded-[6px] border-0 bg-black"
             />
           ) : (
             <a
