@@ -81,6 +81,9 @@ export type GalleryImage = {
   crop?: Art["crop"];
 };
 
+/** A colour swatch: its photo (`image`) and up to 3 more photos in that colour (`gallery`). */
+export type ProductColour = { name: string; hex: string; image?: GalleryImage; gallery?: GalleryImage[] };
+
 /**
  * A version in the product page's model switcher: a link to its own page, or (no `href`) its own
  * name, photos and colours shown on this page when picked.
@@ -90,7 +93,7 @@ export type ProductModule = {
   href?: string;
   name?: string;
   gallery?: GalleryImage[];
-  colors?: { name: string; hex: string; image?: GalleryImage }[];
+  colors?: ProductColour[];
 };
 
 export type ProductFeature = {
@@ -169,7 +172,7 @@ export type GamingProduct = {
   gallery?: GalleryImage[];
   modules?: ProductModule[];
   /** image: the photo shown first in the gallery while this colour is picked */
-  colors?: { name: string; hex: string; image?: GalleryImage }[];
+  colors?: ProductColour[];
   details?: { title: string; body: string }[];
   /** In the Box list from the CMS, one item per line */
   inBox?: string[];

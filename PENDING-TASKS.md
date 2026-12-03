@@ -5,24 +5,49 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 (`3223:4652`), last read 2026-11-26 (newest node 3367). The Figma MCP Starter limit is used up; read the local copy
 `Figma/Red Dragonzone V1.fig/` instead (how: memory note `redragon-figma`).
 
-## Next: CMS deploy to staging, then live steps
-- Committed and pushed 2026-11-26 (both repos, feature/cms-integration). The website push started its deploy.
-- [x] CMS deployed to staging (5eed263); `products:link-modules` run on staging: 150 products saved, only 5 link
-  to another product (BM-4131/BM-4235, M690, K732WLB, K526SP, K769OFL); 220 versions have no page of their own.
-- [x] D8 = (a) on-page version switch (owner, 2026-11-26), built. Website:
-  `src/components/gaming/ProductOverview.tsx`, `src/components/product/ProductLightbox.tsx`, `src/data/gaming.ts`,
-  `src/lib/cms/{api,index}.ts`, `docs/change-requests/2026-11-26-product-version-switch.md`. CMS:
-  `backend/app/Content/{Schema,ImageSpecs,ModuleLinks}.php`, `backend/app/Import/LiveSite.php`,
-  `docs/change-requests/2026-11-26-product-versions.md`.
-- [x] Committed (website 7c3541e, CMS 3ce7f10), CMS deployed, versions imported on staging 2026-11-26: 144 products,
-  833 photos copied (811 kept at the old 482 x 320 size; log `storage/logs/import-2026-11-25-225529.txt`).
-- [ ] Ask the client for HD photos of the versions (export photos are 482 x 320); HD exists for 54 of 597 versions.
-- [ ] Product test (`reddragon-cms/docs/testing/`): run 3 = 611 of 665 pass, no old-site dependency (T10 = 0). Left: 28 products with 5+ versions (client decision, Versions Decision sheet), 23 empty content, 10 new-only products without photos, 4 version details, 2 empty drafts; 54 low-res (HD request xlsx). Next: send both workbooks to the client.
-- [ ] Production (AWS): copy manuals/drivers to our storage (`import:live-site … --only=firmware --files=all`, ~9.3 GB) before the old site goes offline, then **publish** the firmware entries (the import saves drafts) and run `products:tag-filters`. Staging done 2026-11-27: 1250 files copied and published, live on the site; import cache cleared (CMS 193919c, 559ddab). Checked 2026-11-28: 3 Google Drive drivers (7 products) were Drive preview pages, now the real zips; GB-82 manual removed (old link was an address). Left: K753-RGB-M driver is an online web driver on 30112cz.redragonzone.com (ask the client for a file). On production, Drive links need the same fix (see the CMS change request).
-- [x] Filter tags from specs on staging (CMS 31e2425, `products:tag-filters`): 480 products tagged, 14 typed. Products with nothing to filter: 62 → 40 (30 mouse pads with no data, 10 combos whose specs don't say wired/wireless: ask the client). Offered: proper filters for Connectivity-only categories (PC components, speakers, content creation, gamer room); 194 of 218 gaming keyboards have no switch colour.
-  The `mediaBg` images are 1920 x 515 dark banners, not usable as gallery tiles.
+## Next
+- [ ] **Production (AWS), before the old site goes offline:**
+  - Copy the manuals and drivers: `import:live-site … --only=firmware --files=all` (~9.3 GB; it resumes if the host
+    stops it).
+  - Publish the firmware entries (the import saves drafts).
+  - Fix Google Drive links: the copy saves Drive's preview page. Check `media.mime = 'text/html'` under `downloads/`
+    (see the CMS change request `2026-11-27-firmware-copy-resume.md`).
+  - Run `products:name-colours` and `products:tag-filters`.
+  - Needs `deploy/aws` first (see Hosting).
+- [ ] **Send the client** both workbooks (`reddragon-cms/docs/testing/`): `Redragon-Product-Test-Results.xlsx` (run 3:
+  611 of 665 pass) and `Redragon-HD-Photo-Request.xlsx`. Ask for:
+  - how to show the 28 products with 5+ versions (Versions Decision sheet);
+  - HD photos: 54 products are low-res, and only 54 of 597 versions have HD;
+  - content for 23 products with empty fields, and photos for the 10 new-only products;
+  - details for 4 versions;
+  - size and type for the 30 mouse pads (the old site had only model numbers);
+  - wired or wireless for 10 combos;
+  - a driver file for VENOM K753-RGB-M (now an online web driver on 30112cz.redragonzone.com, an old-site server);
+  - whether the 3D CAD "drivers" for GW911 and GM96 (`.stp`) should stay;
+  - the 2 empty drafts: delete or fill;
+  - HD colour photos: on 2026-12-03, 814 of 822 colours got the old site's photo (mostly 432–482 px; CMS 06bdb3f,
+    `import:live-site … --only=colours`). 8 colours have no photo on the old site.
+- [ ] The old site has 5 products not yet in the CMS (fresh export `reddragon-live-export-2026-12-03`, 658 products).
+- [ ] Offered: proper filters for the Connectivity-only categories (PC components, speakers, content creation, gamer
+  room; 120 products filter only by "Type"). 194 of 218 gaming keyboards have no switch colour in their specs.
 - [ ] Set `META_OEMBED_TOKEN` on the CMS server for Instagram covers (optional).
+
 Not to commit: `Figma/`, `UI-Errors/`, `docs/change-requests/2026-11-24-figma-design-update.md` (another session's).
+
+## Done (2026-11-26 → 28)
+- **Version switch (D8 a):** built and deployed. 144 products have versions; 833 photos were copied, most at the old
+  482 x 320 size.
+- **Pagination:** keeps your place (no jump to the top).
+- **Page tops:** breadcrumbs are smaller, and long product titles step down in size, so neither runs into the hero
+  image (website c9ce2dc).
+- **Product test:** run 3 shows nothing loading from the old site (T10 = 0).
+- **Staging data:**
+  - 542 colours named;
+  - version labels fixed, and 43 empty galleries filled with small photos;
+  - manuals and drivers: 1,249 copied, published and checked, with the Drive files replaced by the real zips;
+  - 480 products got filter tags from their specs, and 14 a product type. Products with nothing to filter on went
+    from 62 to 40.
+- **CMS commits:** 193919c, 559ddab, 31e2425, 8685a64.
 
 ## Done (2026-11-25 → 26)
 - All 662 CMS products and 15 categories are on the site. Category filters work for imported products: text matching,
@@ -83,14 +108,28 @@ Not to commit: `Figma/`, `UI-Errors/`, `docs/change-requests/2026-11-24-figma-de
 - [ ] C5 Image slot sizes (ImageSpecs) and visual-editor support for every new image and block above.
 - [ ] C6 Editor guide chapters for the quiz, social posts, compare page and colour photos.
 - [x] U7.5 Landing pages: "Product launch" and "Promotion" templates built from existing website sections
-  (done 2026-11-26, not committed: `reddragon-cms/docs/change-requests/2026-11-26-landing-pages.md`,
+  (done 2026-11-26, committed and deployed: `reddragon-cms/docs/change-requests/2026-11-26-landing-pages.md`,
   `docs/change-requests/2026-11-26-landing-pages.md`).
-- [x] Homepage "Discard changes" (done 2026-11-26, not committed: `reddragon-cms/docs/change-requests/2026-11-26-homepage-discard.md`).
+- [x] Team product list (1007) checked and missing specs, In the box and typos filled on staging, 2026-11-27
+  (`reddragon-cms/docs/change-requests/2026-11-27-product-details-from-team-list.md`). 367 issues left for the team:
+  `reddragon-cms/docs/products/Product-check-2026-11-27.xlsx`.
+- [x] Product form: "Product Details panel" section laid out as on the website, with a live preview; the unused
+  "Key specifications" list removed. Website "In the Box" now shows the CMS list. Committed and deployed 2026-11-27
+  (`reddragon-cms/docs/change-requests/2026-11-27-product-form-like-website.md`,
+  `docs/change-requests/2026-11-27-in-the-box-list.md`).
+- [ ] Owner: check the product form on staging (e.g. CASTOR PRO K631RGB-PRO-P → Product Details panel) against
+  its product page.
+- [x] Homepage "Discard changes" (done 2026-11-26, committed and deployed: `reddragon-cms/docs/change-requests/2026-11-26-homepage-discard.md`).
+- **Planned (owner, 2026-11-28): spec masters inside the CMS.** Master tables (spec groups, specs, options, category
+  templates, box items, colours); product values stay JSON keyed by master keys; versions and colours each with SKU and
+  their own photos; filters from specs. Decisions taken; masters draft for approval:
+  `reddragon-cms/docs/masters/Redragon-Spec-Masters-DRAFT.xlsx` (approved 2026-11-28). Step 2 done and deployed
+  2026-11-29 (CMS 1cd593b; masters loaded on staging; `2026-11-28-spec-masters-step-2.md`). Owner: check
+  Catalogue → Specifications on staging. Next: step 3 product form inputs. Plan:
+  `reddragon-cms/docs/change-requests/2026-11-28-spec-masters-in-cms.md`. Standalone catalogue plan on hold.
 - **Next phase release:** U7.3 review and scheduling: Send for review, field-by-field changes, Send back, publish at a
   set time. Deferred by the owner on 2026-11-26. Until then, the Dashboard's "Not published yet" list shows drafts
   waiting for an Editor.
-- Content for the client team: add "Photo in this colour" to each colour (119 products have several colours), and
-  rename colours that are only hex codes (e.g. "#615C5C").
 
 ## Hosting and deploys
 - [ ] Faster deploys: pack changed files into one archive and upload over SSH (~1 min instead of ~30 for code

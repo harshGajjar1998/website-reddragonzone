@@ -80,9 +80,9 @@ export type CmsProduct = {
   modules: {
     label: Str; url: Str;
     /** A version without a page of its own: shown on this page when picked */
-    name?: Str; gallery?: { image: Str; alt: Str }[]; colors?: { name: Str; hex: Str; image?: Str; image_alt?: Str }[];
+    name?: Str; gallery?: { image: Str; alt: Str }[]; colors?: { name: Str; hex: Str; image?: Str; image_alt?: Str; gallery?: { image: Str; alt: Str }[] }[];
   }[];
-  colors: { name: Str; hex: Str; image?: Str; image_alt?: Str }[];
+  colors: { name: Str; hex: Str; image?: Str; image_alt?: Str; gallery?: { image: Str; alt: Str }[] }[];
   details: { title: Str; body: Str }[];
   features_description: Str;
   features_image: Str;

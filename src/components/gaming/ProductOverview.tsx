@@ -6,16 +6,19 @@ import { useRef, useState } from "react";
 import ProductActions from "@/components/product/ProductActions";
 import ProductLightbox from "@/components/product/ProductLightbox";
 import ProductPointers from "@/components/product/ProductPointers";
-import { categoryHref, rangeOf, type GalleryImage, type GamingCategory, type GamingProduct, type ProductModule } from "@/data/gaming";
+import { categoryHref, rangeOf, type GalleryImage, type GamingCategory, type GamingProduct, type ProductColour, type ProductModule } from "@/data/gaming";
 
 /**
- * The gallery with the picked colour's photo in the first cell. The number of cells stays the same
- * (fixed layout): the photo replaces its own copy if the gallery has one, else the first picture.
+ * The gallery with the picked colour's photos in the first cells (its photo, then its other photos), followed
+ * by the rest of the gallery. The number of cells stays the same (fixed layout) unless the colour has more
+ * photos than the gallery has cells; copies already in the gallery aren't shown twice.
  */
-function withColour(gallery: GalleryImage[], image?: GalleryImage): GalleryImage[] {
-  if (!image) return gallery;
-  const rest = gallery.filter((g) => g.src !== image.src);
-  return [{ ...image, bg: gallery[0]?.bg }, ...rest].slice(0, Math.max(gallery.length, 1));
+function withColour(gallery: GalleryImage[], colour?: ProductColour): GalleryImage[] {
+  const own = [colour?.image, ...(colour?.gallery ?? [])].filter((g): g is GalleryImage => !!g);
+  if (!own.length) return gallery;
+  const srcs = new Set(own.map((g) => g.src));
+  const rest = gallery.filter((g) => !srcs.has(g.src));
+  return [...own.map((g) => ({ ...g, bg: gallery[0]?.bg })), ...rest].slice(0, Math.max(gallery.length, own.length, 1));
 }
 
 /**
@@ -135,12 +138,12 @@ export default function ProductOverview({
   const baseGallery: GalleryImage[] = version?.gallery ??
     product.gallery ?? [{ ...product.image, alt: product.image.alt || product.name }];
   const colors = version?.colors ?? product.colors ?? [];
-  const gallery = withColour(baseGallery, colors[color]?.image);
+  const gallery = withColour(baseGallery, colors[color]);
   const carousel = useRef<HTMLUListElement>(null);
   const pickColor = (i: number) => {
     setColor(i);
-    // Phone carousel: bring the colour's photo (now first) into view
-    if (colors[i]?.image) carousel.current?.scrollTo({ left: 0, behavior: "smooth" });
+    // Phone carousel: bring the colour's photos (now first) into view
+    if (colors[i]?.image || colors[i]?.gallery?.length) carousel.current?.scrollTo({ left: 0, behavior: "smooth" });
   };
   const pickVersion = (i: number) => {
     setPicked(i === current ? null : i);

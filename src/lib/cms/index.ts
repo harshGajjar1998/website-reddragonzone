@@ -243,13 +243,17 @@ function category(c: CmsCategory, dims: Dims): GamingCategory {
 }
 
 function product(p: CmsProduct, dims: Dims, downloads?: DownloadGroup[]): GamingProduct {
-  // Same slot as the gallery: picking a colour shows its photo in the first cell
+  // Same slot as the gallery: picking a colour shows its photos in the first cells
   const colorsOf = (list: CmsProduct["colors"], owner: string) =>
-    list.map(({ name, hex, image, image_alt }) => ({
-      name,
-      hex,
-      ...(image ? { image: { src: image, ...(layout("product.gallery", image) ?? dims(image)), alt: image_alt || `${owner} ${name}` } } : {}),
-    }));
+    list.map(({ name, hex, image, image_alt, gallery }) => {
+      const more = (gallery ?? []).filter((g) => g.image).map((g) => ({ src: g.image, ...(layout("product.gallery", g.image) ?? dims(g.image)), alt: g.alt || `${owner} ${name}` }));
+      return {
+        name,
+        hex,
+        ...(image ? { image: { src: image, ...(layout("product.gallery", image) ?? dims(image)), alt: image_alt || `${owner} ${name}` } } : {}),
+        ...(more.length ? { gallery: more } : {}),
+      };
+    });
   const main = p.images[0] ?? "";
   const smallArt = layout("product.small", main);
   const largeArt = layout("product.large", main);
