@@ -62,7 +62,7 @@ const DEFAULTS: Partial<Record<keyof Slots, Omit<Placement, "width" | "height">>
   // 560×560 inside the category hero frame (see FRAMES)
   "category.hero": { box: { left: 800, top: 64, w: 560, h: 560 }, fit: "contain", preload: true },
   "category.spotlight": { box: { left: 766, top: 47, w: 594, h: 594 }, fit: "contain", shadow: "drop-office-spotlight", preload: true },
-  "showcase.card": { box: { left: 0, top: 40, w: 416, h: 416 }, fit: "contain" },
+  "showcase.card": { box: { left: 24, top: 104, w: 368, h: 256 }, fit: "contain" },
   featuredGrid: { box: { left: 10.69, top: 27.79, w: 149.63, h: 149.63 }, fit: "contain" },
   officeMobileTile: { box: { right: 0, top: 10, w: 180, h: 180 }, fit: "contain" },
 };
@@ -72,16 +72,18 @@ const DEFAULTS: Partial<Record<keyof Slots, Omit<Placement, "width" | "height">>
    fixed, padded frame inside the section and never touches or crosses
    its edges. Any placement (designed or default) is scaled down and
    moved to fit its slot's frame. Coordinates are px in the section.
-   Slots without a frame (slider tiles, cards) crop inside their own
+   Slots without a frame (category slider tiles) crop inside their own
    clipped tile by design.
    ------------------------------------------------------------------ */
-type Frame = { left: number; top: number; w: number; h: number };
+type Frame = { left: number; top: number; w: number; h: number; /** centre horizontally too */ centerX?: boolean };
 
 const FRAMES: Partial<Record<keyof Slots, Frame>> = {
   // 1440×688 gaming category hero: right column, 64px top/bottom, 80px right
   "category.hero": { left: 720, top: 64, w: 640, h: 560 },
   // 1440×688 office category spotlight: right of the 556px copy column, 48px top/bottom
   "category.spotlight": { left: 700, top: 48, w: 660, h: 592 },
+  // 416×384 special-page feature card: below the title and text, 24px from the sides and bottom
+  "showcase.card": { left: 24, top: 104, w: 368, h: 256, centerX: true },
 };
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
@@ -95,7 +97,9 @@ export function fitToFrame<T extends Placement>(art: T, frame: Frame): T {
   const s = Math.min(1, frame.w / ow, frame.h / oh);
   const w = ow * s;
   const h = oh * s;
-  const left = clamp(box.left + (ow - w) / 2, frame.left, frame.left + frame.w - w);
+  const left = frame.centerX
+    ? frame.left + (frame.w - w) / 2
+    : clamp(box.left + (ow - w) / 2, frame.left, frame.left + frame.w - w);
   return {
     ...art,
     box: { left, top: frame.top + (frame.h - h) / 2, w: box.w * s, h: box.h * s },

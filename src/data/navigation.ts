@@ -105,4 +105,6 @@ export type ChromeContent = {
   community: Community | null;
   /** Settings & SEO logos; each is drawn in a fixed box (object-contain), so a new file can't move the layout */
   logos: { main: string; gaming: string; office: string; footer: string };
+  /** CMS Settings › Product cards: the dragon watermark on gaming cards (hidden with data-card-watermark="off" on <html>) */
+  cardWatermark: boolean;
 };

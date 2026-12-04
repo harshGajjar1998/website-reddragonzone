@@ -17,7 +17,7 @@ export default function EliteClubNewsletter() {
           <div className="absolute inset-0 -z-10 bg-[#1a1a1a]/95" />
 
           <div className="flex flex-col items-center gap-2 text-center">
-            <p className="font-lexend-giga text-[10px] font-bold uppercase tracking-[2px] text-crimson lg:text-[12px]">
+            <p className="font-lexend-giga text-[11px] font-bold uppercase tracking-[2px] text-crimson lg:text-[12px]">
               REDRAGON ELITE CLUB
             </p>
             <h2 className="font-lexend-exa text-[25px] font-extrabold text-white lg:text-[32px]">Join the Red Dragonezone</h2>

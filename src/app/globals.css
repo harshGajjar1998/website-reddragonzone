@@ -139,6 +139,11 @@ body {
   }
 }
 
+/* CMS Settings › Product cards: dragon watermark switched off */
+[data-card-watermark="off"] .card-watermark {
+  display: none;
+}
+
 /* Mobile hello-bar ticker */
 @keyframes marquee {
   from {

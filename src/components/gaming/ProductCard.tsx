@@ -69,8 +69,8 @@ export default function ProductCard({ product, size }: { product: GamingProduct;
             <Image src="/brand/redragon-logo-office.png" alt="" fill sizes="108px" className="object-cover opacity-5" />
           </span>
         ) : (
-          /* Dragon watermark (227×150, 10% opacity) in the bottom-right corner */
-          <span aria-hidden className={`absolute right-0 bottom-0 h-[150px] w-[227px] ${reveal}`}>
+          /* Dragon watermark (227×150, 10% opacity) in the bottom-right corner; CMS Settings can hide it */
+          <span aria-hidden className={`card-watermark absolute right-0 bottom-0 h-[150px] w-[227px] ${reveal}`}>
             <Image src="/images/gaming/dragon-watermark.png" alt="" fill sizes="227px" className="object-cover opacity-10" />
             <span className="absolute inset-0 bg-[rgba(238,238,238,0.2)]" />
           </span>

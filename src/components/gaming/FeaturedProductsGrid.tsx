@@ -15,25 +15,25 @@ const toMobileCard = (card: FeaturedCard): MobileFeaturedCard => {
   };
 };
 
-/** 171×205 mobile card (Figma "Frame 130" … "Frame 140"). */
+/**
+ * Mobile card (Figma "Frame 130" … "Frame 140", 171×205). Stacked areas that never overlap: name (2 lines max),
+ * a photo slot the render is fitted inside, and the description beside the arrow. Text is 12/11px (Figma 10px
+ * was below phone reading size), so the card is a little taller than the frame.
+ */
 function MobileCard({ card }: { card: MobileFeaturedCard }) {
   return (
     <li>
-      <Link href={card.href} className="relative block h-[205px] overflow-hidden bg-[#f6f6f6]">
-        <ArtImage art={{ ...card.image, sizes: "45vw" }} />
-        <h3 className="absolute left-[9px] top-[9px] w-[121px] font-lexend text-[10px] font-medium uppercase leading-[1.2] tracking-[-0.1px] text-ink">
-          {card.name}
-        </h3>
-        <p className="absolute left-[9px] top-[181px] w-[116px] -translate-y-1/2 font-lexend text-[10px] font-light capitalize leading-[1.2] tracking-[0.6px] text-ink/75">
-          {card.description}
-        </p>
-        <Image
-          src="/icons/arrow-circle-right.svg"
-          alt=""
-          width={20}
-          height={20}
-          className="absolute right-[12px] top-[171px] size-5"
-        />
+      <Link href={card.href} className="flex h-[232px] flex-col overflow-hidden bg-[#f6f6f6] p-2.5">
+        <h3 className="line-clamp-2 min-h-[2.4em] font-lexend text-[12px] font-medium uppercase leading-[1.2] text-ink">{card.name}</h3>
+        <span className="relative mt-1 min-h-0 flex-1">
+          <Image src={card.image.src} alt={card.image.alt ?? ""} fill sizes="45vw" className="object-contain" />
+        </span>
+        <span className="mt-1.5 flex items-center gap-2">
+          <span className="line-clamp-2 min-w-0 flex-1 font-lexend text-[11px] font-light capitalize leading-[1.2] tracking-[0.3px] text-ink/75">
+            {card.description}
+          </span>
+          <Image src="/icons/arrow-circle-right.svg" alt="" width={20} height={20} className="size-5 shrink-0" />
+        </span>
       </Link>
     </li>
   );
@@ -49,7 +49,7 @@ function MobileHeroCard({ card }: { card: MobileFeaturedCard }) {
       <h3 className="absolute left-[21px] top-[22px] font-lexend text-[17.4px] font-medium uppercase leading-[1.2] tracking-[-0.17px] text-ink">
         {card.name}
       </h3>
-      <p className="absolute bottom-[34px] left-[21px] w-[250px] font-lexend text-[10.4px] font-light capitalize leading-[1.25] tracking-[0.63px] text-ink/75">
+      <p className="absolute bottom-[34px] left-[21px] w-[250px] font-lexend text-[12px] font-light capitalize leading-[1.25] tracking-[0.4px] text-ink/75">
         {card.description}
       </p>
       <Image src="/icons/arrow-circle-right.svg" alt="" width={40} height={40} className="absolute bottom-[28px] right-[18px] size-10" />

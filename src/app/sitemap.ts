@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/contact-us/",
     "/blog/",
     "/press-and-awards/",
+    "/find-your-gear/",
     ...gaming.categories.map((c) => `/gaming/${c.slug}/`),
     ...office.categories.map((c) => `/office/${c.slug}/`),
     ...[...gaming.products, ...office.products].map((p) => `/${p.range ?? "gaming"}/${p.category}/${p.slug}/`),

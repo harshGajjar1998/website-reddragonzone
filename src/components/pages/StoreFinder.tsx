@@ -333,7 +333,7 @@ function OnlineCard({ store }: { store: OnlineStore }) {
           <div className="min-h-[37px]">
             {store.categories && (
               <>
-                <p className="font-lexend-deca text-[10px] font-semibold uppercase leading-3 text-[#6a6e74]">Explore products</p>
+                <p className="font-lexend-deca text-[11px] font-semibold uppercase leading-3 text-[#6a6e74]">Explore products</p>
                 <p className="mt-2.5 font-lexend-deca text-[12px] font-medium leading-[15px] whitespace-pre text-[#17191c]">
                   {store.categories.join("  ·  ")}
                 </p>

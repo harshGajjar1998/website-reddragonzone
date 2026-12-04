@@ -140,6 +140,8 @@ export type CmsBundle = {
       contact_phone?: Str;
       contact_email?: Str;
       social: Record<string, Str>;
+      /** Dragon watermark on gaming product cards; missing = on */
+      card_watermark?: boolean;
     };
     announcement: { tag: Str; text: Str; cta_text: Str; cta_url: Str } | null;
     navigation: { header: CmsMenuItem[]; footer: { id: Str; title: Str; links: { label: Str; url: Str }[] }[] };

@@ -44,6 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${fontVariables} h-full antialiased`}
       data-scroll-behavior="smooth"
+      data-card-watermark={chrome.cardWatermark ? undefined : "off"}
       suppressHydrationWarning
     >
       <head>
