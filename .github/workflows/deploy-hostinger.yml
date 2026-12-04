@@ -60,6 +60,27 @@ jobs:
           </IfModule>
           HT
 
+      # Staging lock: when the repo variable STAGING_ALLOW_IPS is set (space-separated IPv4 addresses), only those
+      # addresses can open the site; everyone else gets 403. Clear the variable to reopen it on the next deploy.
+      - name: Staging IP lock
+        if: ${{ vars.STAGING_ALLOW_IPS != '' }}
+        env:
+          ALLOW: ${{ vars.STAGING_ALLOW_IPS }}
+        run: |
+          {
+            echo "# STAGING IP LOCK: only these addresses may open the site (repo variable STAGING_ALLOW_IPS)."
+            echo "<IfModule mod_rewrite.c>"
+            echo "RewriteEngine On"
+            for ip in $ALLOW; do echo "RewriteCond %{REMOTE_ADDR} !^${ip//./[.]}\$"; done
+            echo "RewriteRule ^ - [F,L]"
+            echo "</IfModule>"
+            echo "# END STAGING IP LOCK"
+            echo
+            cat out/.htaccess
+          } > out/.htaccess.new
+          mv out/.htaccess.new out/.htaccess
+          head -8 out/.htaccess
+
       - name: Upload over FTPS (changed files only)
         env:
           FTP_HOST: ${{ vars.FTP_HOST }}
