@@ -44,7 +44,7 @@ export default function FeaturedHero({
     <section className="relative hidden overflow-hidden bg-silver lg:block">
       <div className="page-frame h-[688px]">
         {/* Spotlight panel – bleeds to the viewport edge above 1440px */}
-        <div className="bg-hero-panel absolute left-[1036px] right-[min(0px,calc(720px-50vw))] top-0 h-[688px]" />
+        <div className="bg-hero-panel absolute left-[1036px] right-[var(--page-bleed,0px)] top-0 h-[688px]" />
         <Image
           src="/images/home/dragon-head-logo.png"
           alt=""

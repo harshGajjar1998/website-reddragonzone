@@ -94,9 +94,9 @@ export default function FeaturedProductsGrid({ cards, mobileCards, light }: Feat
         <ul className="absolute left-20 top-[216px] flex gap-4">
           {cards.map((card) => (
             <li key={productHref(card.product)}>
-              {/* Hover: Codrops "Lily" (globals.css) – the render glides in from the left and brightens, the
-                  title rises and the description rises into view – plus a shadow, and the arrow turns to
-                  point up-right as it moves toward that corner */}
+              {/* At rest as in Figma (title, label, description and arrow all shown). Hover: the render zooms
+                  a little (globals.css `.lily-art`), a shadow, and the arrow turns to point up-right as it moves
+                  toward that corner */}
               <Link
                 href={productHref(card.product)}
                 className="group group/lily relative block h-[432px] w-[416px] overflow-hidden border-[1.2px] border-white/50 bg-[#f6f6f6] transition-shadow duration-500 hover:shadow-card-hover"
@@ -104,13 +104,13 @@ export default function FeaturedProductsGrid({ cards, mobileCards, light }: Feat
                 {card.art.map((art, i) => (
                   <ArtImage key={i} art={art} className="lily-art" />
                 ))}
-                <h3 className="lily-title absolute left-6 top-6 w-[236px] font-lexend text-[20px] font-medium uppercase leading-[1.2] tracking-[-0.2px] text-ink">
+                <h3 className="absolute left-6 top-6 w-[236px] font-lexend text-[20px] font-medium uppercase leading-[1.2] tracking-[-0.2px] text-ink">
                   {card.name}
                 </h3>
-                <p className="lily-title absolute right-6 top-6 font-lexend text-[12px] uppercase leading-[1.2] text-ink">
+                <p className="absolute right-6 top-6 font-lexend text-[12px] uppercase leading-[1.2] text-ink">
                   {card.label}
                 </p>
-                <p className="lily-text absolute left-6 top-[380px] w-[236px] font-lexend text-[12px] font-light capitalize leading-[1.2] tracking-[0.72px] text-balance text-ink/75">
+                <p className="absolute left-6 top-[380px] w-[236px] font-lexend text-[12px] font-light capitalize leading-[1.2] tracking-[0.72px] text-balance text-ink/75">
                   {card.description}
                 </p>
                 {/* 56px diagonal arrow (the SVG points up-right) rotated 45° → points right; 79.2px rotated

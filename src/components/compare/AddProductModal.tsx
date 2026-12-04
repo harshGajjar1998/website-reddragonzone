@@ -57,7 +57,7 @@ function ResultRow({ product, full }: { product: GamingProduct; full: boolean })
   );
 }
 
-/** Figma "06 / Add a product · Search modal overlay". */
+/** Figma "06 / Add a product · Search modal overlay" (Problem Screen in website, Dec 2026: no category tabs). */
 export default function AddProductModal({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalLock(dialogRef);
@@ -67,7 +67,9 @@ export default function AddProductModal({ onClose }: { onClose: () => void }) {
   const { catalogue } = useCatalogue();
   const selected = ids.map((id) => findCompareProduct(catalogue, id)).filter((p) => p !== undefined);
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(() => {
+  // Suggestions follow the category of the products already picked (Figma has no category tabs); a search
+  // looks through every product
+  const [category] = useState(() => {
     const first = selected[0]?.category;
     return CATEGORIES.some((c) => c.slug === first) ? first! : "all";
   });
@@ -79,8 +81,7 @@ export default function AddProductModal({ onClose }: { onClose: () => void }) {
   const results = catalogue.products.filter(
     (p) =>
       !ids.includes(compareId(p)) &&
-      (category === "all" || p.category === category) &&
-      (!term || normalize(`${p.name} ${p.slug}`).includes(term)),
+      (term ? normalize(`${p.name} ${p.slug}`).includes(term) : category === "all" || p.category === category),
   );
 
   return createPortal(
@@ -142,30 +143,15 @@ export default function AddProductModal({ onClose }: { onClose: () => void }) {
             />
           </label>
 
-          <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] md:mt-[21px] md:grid md:grid-cols-[repeat(4,208px)] md:gap-[13px] md:overflow-visible [&::-webkit-scrollbar]:hidden">
-            {CATEGORIES.map((c) => {
-              const on = c.slug === category;
-              return (
-                <button
-                  key={c.slug}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setCategory(c.slug)}
-                  className={`h-11 shrink-0 cursor-pointer rounded-[6px] border px-[22px] text-left font-lexend-deca text-[14px] leading-5 whitespace-nowrap ${
-                    on ? "border-crimson bg-[#fff0f1] font-semibold text-[#ce1523]" : "border-transparent bg-[#f7f7f8] font-medium text-[#626466]"
-                  }`}
-                >
-                  {c.label}
-                </button>
-              );
-            })}
-          </div>
-
           <h3 className="mt-6 font-lexend-deca text-[19px] leading-[29px] font-semibold text-ink md:mt-[25px] md:text-[21px]">
-            Suggested {category === "all" ? "products" : active.label.toLowerCase()}
+            {term ? "Search results" : `Suggested ${category === "all" ? "products" : active.label.toLowerCase()}`}
           </h3>
           <p className="mt-1 font-lexend-deca text-[13px] leading-[18px] text-[#626466]">
-            {category === "all" ? "Browse every product in the range." : `Based on the ${active.singular} category you selected.`}
+            {term
+              ? "Matching models from every category."
+              : category === "all"
+                ? "Browse every product in the range."
+                : `Based on the ${active.singular} category you selected.`}
           </p>
 
           <div className="mt-5 flex flex-col-reverse gap-4 md:mt-[30px] md:flex-row md:items-start">

@@ -96,7 +96,7 @@ export default function KeyFeatures({
         {/* Strip starts at x=80 and runs to the viewport edge */}
         <ul
           aria-label={`${productName} features`}
-          className="mt-6 mr-[min(0px,calc(720px-50vw))] flex snap-x snap-mandatory scroll-pl-20 gap-4 self-stretch overflow-x-auto px-20 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-6 mr-[var(--page-bleed,0px)] flex snap-x snap-mandatory scroll-pl-20 gap-4 self-stretch overflow-x-auto px-20 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {data.items.map((item, i) => (
             <li key={i} className={`shrink-0 snap-start ${item.wide ? "w-[740px]" : "w-[524px]"}`}>

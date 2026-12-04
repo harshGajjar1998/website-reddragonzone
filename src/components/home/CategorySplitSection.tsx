@@ -169,7 +169,7 @@ export default function CategorySplitSection({ split }: { split: HomeSplit }) {
         </div>
 
         {/* ---------- Office (right) ---------- */}
-        <div className="absolute left-1/2 right-[min(0px,calc(720px-50vw))] top-0 h-[800px] overflow-clip bg-[linear-gradient(202.93deg,#f0f0f0_4.6171%,#ffffff_86.213%)]">
+        <div className="absolute left-1/2 right-[var(--page-bleed,0px)] top-0 h-[800px] overflow-clip bg-[linear-gradient(202.93deg,#f0f0f0_4.6171%,#ffffff_86.213%)]">
           <Image
             src="/images/home/office-pattern-bg.png"
             alt=""

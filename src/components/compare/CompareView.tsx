@@ -5,10 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import CompareHero from "@/components/compare/CompareHero";
 import ComparePicker, { COMPARE_CATEGORIES } from "@/components/compare/ComparePicker";
-import { ButtonLink } from "@/components/ui/Button";
 import { compareId, compareSections, compareSpecs, findCompareProduct, productLabels } from "@/data/compare";
 import { productHref, type GamingProduct } from "@/data/gaming";
-import { whereToBuyHref } from "@/data/pages";
 import { COMPARE_MAX, removeFromCompare, useCompareReady, useCompareState } from "@/lib/compare";
 import { useCatalogue } from "@/lib/catalogue";
 
@@ -19,7 +17,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const attribute = "font-lexend-deca text-[14px] leading-[21px] font-semibold text-[#626466]";
 const value = "font-lexend-deca text-[14px] leading-[21px] font-medium text-ink";
 const sectionTitle = "font-lexend-deca text-[15px] leading-[21px] font-semibold text-ink";
-const diffRow = "bg-[#fff5f5]";
 
 type Sections = ReturnType<typeof compareSections>;
 
@@ -97,19 +94,6 @@ function VisitPage({ product }: { product: GamingProduct }) {
   );
 }
 
-function BuyButton({ product }: { product: GamingProduct }) {
-  return (
-    // API: dynamic data – Where to Buy link for this product
-    <ButtonLink
-      href={whereToBuyHref(product)}
-      aria-label={`Where to Buy ${product.name}`}
-      className="h-10 w-full font-lexend-deca text-[13px] leading-5 font-semibold tracking-[0.5px] lg:w-[200px] lg:text-[14px]"
-    >
-      Where to Buy
-    </ButtonLink>
-  );
-}
-
 const rowGrid = "grid h-[72px] grid-cols-[230px_312px_312px_264px] border-b border-[#e6e8eb] pt-[22px] pl-7";
 
 /** Desktop table (Figma "Side-by-side comparison table", 1200px). */
@@ -143,9 +127,9 @@ function DesktopTable({
       {sections.map((section, i) => (
         <section key={section.title}>
           <h2 className={`${sectionTitle} ml-7 pb-[23px] ${i === 0 ? "pt-[29px]" : "pt-[33px]"}`}>{section.title}</h2>
-          {/* API: dynamic data – specification rows; rows that differ are highlighted */}
+          {/* API: dynamic data – specification rows (Figma, Dec 2026: no "differs" highlight) */}
           {section.rows.map((row) => (
-            <div key={row.label} className={`${rowGrid} ${row.differs ? diffRow : ""}`}>
+            <div key={row.label} className={rowGrid}>
               <p className={attribute}>{row.label}</p>
               {COLUMNS.map((column) => (
                 <p key={column} className={`${value} w-[264px]`}>
@@ -161,12 +145,6 @@ function DesktopTable({
         <p className={attribute}>Page links</p>
         {COLUMNS.map((column) => (
           <div key={column}>{products[column] ? <VisitPage product={products[column]} /> : <p className={value}>—</p>}</div>
-        ))}
-      </div>
-      <div className={`${rowGrid} !pt-4`}>
-        <p className={`${attribute} pt-1.5`}>Where to buy</p>
-        {COLUMNS.map((column) => (
-          <div key={column}>{products[column] ? <BuyButton product={products[column]} /> : <p className={`${value} pt-1.5`}>—</p>}</div>
         ))}
       </div>
     </div>
@@ -212,9 +190,9 @@ function MobileTable({
               <div className="col-span-3 border-t border-[#e6e8eb]">
                 <h2 className={`${sectionTitle} sticky left-0 w-2/3 px-3 pt-4 pb-1 text-[14px]`}>{section.title}</h2>
               </div>
-              {/* API: dynamic data – specification rows; rows that differ are highlighted */}
+              {/* API: dynamic data – specification rows (Figma, Dec 2026: no "differs" highlight) */}
               {section.rows.map((row) => (
-                <div key={row.label} className={`col-span-3 grid grid-cols-subgrid ${row.differs ? diffRow : ""}`}>
+                <div key={row.label} className="col-span-3 grid grid-cols-subgrid">
                   {label(row.label)}
                   {COLUMNS.map((column) => (
                     <p key={column} className={`${cell} ${value} text-[13px] leading-[18px]`}>
@@ -230,12 +208,6 @@ function MobileTable({
           {COLUMNS.map((column) => (
             <div key={column} className={cell}>
               {products[column] ? <VisitPage product={products[column]} /> : <p className={value}>—</p>}
-            </div>
-          ))}
-          {label("Where to buy")}
-          {COLUMNS.map((column) => (
-            <div key={column} className="snap-start px-3 pb-4">
-              {products[column] ? <BuyButton product={products[column]} /> : <p className={value}>—</p>}
             </div>
           ))}
         </div>

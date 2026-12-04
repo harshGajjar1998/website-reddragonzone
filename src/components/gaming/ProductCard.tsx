@@ -33,14 +33,14 @@ const SIZES = {
   },
 } as const;
 
-/** Figma "Thumbs up 1" – three stroked groups in a 32×38 frame */
-function ThumbsUp() {
+/** Figma "Problem Screen in website" › Keyboard page: a parcel box (40×40, crimson outline) in place of the thumbs-up */
+function ProductBox() {
   return (
-    <span aria-hidden className="relative block h-[38px] w-8 shrink-0 overflow-clip">
-      <Image src="/icons/gaming/thumb-1.svg" alt="" width={11.514} height={21.032} className="absolute left-0 top-[16.97px] max-w-none" />
-      <Image src="/icons/gaming/thumb-2.svg" alt="" width={21.508} height={28.737} className="absolute left-[10.5px] top-[7.72px] max-w-none" />
-      <Image src="/icons/gaming/thumb-3.svg" alt="" width={26.96} height={10.27} className="absolute left-[2.22px] top-0 max-w-none" />
-    </span>
+    <svg aria-hidden viewBox="0 0 40 40" className="size-10 shrink-0" fill="none" stroke="#e60012" strokeWidth="2.4" strokeLinejoin="round">
+      <path d="M20 5 34 12.5v15L20 35 6 27.5v-15L20 5Z" />
+      <path d="M6 12.5 20 20l14-7.5M20 20v15" />
+      <path d="M13 8.75 27 16.25v5.5" />
+    </svg>
   );
 }
 
@@ -76,17 +76,13 @@ export default function ProductCard({ product, size }: { product: GamingProduct;
           </span>
         )}
 
-        {/* Header: name (2 lines max) and label; the right column keeps room for the Compare tick below the label */}
+        {/* Header: name (2 lines max); the right column keeps room for the Compare tick (Figma: Compare replaces
+            the keyword label) */}
         <div className="relative flex shrink-0 items-start justify-between gap-4">
           <h3 title={product.name} className={`line-clamp-2 min-h-[2.4em] min-w-0 font-lexend font-medium uppercase leading-[1.2] text-ink ${s.title}`}>
             {product.name}
           </h3>
-          <div className="flex w-[84px] shrink-0 flex-col items-end">
-            <p className="max-w-full truncate font-lexend text-[12px] uppercase leading-[1.2] text-ink" title={product.keywords}>
-              {product.keywords}
-            </p>
-            <span aria-hidden className="mt-2 h-4" />
-          </div>
+          <span aria-hidden className="h-4 w-[84px] shrink-0" />
         </div>
 
         {/* Image slot: takes the space between header and footer; the photo is fitted inside and clipped to it */}
@@ -96,7 +92,7 @@ export default function ProductCard({ product, size }: { product: GamingProduct;
 
         {/* Footer: kept free for the hover tagline and arrow */}
         <div className={`relative flex shrink-0 items-center ${s.footer} ${reveal}`}>
-          {size === "large" && <ThumbsUp />}
+          {size === "large" && <ProductBox />}
           <p
             className={`line-clamp-3 min-w-0 flex-1 font-lexend text-[12px] font-light capitalize leading-[1.2] tracking-[0.72px] text-balance ${office ? "text-ink/75" : "text-ink"}`}
           >
@@ -106,7 +102,7 @@ export default function ProductCard({ product, size }: { product: GamingProduct;
         </div>
       </Link>
       {/* Sits beside the link, not in it, so ticking it doesn't open the product */}
-      <CompareToggle product={product} className={`absolute top-[46px] ${size === "large" ? "right-6" : "right-4"}`} />
+      <CompareToggle product={product} className={`absolute top-6 uppercase ${size === "large" ? "right-6" : "right-4"}`} />
     </div>
   );
 }

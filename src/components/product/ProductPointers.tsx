@@ -9,7 +9,7 @@ const POINTERS: { id: PanelId; label: string }[] = [
   // Specifications, Materials & Sustainability and In the Box, as sections of one panel
   { id: "details", label: "Product Details" },
   { id: "manuals", label: "Manuals & Software" },
-  { id: "buy", label: "WHERE TO BUY" },
+  { id: "buy", label: "Where to Buy" },
 ];
 
 /** The product page links (Figma "Frame 109–113", first three merged into "Product Details"); each opens its side panel. */

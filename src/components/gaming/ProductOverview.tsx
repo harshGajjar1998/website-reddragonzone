@@ -340,8 +340,9 @@ export default function ProductOverview({
                 {product.description ?? product.tagline}
               </p>
 
+              {/* Figma "Problem Screen in website" › Product page: no button row under the list on desktop;
+                  "Where to Buy" is the list's last item. Phones keep the button (ProductActions above). */}
               <ProductPointers product={shown} className="mt-6 gap-6" />
-              <ProductActions product={shown} className="mt-8" />
             </div>
           </div>
         </div>

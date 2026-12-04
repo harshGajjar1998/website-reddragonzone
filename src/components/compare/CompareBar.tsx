@@ -8,32 +8,41 @@ import type { GamingProduct } from "@/data/gaming";
 import { COMPARE_MAX, COMPARE_MIN, removeFromCompare, setCompareReturn, useCompareState } from "@/lib/compare";
 import { useCatalogue } from "@/lib/catalogue";
 
-const STATUS: Record<number, string> = {
-  1: "1 selected · Select 2–3 to compare",
-  2: "2 of 3 selected · Add one more or compare now",
-  3: "3 of 3 selected · Maximum reached",
-};
+/** × in a 24px box (Figma "Selected item" close control) */
+function Cross() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-5 lg:size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}
+
+const chip = "flex h-10 shrink-0 items-center rounded-[4px] lg:h-16 lg:w-[224px]";
 
 function SelectedChip({ product }: { product: GamingProduct }) {
   return (
-    <li className="flex h-10 max-w-[70%] shrink-0 items-center gap-2.5 rounded-[8px] bg-[#28282c] pr-2.5 pl-3.5 lg:h-[58px] lg:w-[230px] lg:max-w-none">
+    <li className={`${chip} max-w-[70%] gap-2.5 bg-[#2a2a2f] pr-2 pl-3.5 lg:max-w-none lg:pr-6 lg:pl-[15px]`}>
       {/* API: dynamic data – product name */}
-      <span className="min-w-0 truncate font-lexend-deca text-[13px] leading-[18px] font-medium text-white">
+      <span className="min-w-0 flex-1 truncate font-lexend-deca text-[13px] leading-[18px] font-medium uppercase text-white lg:text-[14px]">
         {product.name}
       </span>
       <button
         type="button"
         aria-label={`Remove ${product.name} from comparison`}
         onClick={() => removeFromCompare(compareId(product))}
-        className="shrink-0 cursor-pointer font-lexend-deca text-[18px] leading-[25px] text-[#bababa] hover:text-white"
+        className="shrink-0 cursor-pointer text-[#bababa] hover:text-white"
       >
-        ×
+        <Cross />
       </button>
     </li>
   );
 }
 
-/** Figma "Compare / Sticky selected-products tray": pinned to the bottom of the screen. */
+/**
+ * Figma "Problem Screen in website" › "Razer-inspired selected-product compare bar" (1440×120): a thin red cap,
+ * "Ready to compare / 2 of 3 selected", the picked products as 224×64 tiles with a ×, an "Optional third" slot and
+ * "Compare 2 products". Pinned to the bottom of the screen.
+ */
 export default function CompareBar() {
   const router = useRouter();
   const pathname = usePathname();
@@ -57,30 +66,30 @@ export default function CompareBar() {
       <div aria-hidden className="h-[168px] lg:h-[124px]" />
       <section
         aria-label="Compare products"
-        className="fixed inset-x-0 bottom-0 z-40 border-t-[3px] border-crimson bg-[#17171b] pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-crimson bg-[#17171b] pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="page-frame flex flex-col gap-3 px-4 py-3 lg:h-[121px] lg:flex-row lg:items-center lg:gap-0 lg:px-[120px] lg:py-0">
+        <div className="page-frame flex flex-col gap-3 px-4 py-3 lg:h-[116px] lg:flex-row lg:items-center lg:gap-0 lg:px-[120px] lg:py-0">
           <div className="flex items-center justify-between gap-3 lg:contents">
-            <div className="min-w-0 lg:w-[270px] lg:shrink-0 lg:pr-3">
-              <p className="font-lexend-deca text-[14px] leading-5 font-semibold text-white lg:text-[17px] lg:leading-6">
-                COMPARE PRODUCTS
+            <div className="min-w-0 lg:w-[248px] lg:shrink-0 lg:pr-3">
+              <p className="font-lexend-deca text-[13px] leading-5 font-semibold tracking-[0.06em] uppercase text-white lg:text-[14px] lg:leading-[19px]">
+                {ready ? "Ready to compare" : "Select one more"}
               </p>
-              <p className="mt-0.5 font-lexend-deca text-[12px] leading-4 text-[#adb0b8] lg:mt-2 lg:text-[13px] lg:leading-[18px]">
-                {STATUS[products.length]}
+              <p className="mt-0.5 font-lexend-deca text-[11px] leading-4 tracking-[0.06em] uppercase text-[#adb0b8] lg:mt-2.5 lg:text-[12px]">
+                {products.length} of {COMPARE_MAX} selected
               </p>
             </div>
             <button
               type="button"
               disabled={!ready}
               onClick={compare}
-              className={`h-11 w-[140px] shrink-0 rounded-[6px] font-lexend-deca text-[14px] leading-6 font-semibold whitespace-pre transition-colors lg:order-last lg:ml-auto lg:h-[55px] lg:w-[183px] lg:text-[16px] ${
+              className={`h-11 shrink-0 rounded-[4px] px-4 font-lexend-deca text-[13px] leading-[18px] font-semibold tracking-[0.06em] uppercase transition-colors lg:order-last lg:ml-auto lg:h-16 lg:w-[231px] lg:px-0 lg:text-[14px] ${
                 ready ? "cursor-pointer bg-dragon text-white hover:bg-[#c3151c]" : "cursor-not-allowed bg-graphite text-[#949494]"
               }`}
             >
-              Compare now{"  "}→
+              {ready ? `Compare ${products.length} products` : "Compare"}
             </button>
           </div>
-          <ul className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none] lg:gap-3 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
+          <ul className="flex min-w-0 gap-2 overflow-x-auto [scrollbar-width:none] lg:gap-4 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
             {products.map((product) => (
               <SelectedChip key={compareId(product)} product={product} />
             ))}
@@ -89,9 +98,12 @@ export default function CompareBar() {
                 <button
                   type="button"
                   onClick={() => setAdding(true)}
-                  className="h-10 cursor-pointer rounded-[8px] border border-[#565860] bg-[#202025] px-3.5 font-lexend-deca text-[13px] leading-[18px] font-medium whitespace-pre text-[#b9bcc3] hover:text-white lg:h-[58px] lg:w-[230px]"
+                  className={`${chip} cursor-pointer justify-center gap-3 border border-[#3a3a40] bg-[#202025] px-3.5 font-lexend-deca text-[13px] leading-[18px] font-medium tracking-[0.06em] uppercase text-[#b9bcc3] hover:text-white lg:text-[14px]`}
                 >
-                  +{"  "}Add product
+                  <svg aria-hidden viewBox="0 0 24 24" className="size-5 lg:size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                    <path d="M12 4v16M4 12h16" />
+                  </svg>
+                  {ready ? "Optional third" : "Add product"}
                 </button>
               </li>
             )}

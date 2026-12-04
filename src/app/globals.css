@@ -130,8 +130,9 @@ body {
   font-family: var(--nf-lato), system-ui, sans-serif;
 }
 
-/* Desktop (≥1024px) is a fixed 1440px design: shrink it to fit narrower
-   windows. --desktop-zoom is kept in sync by the inline script in app/layout.tsx. */
+/* Desktop (≥1024px) is a fixed 1440px design, scaled to fit the window between 1024px and 1920px
+   (Figma "Problem Screen in website": margins match the design on wide screens).
+   --desktop-zoom is kept in sync by the inline script in app/layout.tsx. */
 @media (min-width: 1024px) {
   body {
     zoom: var(--desktop-zoom, 1);
@@ -367,34 +368,15 @@ body {
     animation: piece-out 0.4s ease-in both;
   }
 
-  /* Card hover after Codrops "Hover Effect Ideas" – Lily: the render rests nudged left and dimmed,
-     then glides into place; the title rises and the description rises and fades in just after it */
-  .lily-art,
-  .lily-title,
-  .lily-text {
-    transition:
-      opacity 0.35s ease,
-      translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
+  /* Featured product card: at rest it is the Figma card (render, title and description all in place;
+     Figma "Problem Screen in website", Gaming landing page). Hover zooms the render a little; the card's
+     shadow and the arrow turn are on the card itself. */
   .lily-art {
-    opacity: 0.8;
-    translate: -32px 0;
+    transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .lily-title {
-    translate: 0 14px;
-  }
-  .lily-text {
-    opacity: 0;
-    translate: 0 18px;
-  }
-  .group\/lily:hover :is(.lily-art, .lily-title, .lily-text),
-  .group\/lily:focus-visible :is(.lily-art, .lily-title, .lily-text) {
-    opacity: 1;
-    translate: none;
-  }
-  .group\/lily:hover .lily-text,
-  .group\/lily:focus-visible .lily-text {
-    transition-delay: 0.06s;
+  .group\/lily:hover .lily-art,
+  .group\/lily:focus-visible .lily-art {
+    scale: 1.05;
   }
 
   /* Product art that zooms when its card (.group/card) is hovered. Uses `scale`, not `transform`,
@@ -479,15 +461,8 @@ body {
       translate: none;
     }
     .card-art,
-    .lily-art,
-    .lily-title,
-    .lily-text {
+    .lily-art {
       transition-property: opacity;
-    }
-    .lily-art,
-    .lily-title,
-    .lily-text {
-      translate: none;
     }
     .exploded-callout {
       opacity: 1;
