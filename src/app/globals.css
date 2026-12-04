@@ -130,8 +130,8 @@ body {
   font-family: var(--nf-lato), system-ui, sans-serif;
 }
 
-/* Desktop (≥1024px) is a fixed 1440px design, scaled to fit the window between 1024px and 1920px
-   (Figma "Problem Screen in website": margins match the design on wide screens).
+/* Desktop (≥1024px) is a fixed 1440px design, shrunk to fit windows from 1024px to 1440px. It never grows:
+   on wider screens the content stays at its 1440px maximum, centred.
    --desktop-zoom is kept in sync by the inline script in app/layout.tsx. */
 @media (min-width: 1024px) {
   body {
