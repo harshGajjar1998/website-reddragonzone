@@ -52,7 +52,8 @@ export type CategoryCardProps = {
 /**
  * Dark rounded category card: copy column on the left, photo frame on the right. The photo frame
  * rises above the card (the design's "breaking out" look), but the whole photo always fits inside
- * it (`object-contain`), whatever image the CMS supplies. On entrance the card rises, the ghost word
+ * it (`object-contain`), whatever image the CMS supplies. The photo sits in the upper part of the
+ * frame, so wide products (gamepads) pop out of the card like tall ones (mice, headsets). On entrance the card rises, the ghost word
  * slides in from the left, the copy follows and the photo slides in from the right; the photo zooms
  * while the card is hovered (`.card-art`).
  */
@@ -93,7 +94,7 @@ export default function CategoryCard({ card, size = "wide", delay = 0, flip, cla
           className={`piece card-art pointer-events-none absolute inset-x-3 ${s.rise}`}
           style={{ ...(flip ? ({ "--flip": -1 } as CSSProperties) : {}), ...piece("right", delay + 200) }}
         >
-          <Image src={card.image.src} alt={card.image.alt} fill sizes={s.sizes} className="object-contain object-bottom drop-card" />
+          <Image src={card.image.src} alt={card.image.alt} fill sizes={s.sizes} className="object-contain object-[50%_30%] drop-card" />
         </div>
       </div>
     </div>

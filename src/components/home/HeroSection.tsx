@@ -27,16 +27,16 @@ function Slide({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
   const Title = priority ? "h1" : "h2";
   return (
     <div className="page-frame hidden h-[688px] grid-cols-[520px_112px_minmax(0,1fr)_150px] gap-x-3 pr-[88px] pl-[120px] lg:grid">
-      {/* Decoration: two outlined ghost lines behind the copy */}
-      <div aria-hidden className="pointer-events-none absolute top-[443px] left-[120px] w-[679px] overflow-clip">
+      {/* Decoration: two outlined ghost lines under the button, sized to stay inside the 520px copy column */}
+      <div aria-hidden className="pointer-events-none absolute bottom-[52px] left-[120px] w-[520px] overflow-clip">
         <p
-          className="slide-reveal font-lato text-[140px] font-bold leading-none tracking-[-5.6px] whitespace-nowrap text-outline-faint [text-box:trim-both_cap_alphabetic]"
+          className="slide-reveal truncate font-lato text-[80px] font-bold leading-none tracking-[-3px] text-outline-faint [text-box:trim-both_cap_alphabetic]"
           style={reveal(160, 0)}
         >
           {slide.ghostLines[0]}
         </p>
         <p
-          className="slide-reveal mt-[42px] font-lato text-[142.947px] font-bold leading-none tracking-[-5.7179px] whitespace-nowrap text-outline-faint [text-box:trim-both_cap_alphabetic]"
+          className="slide-reveal mt-6 truncate font-lato text-[80px] font-bold leading-none tracking-[-3px] text-outline-faint [text-box:trim-both_cap_alphabetic]"
           style={reveal(200, 60)}
         >
           {slide.ghostLines[1]}
