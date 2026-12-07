@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ProductActions from "@/components/product/ProductActions";
 import ProductLightbox from "@/components/product/ProductLightbox";
 import ProductPointers from "@/components/product/ProductPointers";
-import { categoryHref, rangeOf, type GalleryImage, type GamingCategory, type GamingProduct, type ProductColour, type ProductModule } from "@/data/gaming";
+import { categoryHref, currentVersion, rangeOf, type GalleryImage, type GamingCategory, type GamingProduct, type ProductColour, type ProductModule } from "@/data/gaming";
 
 /**
  * The gallery with the picked colour's photos in the first cells (its photo, then its other photos), followed
@@ -108,12 +108,8 @@ export default function ProductOverview({
    * other version to show, the switch is hidden (it would do nothing).
    */
   const modules = product.modules ?? [];
-  const here = `/${product.slug}/`;
-  const names = [product.name, product.model].filter(Boolean).map((s) => norm(s!));
-  const linksHere = (m: ProductModule) => !!m.href && (m.href.endsWith(here) || m.href.endsWith(here.slice(0, -1)));
-  let current = modules.findIndex(linksHere);
-  if (current < 0) current = modules.findIndex((m) => names.includes(norm(m.label)));
-  if (current < 0) current = modules.findIndex((m) => !m.href);
+  // Same choice as currentVersion() in data/gaming, which the listings' version cards use
+  const current = currentVersion(product);
   const onPage = (m: ProductModule) => !m.href && !!(m.name || m.gallery?.length || m.colors?.length);
   const showModules = modules.some((m, i) => i !== current && (!!m.href || onPage(m)));
   const active = picked ?? current;
@@ -136,6 +132,16 @@ export default function ProductOverview({
     setColor(0);
     carousel.current?.scrollTo({ left: 0, behavior: "smooth" });
   };
+
+  // A version card (category listing, Search) links here with ?v=<version>: open on that version
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("v");
+    if (!v) return;
+    const i = modules.findIndex((m) => norm(m.label) === norm(v));
+    if (i >= 0 && i !== current && !modules[i].href) setPicked(i);
+    // Only on arrival: later picks are the visitor's
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const router = useRouter();
   /** Up to 4 versions show as buttons (the design's switch); more (the old site's long model lists) as a drop-down */

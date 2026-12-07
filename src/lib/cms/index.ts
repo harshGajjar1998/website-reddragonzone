@@ -4,6 +4,7 @@ import type { Art } from "@/components/gaming/ArtImage";
 import type { BlogPost } from "@/data/blog";
 import type {
   Catalogue,
+  CatalogueProduct,
   FeaturedCard,
   FeaturedHero,
   FilterGroup,
@@ -20,7 +21,7 @@ import { amazonLogo, redragonLogo, type CountryStores, type Download, type Downl
 import type { PressContent } from "@/data/press";
 import type { SocialPlatform, SocialWall } from "@/data/social";
 import { fetchBundle, isCmsPreview, type CmsBundle, type CmsCategory, type CmsFeaturedCard, type CmsLandingPage, type CmsLatest, type CmsProduct, type CmsSeo } from "./api";
-import { productHref } from "@/data/gaming";
+import { productHref, versionCards } from "@/data/gaming";
 import { layout, placed } from "./layout";
 
 /* ==================================================================
@@ -111,10 +112,11 @@ const names = (text: string, option: string) =>
  * A category page's filters and products. Products imported from the old site carry its sub-category
  * tags ("CPU Coolers", "RGB Mice") rather than the CMS filter options, so a product also matches an
  * option its name, tagline, tags or specs name. Tags no filter covers become a "Type" group, and
- * options no product matches are left out.
+ * options no product matches are left out. Versions without a page of their own follow their product as cards
+ * of their own (versionCards()), as the old site listed them.
  */
 export function listingFor<C extends GamingCategory>(category: C, list: GamingProduct[]): { category: C; products: GamingProduct[] } {
-  const inCategory = productsIn(list, category.slug);
+  const inCategory = productsIn(list, category.slug).flatMap((p) => [p, ...versionCards(p)]);
   const options = category.filters.flatMap((g) => g.options);
   const types = [...new Set(inCategory.flatMap((p) => p.tags ?? []))].filter((t) => !options.some((o) => names(t, o)));
   const groups = [...(types.length ? [{ title: "Type", options: types }] : []), ...category.filters];
@@ -203,9 +205,16 @@ function slimCatalogue(products: GamingProduct[], categories: GamingCategory[]):
     products: products.map((p) => ({
       range: p.range, slug: p.slug, category: p.category, name: p.name, model: p.model, series: p.series, keywords: p.keywords,
       tagline: p.tagline, image: p.image, smallArt: p.smallArt, tags: p.tags, compare: p.compare, downloads: p.downloads,
+      ...withVersions(p),
     })),
     categories: categories.map((c) => ({ range: c.range, slug: c.slug, label: c.label })),
   };
+}
+
+/** The catalogue's list of a product's own-page-less versions, so Search finds CA-606B-2F, GB-110 and the like */
+function withVersions(p: GamingProduct): Pick<CatalogueProduct, "versions"> {
+  const versions = versionCards(p).map((v) => ({ label: v.version!, name: v.name, ...(v.image.src !== p.image.src ? { image: v.image } : {}) }));
+  return versions.length ? { versions } : {};
 }
 
 /* ---------------- catalogue ---------------- */

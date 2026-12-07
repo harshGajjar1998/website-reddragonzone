@@ -193,6 +193,8 @@ export type GamingProduct = {
   };
   /** Featured products get the "special" detail page */
   featured?: FeaturedDetail;
+  /** A version card (see versionCards()): the version's label; its link opens the product page with it picked */
+  version?: string;
 };
 
 /** Every product and category (gaming + office), for client features that span the whole range: Compare, the Finder */
@@ -201,7 +203,10 @@ export type Catalogue = { products: CatalogueProduct[]; categories: CatalogueCat
 export type CatalogueProduct = Pick<
   GamingProduct,
   "range" | "slug" | "category" | "name" | "model" | "series" | "keywords" | "tagline" | "image" | "smallArt" | "tags" | "compare" | "downloads"
->;
+> & {
+  /** The versions shown on this product's page without a page of their own (found by Search) */
+  versions?: { label: string; name: string; image?: GamingProduct["image"] }[];
+};
 export type CatalogueCategory = Pick<GamingCategory, "range" | "slug" | "label">;
 
 /** The category a product belongs to, matched within its range */
@@ -212,8 +217,50 @@ export const rangeOf = (x: { range?: ProductRange }) => RANGES[x.range ?? "gamin
 
 export const categoryHref = (c: Pick<GamingCategory, "range" | "slug">) => `${rangeOf(c).base}/${c.slug}`;
 
-export const productHref = (p: Pick<GamingProduct, "range" | "category" | "slug">) =>
-  `${rangeOf(p).base}/${p.category}/${p.slug}`;
+export const productHref = (p: Pick<GamingProduct, "range" | "category" | "slug"> & { version?: string }) =>
+  `${rangeOf(p).base}/${p.category}/${p.slug}${p.version ? `?v=${encodeURIComponent(p.version)}` : ""}`;
+
+const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/**
+ * The index of the version that is this product's own page (as the product page's switch picks it):
+ * the one linking here, else the one labelled or named like the product, else the first without a link.
+ */
+export function currentVersion(product: Pick<GamingProduct, "slug" | "name" | "model" | "modules">): number {
+  const modules = product.modules ?? [];
+  const here = `/${product.slug}/`;
+  const names = [product.name, product.model].filter(Boolean).map((s) => normName(s!));
+  let i = modules.findIndex((m) => !!m.href && (m.href.endsWith(here) || m.href.endsWith(here.slice(0, -1))));
+  if (i < 0) i = modules.findIndex((m) => names.includes(normName(m.label)));
+  if (i < 0) i = modules.findIndex((m) => !!m.name && names.includes(normName(m.name)));
+  if (i < 0) i = modules.findIndex((m) => !m.href);
+  return i;
+}
+
+/**
+ * The old site lists every version as a product of its own (CA-606B-2F … CA-616B; GB-110 … GB-127). Here a
+ * version without its own page lives on its product's page, so listings and search show it as a card of its own
+ * that opens that page with the version picked. Only versions with their own name, photos or colours count.
+ */
+export function versionCards(product: GamingProduct): GamingProduct[] {
+  const modules = product.modules ?? [];
+  const current = currentVersion(product);
+  return modules.flatMap((m, i) => {
+    if (i === current || m.href || !(m.name || m.gallery?.length || m.colors?.length)) return [];
+    const photo = m.gallery?.[0] ?? m.colors?.find((c) => c.image)?.image;
+    return [
+      {
+        ...product,
+        name: m.name || m.label,
+        model: m.label,
+        version: m.label,
+        ...(photo ? { image: { src: photo.src, width: photo.width, height: photo.height, alt: photo.alt } } : {}),
+        gallery: m.gallery ?? product.gallery,
+        colors: m.colors ?? product.colors,
+      },
+    ];
+  });
+}
 
 /* ------------------------------------------------------------------
    Landing pages

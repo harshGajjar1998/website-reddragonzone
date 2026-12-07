@@ -402,7 +402,7 @@ export default function CategoryListing({ category, products, page }: CategoryLi
 
         <ul className="mt-4 grid grid-cols-2 gap-x-[17px] gap-y-4">
           {pageItems.map((p) => (
-            <li key={p.slug}>
+            <li key={productHref(p)}>
               <MobileProductCard product={p} />
             </li>
           ))}
@@ -542,7 +542,7 @@ export default function CategoryListing({ category, products, page }: CategoryLi
             {large.length > 0 && (
               <div className="flex gap-4">
                 {large.map((p) => (
-                  <ProductCard key={p.slug} product={p} size="large" />
+                  <ProductCard key={productHref(p)} product={p} size="large" />
                 ))}
               </div>
             )}
@@ -550,7 +550,7 @@ export default function CategoryListing({ category, products, page }: CategoryLi
             {small.length > 0 && (
               <div className="grid grid-cols-[repeat(3,308px)] gap-4">
                 {small.map((p) => (
-                  <ProductCard key={p.slug} product={p} size="small" />
+                  <ProductCard key={productHref(p)} product={p} size="small" />
                 ))}
               </div>
             )}
