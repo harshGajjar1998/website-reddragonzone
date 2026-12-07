@@ -382,11 +382,11 @@ function OfflineCard({ store, index, active, onSelect }: { store: OfflineStore; 
   return (
     <li
       onClick={onSelect}
-      className={`relative flex cursor-pointer gap-3 rounded-[8px] border bg-white p-3 transition-colors lg:block lg:h-[112px] lg:p-0 ${
+      className={`relative flex cursor-pointer gap-3 rounded-[8px] border bg-white p-3 transition-colors lg:min-h-[112px] lg:items-center lg:gap-[17px] lg:px-4 lg:py-[15px] ${
         active ? "border-[#e11a2b]/50" : "border-[#e4e5e8] hover:border-[#e11a2b]/30"
       }`}
     >
-      <div className="relative flex h-[82px] w-[95px] shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-[#f6f7f9] lg:absolute lg:top-[15px] lg:left-4">
+      <div className="relative flex h-[82px] w-[95px] shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-[#f6f7f9]">
         {photo ? (
           <Image src={photo} alt="" width={516} height={387} sizes="95px" className="size-full object-cover" />
         ) : (
@@ -399,35 +399,35 @@ function OfflineCard({ store, index, active, onSelect }: { store: OfflineStore; 
         {String(index + 1).padStart(2, "0")}
       </span>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5 lg:contents">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 lg:contents">
-          <button
-            type="button"
-            onClick={onSelect}
-            aria-pressed={active}
-            className="cursor-pointer text-left font-lexend-deca text-[17px] leading-[21px] font-semibold text-[#17191c] lg:absolute lg:top-[18px] lg:left-[128px] lg:whitespace-nowrap"
-          >
-            {store.name}
-          </button>
-          <span className="font-lexend-deca text-[11px] leading-[14px] font-medium text-[#666b73] lg:absolute lg:top-5 lg:left-[298px]">{store.type}</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <button
+              type="button"
+              onClick={onSelect}
+              aria-pressed={active}
+              className="cursor-pointer text-left font-lexend-deca text-[17px] leading-[21px] font-semibold text-[#17191c]"
+            >
+              {store.name}
+            </button>
+            <span className="font-lexend-deca text-[11px] leading-[14px] font-medium text-[#666b73]">{store.type}</span>
+          </div>
+          <p className="font-lexend-deca text-[12px] leading-[18px] text-[#666b73]">
+            {store.address[0]}
+            <br />
+            {store.address[1]}
+          </p>
         </div>
-        <p className="font-lexend-deca text-[12px] leading-[18px] text-[#666b73] lg:absolute lg:top-[49px] lg:left-[128px] lg:whitespace-nowrap">
-          {store.address[0]}
-          <br />
-          {store.address[1]}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:contents">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 lg:w-[132px] lg:shrink-0 lg:flex-col lg:items-start lg:gap-3">
           {store.distanceKm !== undefined && (
-            <p className="font-lexend-deca text-[14px] leading-[18px] font-medium whitespace-pre text-[#17191c] lg:absolute lg:top-[30px] lg:left-[602px]">
-              ⌖  {store.distanceKm} km
-            </p>
+            <p className="font-lexend-deca text-[14px] leading-[18px] font-medium whitespace-pre text-[#17191c]">⌖  {store.distanceKm} km</p>
           )}
           <a
             href={directions}
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="font-lexend-deca text-[12px] leading-[15px] font-semibold whitespace-nowrap text-[#e11a2b] hover:underline lg:absolute lg:top-[62px] lg:left-[602px]"
+            className="font-lexend-deca text-[12px] leading-[15px] font-semibold whitespace-nowrap text-[#e11a2b] hover:underline"
           >
             Get directions ↗
           </a>

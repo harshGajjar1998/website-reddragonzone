@@ -18,96 +18,80 @@ const reveal = (shift: number, delay: number) =>
 
 /**
  * One hero slide's content – Figma "Desktop - 1" (1440×800 incl. 112px header → 688px section).
- * All y-coordinates below are Figma values minus 112. The backdrop lives in `HeroSection`, so only
- * the copy, button, outlined type and renders change between slides.
+ * A three-column grid: copy (592px), the main photo frame, and the thumbnail column (150px). The
+ * outlined type behind them is decoration. The backdrop lives in `HeroSection`, so only the copy,
+ * button, outlined type and photos change between slides.
  */
 function Slide({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
   // Only the first slide carries the page's h1
   const Title = priority ? "h1" : "h2";
   return (
-    <div className="page-frame hidden h-[688px] lg:block">
-      {/* Outlined display type */}
+    <div className="page-frame hidden h-[688px] grid-cols-[592px_minmax(0,1fr)_150px] gap-x-3 pr-[88px] pl-[120px] lg:grid">
+      {/* Decoration: outlined model name (vertical) and two outlined ghost lines */}
       <div
-        className="slide-reveal absolute left-[788px] top-[161px] flex h-[344px] w-[166px] items-center justify-center"
+        aria-hidden
+        className="slide-reveal pointer-events-none absolute left-[788px] top-[161px] flex h-[344px] w-[166px] items-center justify-center"
         style={reveal(90, 80)}
       >
         <p className="-rotate-90 font-lato text-[128px] font-bold leading-[1.3] whitespace-nowrap text-outline-white">
           {slide.model}
         </p>
       </div>
-      <p
-        aria-hidden
-        className="slide-reveal absolute left-[120px] top-[443px] w-[679px] font-lato text-[140px] font-bold leading-none tracking-[-5.6px] text-outline-faint [text-box:trim-both_cap_alphabetic]"
-        style={reveal(160, 0)}
-      >
-        {slide.ghostLines[0]}
-      </p>
-      <p
-        aria-hidden
-        className="slide-reveal absolute left-[120px] top-[585px] w-[679px] font-lato text-[142.947px] font-bold leading-none tracking-[-5.7179px] text-outline-faint [text-box:trim-both_cap_alphabetic]"
-        style={reveal(200, 60)}
-      >
-        {slide.ghostLines[1]}
-      </p>
-
-      {/* Main product shot (cropped from a square render) */}
-      <div
-        className="slide-reveal absolute left-[849px] top-[50px] h-[589px] w-[343px] overflow-hidden drop-hero-main"
-        style={reveal(140, 160)}
-      >
-        <Image
-          src={slide.image.src}
-          alt={slide.image.alt}
-          width={1600}
-          height={1600}
-          sizes="600px"
-          preload={priority}
-          draggable={false}
-          className="absolute left-0 top-[0.05%] h-full w-[171.5%] max-w-none"
-        />
+      <div aria-hidden className="pointer-events-none absolute top-[443px] left-[120px] w-[679px] overflow-clip">
+        <p
+          className="slide-reveal font-lato text-[140px] font-bold leading-none tracking-[-5.6px] whitespace-nowrap text-outline-faint [text-box:trim-both_cap_alphabetic]"
+          style={reveal(160, 0)}
+        >
+          {slide.ghostLines[0]}
+        </p>
+        <p
+          className="slide-reveal mt-[42px] font-lato text-[142.947px] font-bold leading-none tracking-[-5.7179px] whitespace-nowrap text-outline-faint [text-box:trim-both_cap_alphabetic]"
+          style={reveal(200, 60)}
+        >
+          {slide.ghostLines[1]}
+        </p>
       </div>
 
-      {/* Thumbnails */}
-      <ul className="absolute left-[1201px] top-[119px] flex h-[451px] w-[150px] flex-col">
-        {slide.thumbnails.map((t, i) => (
-          <li
-            key={t.src}
-            className="slide-reveal relative aspect-square w-full shrink-0 drop-thumb"
-            style={reveal(60, 260 + i * 80)}
-          >
-            <Image src={t.src} alt={t.alt} fill sizes="150px" draggable={false} className="object-cover" />
-          </li>
-        ))}
-      </ul>
-
       {/* Copy */}
-      <div className="absolute left-[120px] top-[173px] flex flex-col items-start text-white">
+      <div className="relative flex min-w-0 flex-col items-start pt-[173px] text-white">
         <p className="slide-reveal font-lato text-[20px] leading-normal text-white/80" style={reveal(40, 120)}>
           {slide.eyebrow}
         </p>
-        <Title
-          className="slide-reveal mt-2 font-lato text-[40px] font-black leading-normal whitespace-nowrap"
-          style={reveal(40, 190)}
-        >
+        <Title className="slide-reveal mt-2 font-lato text-[40px] font-black leading-[1.2]" style={reveal(40, 190)}>
           {slide.title}
         </Title>
-        <p
-          className="slide-reveal mt-2 w-[592px] font-lato text-[16px] font-light leading-[1.5] text-white/80"
-          style={reveal(40, 260)}
-        >
+        <p className="slide-reveal mt-2 line-clamp-4 font-lato text-[16px] font-light leading-[1.5] text-white/80" style={reveal(40, 260)}>
           {slide.description}
         </p>
         {/* Wrapped so the reveal transition doesn't clash with the button's own colour transition */}
         <div className="slide-reveal mt-[33px]" style={reveal(40, 330)}>
-          <ButtonLink
-            href={slide.href}
-            chevron
-            className="px-7 py-[14.5px] font-lato text-[16px] font-semibold leading-normal"
-          >
+          <ButtonLink href={slide.href} chevron className="px-7 py-[14.5px] font-lato text-[16px] font-semibold leading-normal">
             {slide.cta}
           </ButtonLink>
         </div>
       </div>
+
+      {/* Main photo frame: the whole product always fits inside it */}
+      <div className="slide-reveal relative my-[50px] drop-hero-main" style={reveal(140, 160)}>
+        <Image
+          src={slide.image.src}
+          alt={slide.image.alt}
+          fill
+          sizes="480px"
+          preload={priority}
+          draggable={false}
+          className="object-contain"
+        />
+      </div>
+
+      {/* Thumbnails */}
+      <ul className="flex flex-col justify-center">
+        {slide.thumbnails.slice(0, 3).map((t, i) => (
+          <li key={t.src} className="slide-reveal relative aspect-square w-full shrink-0 drop-thumb" style={reveal(60, 260 + i * 80)}>
+            <Image src={t.src} alt={t.alt} fill sizes="150px" draggable={false} className="object-contain" />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

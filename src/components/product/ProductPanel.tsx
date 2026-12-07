@@ -43,32 +43,26 @@ const subtitle = "mt-2 font-lexend-deca text-[16px] leading-[1.6] text-[#626466]
 const sectionTitle = "font-lexend-deca text-[20px] leading-none text-ink md:text-[24px]";
 const rule = "h-px bg-[#e7e7e7]";
 
-/** Product render, name and a detail row (Figma "Frame 162"); the render overhangs the card. */
+/** Product render, name and a detail row (Figma "Frame 162"): render column, divider, details. */
 function ProductCard({ product, tall, children }: { product: GamingProduct; tall?: boolean; children: ReactNode }) {
   return (
     <div
-      className={`relative flex flex-col justify-center gap-2 rounded-[12px] border border-[#e6e7ea] bg-white py-3 pr-3 pl-[104px] md:py-0 md:pr-0 md:pl-[225px] ${
+      className={`grid grid-cols-[96px_minmax(0,1fr)] rounded-[12px] border border-[#e6e7ea] bg-white md:grid-cols-[201px_minmax(0,1fr)] ${
         tall ? "min-h-[136px]" : "min-h-[120px]"
       }`}
     >
-      <span aria-hidden className="absolute inset-y-0 left-[96px] w-px bg-[#e6e7ea] md:left-[201px]" />
-      {/* API: dynamic data – product render */}
-      <Image
-        src={product.image.src}
-        alt=""
-        width={product.image.width}
-        height={product.image.height}
-        sizes="150px"
-        className={`drop-thumb absolute left-2 size-[90px] object-contain md:left-[25px] md:size-[150px] ${
-          tall ? "top-[23px] md:top-[-7px]" : "top-[15px] md:top-[-15px]"
-        }`}
-      />
-      <p className="flex items-center gap-2 font-lexend-deca text-[16px] leading-[1.6] text-[#626466]">
-        For :
-        {/* API: dynamic data – product name */}
-        <span className="min-w-0 truncate text-ink">{product.name}</span>
-      </p>
-      {children}
+      {/* API: dynamic data – product render, fitted inside its column */}
+      <div className="relative m-2 md:m-3">
+        <Image src={product.image.src} alt="" fill sizes="(max-width: 768px) 80px, 177px" className="drop-thumb object-contain" />
+      </div>
+      <div className="flex min-w-0 flex-col justify-center gap-2 border-l border-[#e6e7ea] py-3 pr-3 pl-2 md:py-4 md:pl-6">
+        <p className="flex items-center gap-2 font-lexend-deca text-[16px] leading-[1.6] text-[#626466]">
+          For :
+          {/* API: dynamic data – product name */}
+          <span className="min-w-0 truncate text-ink">{product.name}</span>
+        </p>
+        {children}
+      </div>
     </div>
   );
 }

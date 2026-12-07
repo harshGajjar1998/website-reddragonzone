@@ -57,35 +57,33 @@ function SlideStrip({
   });
 }
 
-function ProductCopy({ product, width }: { product: FeaturedProduct; width: number }) {
+/** Copy column of a desktop slide: a flex column, so long names wrap instead of running under the photo. */
+function ProductCopy({ product }: { product: FeaturedProduct }) {
   return (
-    <>
+    <div className="flex min-w-0 flex-col items-start pt-[63px] pb-10 pl-[55px]">
       {product.series && (
-        <p
-          className="feat-piece absolute left-[55px] top-[63px] font-lexend-giga text-[24px] leading-[1.2] whitespace-nowrap text-ink/80"
-          style={layer(140)}
-        >
+        <p className="feat-piece font-lexend-giga text-[24px] leading-[1.2] text-ink/80" style={layer(140)}>
           {product.series}
         </p>
       )}
       <h3
-        className="feat-piece absolute left-[55px] top-[100px] font-lexend-exa text-[56px] font-semibold leading-[1.2] whitespace-nowrap text-ink"
+        className="feat-piece mt-2 font-lexend-exa text-[56px] font-semibold leading-[1.15] break-words text-ink"
         style={layer(200, 50)}
       >
         {product.model}
       </h3>
       {product.description && (
         <p
-          className="feat-piece absolute left-[55px] top-[175px] font-lexend-deca text-[20px] font-light leading-[1.4] tracking-[0.6px] text-ink/60"
-          style={{ width, ...layer(260, 100) }}
+          className="feat-piece mt-2 line-clamp-3 font-lexend-deca text-[20px] font-light leading-[1.4] tracking-[0.6px] text-ink/60"
+          style={layer(260, 100)}
         >
           {product.description}
         </p>
       )}
-      <div className="feat-piece absolute left-[55px] top-[287px] flex" style={layer(320, 150)}>
+      <div className="feat-piece mt-auto flex pt-6" style={layer(320, 150)}>
         <BrowseLink href={product.href} />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -105,7 +103,7 @@ function MobileSlide({ product, label }: { product: FeaturedProduct; label: stri
             alt={`${product.series} ${product.model}`.trim()}
             fill
             sizes="(max-width: 640px) 100vw, 640px"
-            className={`object-cover ${productShadow}`}
+            className={`object-contain ${productShadow}`}
           />
         </div>
       </div>
@@ -291,21 +289,23 @@ export default function FeaturedProductsSection({ products }: { products: Featur
             render={(p) => {
               const product = products[mod(p, count)];
               return (
-                <div role="group" aria-roledescription="slide" aria-label={`${mod(p, count) + 1} of ${count}`}>
-                  <div
-                    className="feat-piece absolute left-[425px] top-[-44px] h-[432px] w-[623px]"
-                    style={layer(280, 120, true)}
-                  >
+                <div
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${mod(p, count) + 1} of ${count}`}
+                  className="grid h-full grid-cols-[440px_minmax(0,1fr)]"
+                >
+                  <ProductCopy product={product} />
+                  {/* Photo frame: the column right of the copy, 24px clear of every edge */}
+                  <div className="feat-piece relative m-6" style={layer(280, 120, true)}>
                     <Image
                       src={product.image}
                       alt={`${product.series} ${product.model}`.trim()}
-                      width={1600}
-                      height={1600}
-                      sizes="623px"
-                      className={`size-full object-cover ${productShadow}`}
+                      fill
+                      sizes="472px"
+                      className={`object-contain ${productShadow}`}
                     />
                   </div>
-                  <ProductCopy product={product} width={382} />
                 </div>
               );
             }}

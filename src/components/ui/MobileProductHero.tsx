@@ -24,7 +24,7 @@ type MobileProductHeroProps = {
 // API: dynamic data – product hero content (via props)
 /**
  * Mobile product hero – Figma "Home Mobile version" screen 1 (390×800 incl. 96px header):
- * copy + button, then the outlined model name, a cropped square render and three thumbnails.
+ * copy + button, then the main photo frame (the whole product always shows) and three thumbnails.
  * Shared by the home carousel and the gaming featured-product page.
  */
 export default function MobileProductHero({
@@ -57,38 +57,32 @@ export default function MobileProductHero({
         </div>
       </div>
 
-      <div className="relative mt-[17px]" style={{ height: cq(359) }}>
+      {/* Photo row: the main photo frame and the thumbnail column side by side; the outlined model name is decoration */}
+      <div className="relative mt-[17px] grid grid-cols-[minmax(0,1fr)_24%] items-center gap-2 px-4">
         <div
-          className="slide-reveal absolute flex items-center justify-center"
+          aria-hidden
+          className="slide-reveal pointer-events-none absolute flex items-center justify-center"
           style={{ left: cq(69), top: cq(48), width: cq(73), height: cq(250), ...reveal(60, 60) }}
         >
-          <p
-            aria-hidden
-            className="-rotate-90 font-lato font-bold leading-none whitespace-nowrap text-outline-white"
-            style={{ fontSize: cq(93) }}
-          >
+          <p className="-rotate-90 font-lato font-bold leading-none whitespace-nowrap text-outline-white" style={{ fontSize: cq(93) }}>
             {model}
           </p>
         </div>
-        <div
-          className="slide-reveal absolute overflow-hidden drop-hero-main"
-          style={{ left: cq(84), top: 0, width: cq(209), height: cq(359), ...reveal(90, 140) }}
-        >
+        <div className="slide-reveal relative aspect-[5/6] drop-hero-main" style={reveal(90, 140)}>
           <Image
             src={image.src}
             alt={image.alt}
-            width={1600}
-            height={1600}
-            sizes="(max-width: 640px) 92vw, 590px"
+            fill
+            sizes="(max-width: 640px) 70vw, 450px"
             preload={priority}
             draggable={false}
-            className="absolute left-0 top-0 h-full w-[171.5%] max-w-none"
+            className="object-contain"
           />
         </div>
-        <ul className="absolute flex flex-col" style={{ left: cq(278), top: cq(31), width: cq(96) }}>
-          {thumbnails.map((t, i) => (
+        <ul className="flex flex-col">
+          {thumbnails.slice(0, 3).map((t, i) => (
             <li key={t.src} className="slide-reveal relative aspect-square w-full drop-thumb" style={reveal(40, 240 + i * 70)}>
-              <Image src={t.src} alt={t.alt} fill sizes="25vw" draggable={false} className="object-cover" />
+              <Image src={t.src} alt={t.alt} fill sizes="25vw" draggable={false} className="object-contain" />
             </li>
           ))}
         </ul>

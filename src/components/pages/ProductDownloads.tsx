@@ -67,32 +67,12 @@ function Intro({ showReturn }: { showReturn?: boolean }) {
   );
 }
 
-/** Product render at the same crop as the Support download cards. */
+/** Product photo frame (same proportions as the Support download cards); the whole product always fits inside it. */
 function ProductArt({ product }: { product: SupportProduct }) {
   const { image, name } = product;
   return (
-    <div
-      className="relative w-full max-w-[360px] shrink-0 overflow-hidden lg:w-[280px] xl:w-[360px]"
-      style={{ aspectRatio: `274 / ${image.box.h}` }}
-    >
-      {image.crop ? (
-        <Image
-          src={image.src}
-          alt={name}
-          width={image.width}
-          height={image.height}
-          sizes="360px"
-          className="absolute max-w-none"
-          style={{
-            width: `${image.crop.w}%`,
-            height: `${image.crop.h}%`,
-            left: `${image.crop.left}%`,
-            top: `${image.crop.top}%`,
-          }}
-        />
-      ) : (
-        <Image src={image.src} alt={name} fill sizes="360px" className={image.contain ? "object-contain" : "object-cover"} />
-      )}
+    <div className="relative w-full max-w-[360px] shrink-0 lg:w-[280px] xl:w-[360px]" style={{ aspectRatio: `274 / ${image.box.h}` }}>
+      <Image src={image.src} alt={name} fill sizes="360px" className="object-contain" />
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState } from "react";
 import { productHref } from "@/data/gaming";
 import { QUIZ, matchGear, type Answers } from "@/data/quiz";
 import { useCatalogue } from "@/lib/catalogue";
@@ -208,13 +208,9 @@ export default function GearFinder() {
               <path d="M250 0v500M0 250h500" strokeDasharray="4 6" />
             </svg>
           </div>
-          {/* Phones/tablets: centred in the band; desktop: the Figma position */}
-          <div
-            key={q.image.src}
-            className="absolute inset-x-6 top-6 bottom-6 animate-[fade-in_300ms_ease-out] lg:inset-auto lg:top-[var(--t)] lg:left-[var(--l)] lg:h-[var(--h)] lg:w-[var(--w)]"
-            style={{ "--l": `${q.image.left}px`, "--t": `${q.image.top}px`, "--w": `${q.image.w}px`, "--h": `${q.image.h}px`, opacity: q.image.opacity } as CSSProperties}
-          >
-            <Image src={q.image.src} alt="" fill sizes="(max-width: 1024px) 90vw, 560px" className="object-contain" />
+          {/* Photo frame: padded inside the art panel; the whole image always fits */}
+          <div key={q.image.src} className="absolute inset-6 animate-[fade-in_300ms_ease-out] lg:inset-[72px]" style={{ opacity: q.image.opacity }}>
+            <Image src={q.image.src} alt="" fill sizes="(max-width: 1024px) 90vw, 500px" className="object-contain" />
           </div>
         </div>
       </div>

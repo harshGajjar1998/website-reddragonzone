@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import ArtImage from "@/components/gaming/ArtImage";
 import CenteredHeading from "@/components/gaming/CenteredHeading";
 import RevealOnView from "@/components/ui/RevealOnView";
 import type { OfficeTile } from "@/data/office";
@@ -17,46 +16,45 @@ const SHORT_TILE_BG = [
   "matrix(0, -0.315999, 0.3865, 0, 0, 598)",
 ];
 
-function Browse({ href, label, className, delay }: { href: string; label: string; className: string; delay: number }) {
+function Browse({ href, label, size, delay }: { href: string; label: string; size: "lg" | "sm"; delay: number }) {
   return (
     <Link
       href={href}
       aria-label={`Browse ${label}`}
       style={piece("bottom", delay)}
-      className={`piece group absolute flex items-center gap-4 font-lexend-deca text-[24px] font-medium uppercase leading-normal tracking-[1px] text-dragon ${className}`}
+      className={`piece group flex items-center gap-4 font-lexend-deca font-medium uppercase tracking-[1px] text-dragon ${
+        size === "lg" ? "text-[24px] leading-normal" : "text-[20px] leading-[1.25]"
+      }`}
     >
       Browse
       <Image
         src="/icons/arrow-circle-right.svg"
         alt=""
-        width={48}
-        height={48}
+        width={size === "lg" ? 48 : 32}
+        height={size === "lg" ? 48 : 32}
         className="transition-transform group-hover:translate-x-1"
       />
     </Link>
   );
 }
 
-function TileArt({ tile, delay }: { tile: OfficeTile; delay: number }) {
-  const { art } = tile;
+/** Photo frame of a tile: the whole product always fits inside it, whatever image the CMS supplies. */
+function TileArt({ src, label, sizes, className, delay }: { src: string; label: string; sizes: string; className: string; delay: number }) {
   return (
-    <Image
-      src={art.src}
-      alt={`Redragon office ${tile.label.toLowerCase()}`}
-      width={art.width}
-      height={art.height}
-      className="piece card-art pointer-events-none absolute max-w-none"
-      style={{ left: art.left, top: art.top, width: art.width / 2, height: art.height / 2, ...piece("right", delay) }}
-    />
+    <div className={`piece card-art pointer-events-none relative ${className}`} style={piece("right", delay)}>
+      <Image src={src} alt={`Redragon office ${label.toLowerCase()}`} fill sizes={sizes} className="object-contain" />
+    </div>
   );
 }
 
-/** One 632×248 tile (Keyboards / Combo) */
+const ghostWord = "piece pointer-events-none absolute font-gotham font-black leading-[1.2] whitespace-nowrap";
+
+/** One 632×248 tile (Keyboards / Combo): copy column and photo frame side by side */
 function ShortTile({ tile, bg, delay }: { tile: OfficeTile; bg: string; delay: number }) {
   return (
-    <div className="group/card relative h-[248px] w-[632px] overflow-clip border border-black">
+    <div className="group/card relative grid h-[248px] grid-cols-[minmax(0,1fr)_300px] overflow-clip border border-black">
       {/* Wrapped: the pattern's own transform would clash with the entrance */}
-      <div className="piece absolute inset-0" style={piece("bottom", delay)}>
+      <div aria-hidden className="piece absolute inset-0" style={piece("bottom", delay)}>
         <Image
           src={TILE_BG}
           alt=""
@@ -66,76 +64,39 @@ function ShortTile({ tile, bg, delay }: { tile: OfficeTile; bg: string; delay: n
           style={{ transform: bg }}
         />
       </div>
-      <p
-        aria-hidden
-        className="piece absolute left-[-10px] top-0 font-gotham text-[120px] font-black leading-[1.2] whitespace-nowrap text-[#b6b6b6]/50"
-        style={piece("left", delay + 100)}
-      >
+      <p aria-hidden className={`${ghostWord} left-[-10px] top-0 text-[120px] text-[#b6b6b6]/50`} style={piece("left", delay + 100)}>
         {tile.ghost}
       </p>
-      <h3
-        className="piece absolute left-10 top-12 font-lexend-deca text-[40px] font-medium leading-[1.2] whitespace-nowrap text-ink"
-        style={piece("bottom", delay + 250)}
-      >
-        {tile.label}
-      </h3>
-      {!tile.artOnTop && <TileArt tile={tile} delay={delay + 200} />}
-      <Browse href={`/office/${tile.slug}`} label={tile.label} className="left-10 top-44" delay={delay + 320} />
-      {tile.artOnTop && <TileArt tile={tile} delay={delay + 200} />}
+      <div className="relative flex min-w-0 flex-col items-start justify-between pt-12 pb-6 pl-10">
+        <h3 className="piece font-lexend-deca text-[40px] font-medium leading-[1.2] text-ink" style={piece("bottom", delay + 250)}>
+          {tile.label}
+        </h3>
+        <Browse href={`/office/${tile.slug}`} label={tile.label} size="lg" delay={delay + 320} />
+      </div>
+      <TileArt src={tile.art.src} label={tile.label} sizes="300px" className="m-5" delay={delay + 200} />
     </div>
   );
 }
 
-/** 394×208 mobile tile – the pattern is turned 180° on every tile after the first. */
+/** 208px mobile tile – the pattern is turned 180° on every tile after the first. */
 function MobileTile({ tile, flip, delay }: { tile: OfficeTile; flip: boolean; delay: number }) {
   // API: dynamic data – office category tile image, mobile (via props)
-  const art = tile.mobileArt;
+  const src = tile.mobileArt?.src ?? tile.art.src;
   return (
-    <li className="group/card relative h-[208px] overflow-clip border border-[#696969]">
-      <div className={`piece absolute inset-0 bg-white ${flip ? "-scale-100" : ""}`} style={piece("bottom", delay)}>
-        <Image
-          src="/images/home/office-pattern-bg.png"
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover object-[50%_9.3%] opacity-40"
-        />
+    <li className="group/card relative grid h-[208px] grid-cols-[minmax(0,1fr)_48%] overflow-clip border border-[#696969]">
+      <div aria-hidden className={`piece absolute inset-0 bg-white ${flip ? "-scale-100" : ""}`} style={piece("bottom", delay)}>
+        <Image src="/images/home/office-pattern-bg.png" alt="" fill sizes="100vw" className="object-cover object-[50%_9.3%] opacity-40" />
       </div>
-      <p
-        aria-hidden
-        className="piece absolute left-[-9px] top-[23px] font-gotham text-[88px] font-black leading-[1.2] tracking-[-0.88px] whitespace-nowrap text-[#bababa]"
-        style={piece("left", delay + 100)}
-      >
+      <p aria-hidden className={`${ghostWord} left-[-9px] top-[23px] text-[88px] tracking-[-0.88px] text-[#bababa]`} style={piece("left", delay + 100)}>
         {tile.ghost === "Mice" ? "MICE" : tile.ghost}
       </p>
-      {art && (
-        <ArtImage
-          art={{ ...art, alt: `Redragon office ${tile.label.toLowerCase()}`, sizes: "50vw" }}
-          className="piece card-art"
-          style={piece("right", delay + 200)}
-        />
-      )}
-      <h3
-        className="piece absolute left-4 top-16 font-lexend-deca text-[20px] font-medium leading-[1.2] text-ink"
-        style={piece("bottom", delay + 250)}
-      >
-        {tile.label}
-      </h3>
-      <Link
-        href={`/office/${tile.slug}`}
-        aria-label={`Browse ${tile.label}`}
-        style={piece("bottom", delay + 320)}
-        className="piece group absolute left-4 top-[144px] flex items-center gap-4 font-lexend-deca text-[20px] font-medium uppercase leading-[1.25] tracking-[1px] text-dragon"
-      >
-        Browse
-        <Image
-          src="/icons/arrow-circle-right.svg"
-          alt=""
-          width={32}
-          height={32}
-          className="transition-transform group-hover:translate-x-1"
-        />
-      </Link>
+      <div className="relative flex min-w-0 flex-col items-start justify-between pt-16 pb-5 pl-4">
+        <h3 className="piece font-lexend-deca text-[20px] font-medium leading-[1.2] text-ink" style={piece("bottom", delay + 250)}>
+          {tile.label}
+        </h3>
+        <Browse href={`/office/${tile.slug}`} label={tile.label} size="sm" delay={delay + 320} />
+      </div>
+      <TileArt src={src} label={tile.label} sizes="50vw" className="my-3 mr-3" delay={delay + 200} />
     </li>
   );
 }
@@ -159,34 +120,25 @@ export default function OfficeCategoryGrid({ tall, short }: { tall: OfficeTile; 
         </RevealOnView>
       </div>
 
-      <div className="page-frame relative hidden h-[800px] lg:block">
-        <CenteredHeading
-          title="Office Category"
-          subtitle="Which gear type are you looking for?"
-          className="absolute left-1/2 top-20 -translate-x-1/2"
-        />
+      <div className="page-frame hidden px-20 pt-20 pb-20 lg:block">
+        <CenteredHeading title="Office Category" subtitle="Which gear type are you looking for?" />
 
-        <RevealOnView className="absolute left-20 top-[208px] flex gap-4">
+        <RevealOnView className="mt-12 grid grid-cols-2 gap-4">
           {/* Tall tile (632×512) */}
-          <div className="group/card relative h-[512px] w-[632px] overflow-clip border border-black">
-            <div className="piece absolute inset-0" style={piece("bottom", 0)}>
+          <div className="group/card relative grid h-[512px] grid-cols-[minmax(0,1fr)_340px] overflow-clip border border-black">
+            <div aria-hidden className="piece absolute inset-0" style={piece("bottom", 0)}>
               <Image src={TILE_BG} alt="" fill sizes="632px" className="object-cover opacity-60" />
             </div>
-            <p
-              aria-hidden
-              className="piece absolute left-[-18px] top-10 font-gotham text-[152px] font-black leading-[1.2] whitespace-nowrap text-[#b6b6b6]/50"
-              style={piece("left", 100)}
-            >
+            <p aria-hidden className={`${ghostWord} left-[-18px] top-10 text-[152px] text-[#b6b6b6]/50`} style={piece("left", 100)}>
               {tall.ghost}
             </p>
-            <h3
-              className="piece absolute left-[38px] top-[107px] font-lexend-deca text-[40px] font-medium leading-[1.2] whitespace-nowrap text-ink"
-              style={piece("bottom", 250)}
-            >
-              {tall.label}
-            </h3>
-            <TileArt tile={tall} delay={200} />
-            <Browse href={`/office/${tall.slug}`} label={tall.label} className="left-[38px] top-[408px]" delay={320} />
+            <div className="relative flex min-w-0 flex-col items-start justify-between pt-[107px] pb-12 pl-[38px]">
+              <h3 className="piece font-lexend-deca text-[40px] font-medium leading-[1.2] text-ink" style={piece("bottom", 250)}>
+                {tall.label}
+              </h3>
+              <Browse href={`/office/${tall.slug}`} label={tall.label} size="lg" delay={320} />
+            </div>
+            <TileArt src={tall.art.src} label={tall.label} sizes="340px" className="my-12 mr-6" delay={200} />
           </div>
 
           <div className="flex flex-col gap-4">

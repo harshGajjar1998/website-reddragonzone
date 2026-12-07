@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import TabSlider from "@/components/ui/TabSlider";
 import type { GamingCategory } from "@/data/gaming";
 import { piece } from "@/lib/motion";
-import ArtImage, { type Art } from "./ArtImage";
+import type { Art } from "./ArtImage";
 import CenteredHeading from "./CenteredHeading";
 
 const PER_SLIDE = 4;
@@ -20,9 +20,18 @@ function Chevron({ dir }: { dir: "left" | "right" }) {
   );
 }
 
+/** Photo frame of a tile: the whole product always fits inside it, whatever image the CMS supplies. */
+function TileArt({ art, sizes, className, delay }: { art: Art; sizes: string; className: string; delay: number }) {
+  return (
+    <div className={`piece card-art relative ${className}`} style={piece("right", delay)}>
+      <Image src={art.src} alt={art.alt ?? ""} fill sizes={sizes} className="object-contain drop-bento" />
+    </div>
+  );
+}
+
 /**
- * One 720×308 category tile. Left-column tiles inset their copy 96px, right-column
- * tiles 64px, and the right column's patterned background is mirrored vertically.
+ * One 720×308 category tile: copy column and photo frame side by side. Left-column tiles inset their
+ * copy 96px, right-column tiles 64px, and the right column's patterned background is mirrored vertically.
  */
 function CategoryTile({
   category,
@@ -34,111 +43,81 @@ function CategoryTile({
   /** Start of this tile's entrance stagger (ms) */
   delay: number;
 }) {
-  const inset = column === "left" ? 96 : 64;
   const href = `/gaming/${category.slug}`;
   return (
-    <div className="group/card relative h-[308px] w-[720px] overflow-clip">
+    <div className="group/card relative grid h-[308px] grid-cols-[minmax(0,1fr)_340px] overflow-clip">
       <div
+        aria-hidden
         className={`piece absolute inset-0 border border-black ${column === "right" ? "-scale-y-100" : ""}`}
         style={piece("bottom", delay)}
       >
-        <Image
-          src="/images/gaming/categories/tile-bg.png"
-          alt=""
-          fill
-          sizes="720px"
-          className="object-cover opacity-40"
-        />
+        <Image src="/images/gaming/categories/tile-bg.png" alt="" fill sizes="720px" className="object-cover opacity-40" />
       </div>
-
       <p
         aria-hidden
-        className="piece absolute top-14 font-gotham text-[136px] font-black leading-[1.2] tracking-[4.08px] whitespace-nowrap text-[#bababa]"
+        className="piece pointer-events-none absolute top-14 font-gotham text-[136px] font-black leading-[1.2] tracking-[4.08px] whitespace-nowrap text-[#bababa]"
         style={{ left: column === "left" ? -16 : -20, ...piece("left", delay + 100) }}
       >
         {category.ghost}
       </p>
 
-      <ArtImage art={category.tileArt} className="piece card-art" style={piece("right", delay + 200)} />
+      <div className={`relative flex min-w-0 flex-col items-start justify-center gap-8 pr-4 ${column === "left" ? "pl-24" : "pl-16"}`}>
+        <h3 className="piece font-lexend-deca text-[32px] font-medium leading-[1.2] text-black" style={piece("bottom", delay + 250)}>
+          {category.labelLines ? (
+            <>
+              {category.labelLines[0]}
+              <br />
+              {category.labelLines[1]}
+            </>
+          ) : (
+            category.label
+          )}
+        </h3>
+        <Link
+          href={href}
+          aria-label={`Browse ${category.label}`}
+          className="piece group flex items-center gap-4 font-lexend-deca text-[24px] font-medium uppercase leading-normal text-dragon"
+          style={piece("bottom", delay + 320)}
+        >
+          Browse
+          <Image src="/icons/arrow-circle-right.svg" alt="" width={48} height={48} className="transition-transform group-hover:translate-x-1" />
+        </Link>
+      </div>
 
-      <h3
-        className="piece absolute font-lexend-deca text-[32px] font-medium leading-[1.2] whitespace-nowrap text-black"
-        style={{ left: inset, top: category.tileLabelTop ?? 119, ...piece("bottom", delay + 250) }}
-      >
-        {category.labelLines ? (
-          <>
-            {category.labelLines[0]}
-            <br />
-            {category.labelLines[1]}
-          </>
-        ) : (
-          category.label
-        )}
-      </h3>
-
-      <Link
-        href={href}
-        aria-label={`Browse ${category.label}`}
-        className="piece group absolute top-[220px] flex items-center gap-4 font-lexend-deca text-[24px] font-medium uppercase leading-normal text-dragon"
-        style={{ left: inset, ...piece("bottom", delay + 320) }}
-      >
-        Browse
-        <Image
-          src="/icons/arrow-circle-right.svg"
-          alt=""
-          width={48}
-          height={48}
-          className="transition-transform group-hover:translate-x-1"
-        />
-      </Link>
+      <TileArt art={category.tileArt} sizes="300px" className="m-6" delay={delay + 200} />
     </div>
   );
 }
 
-/** 390×152 mobile tile (Figma "Game Product" screen 2); every other tile's pattern is turned 180°. */
+/** 152px mobile tile (Figma "Game Product" screen 2); every other tile's pattern is turned 180°. */
 function MobileTile({ category, flip, delay }: { category: GamingCategory; flip: boolean; delay: number }) {
-  const art: Art = category.mobileTileArt ?? {
-    ...category.tileArt,
-    box: { right: 0, top: -10, w: 180, h: 172 },
-    outer: undefined,
-    rotate: undefined,
-    crop: undefined,
-    fit: "contain",
-  };
   return (
-    <li className="group/card relative h-[152px] overflow-clip border border-[#696969]">
-      <div className={`piece absolute inset-0 bg-white ${flip ? "-scale-100" : ""}`} style={piece("bottom", delay)}>
+    <li className="group/card relative grid h-[152px] grid-cols-[minmax(0,1fr)_44%] overflow-clip border border-[#696969]">
+      <div aria-hidden className={`piece absolute inset-0 bg-white ${flip ? "-scale-100" : ""}`} style={piece("bottom", delay)}>
         <Image src="/images/home/office-pattern-bg.png" alt="" fill sizes="100vw" className="object-cover opacity-40" />
       </div>
       <p
         aria-hidden
-        className="piece absolute left-[-4px] top-1.5 font-gotham text-[72px] font-black leading-[1.2] tracking-[2.16px] whitespace-nowrap text-[#bababa]"
+        className="piece pointer-events-none absolute left-[-4px] top-1.5 font-gotham text-[72px] font-black leading-[1.2] tracking-[2.16px] whitespace-nowrap text-[#bababa]"
         style={piece("left", delay + 100)}
       >
         {category.ghost}
       </p>
-      <ArtImage art={{ ...art, sizes: "50vw" }} className="piece card-art" style={piece("right", delay + 200)} />
-      <h3
-        className="piece absolute left-4 top-[35px] font-lexend-deca text-[20px] font-medium leading-[1.2] text-ink"
-        style={piece("bottom", delay + 250)}
-      >
-        {category.label}
-      </h3>
-      <Link
-        href={`/gaming/${category.slug}`}
-        aria-label={`Browse ${category.label}`}
-        className="piece group absolute left-4 top-[104px] flex items-center gap-4 font-lexend-deca text-[20px] font-semibold uppercase leading-[1.25] text-dragon"
-        style={piece("bottom", delay + 320)}
-      >
-        Browse
-        <Image
-          src="/icons/arrow-circle-right.svg"
-          alt=""
-          width={32}
-          height={32}
-          className="transition-transform group-hover:translate-x-1"
-        />
-      </Link>
+      <div className="relative flex min-w-0 flex-col items-start justify-center gap-5 pl-4">
+        <h3 className="piece font-lexend-deca text-[20px] font-medium leading-[1.2] text-ink" style={piece("bottom", delay + 250)}>
+          {category.label}
+        </h3>
+        <Link
+          href={`/gaming/${category.slug}`}
+          aria-label={`Browse ${category.label}`}
+          className="piece group flex items-center gap-4 font-lexend-deca text-[20px] font-semibold uppercase leading-[1.25] text-dragon"
+          style={piece("bottom", delay + 320)}
+        >
+          Browse
+          <Image src="/icons/arrow-circle-right.svg" alt="" width={32} height={32} className="transition-transform group-hover:translate-x-1" />
+        </Link>
+      </div>
+      <TileArt art={category.mobileTileArt ?? category.tileArt} sizes="45vw" className="my-2 mr-2" delay={delay + 200} />
     </li>
   );
 }
@@ -210,16 +189,13 @@ export default function CategorySlider({ categories }: { categories: GamingCateg
         </div>
       </div>
 
-      <div className="page-frame relative hidden h-[800px] lg:block">
-        <CenteredHeading
-          title="Gaming Category"
-          subtitle="Which gear type are you looking for?"
-          className="absolute left-1/2 top-20 -translate-x-1/2"
-        />
+      <div className="page-frame hidden pt-20 lg:block">
+        <div className="relative flex h-[104px] justify-center">
+          <CenteredHeading title="Gaming Category" subtitle="Which gear type are you looking for?" />
+          {pager("absolute right-20 top-2 w-[140px] gap-4 border-[1.5px] border-ink/50 py-[10.5px]")}
+        </div>
 
-        {pager("absolute right-20 top-[88px] w-[140px] gap-4 border-[1.5px] border-ink/50 py-[10.5px]")}
-
-        <div className="absolute inset-x-0 top-[184px] h-[616px] overflow-hidden">
+        <div className="overflow-hidden">
           <TabSlider
             role="group"
             active={String(index)}

@@ -34,31 +34,15 @@ function GalleryCell({ image, priority, onOpen }: { image: GalleryImage; priorit
   return (
     <li className={`relative h-[368px] w-[337px] ${tiled(image) ? "bg-product-tile" : ""}`} style={{ background: image.bg }}>
       <button type="button" aria-label={`View larger: ${image.alt}`} onClick={onOpen} className={zoomCls}>
-      {image.crop ? (
-        <Image
-          src={image.src}
-          alt={image.alt}
-          width={image.width}
-          height={image.height}
-          preload={priority}
-          className="absolute max-w-none"
-          style={{
-            width: `${image.crop.w}%`,
-            height: `${image.crop.h}%`,
-            left: `${image.crop.left}%`,
-            top: `${image.crop.top}%`,
-          }}
-        />
-      ) : (
-        <Image
-          src={image.src}
-          alt={image.alt}
-          fill
-          sizes="337px"
-          preload={priority}
-          className={tiled(image) ? "object-contain p-8 drop-product" : "object-cover"}
-        />
-      )}
+      {/* Product cut-outs fit inside the padded tile; photos fill the cell */}
+      <Image
+        src={image.src}
+        alt={image.alt}
+        fill
+        sizes="337px"
+        preload={priority}
+        className={tiled(image) ? "object-contain p-8 drop-product" : "object-cover"}
+      />
       </button>
     </li>
   );
@@ -156,7 +140,7 @@ export default function ProductOverview({
       {modules.map((m, i) => {
         const on = i === active;
         const usable = i === current || !!m.href || onPage(m);
-        const cls = `flex flex-1 items-center justify-center px-2 py-[10px] font-lexend text-[12px] leading-none whitespace-nowrap ${
+        const cls = `flex min-w-0 flex-1 items-center justify-center px-2 py-[10px] text-center font-lexend text-[12px] leading-[1.2] [overflow-wrap:anywhere] ${
           on ? `bg-[#e60012] ${office ? "text-white" : "text-[#1f1c1c]"}` : usable ? "cursor-pointer text-ink hover:bg-black/5" : "text-ink/35"
         } ${i > 0 ? "border-l border-ink/50" : ""}`;
         if (m.href && i !== current) {

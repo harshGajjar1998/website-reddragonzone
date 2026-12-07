@@ -63,7 +63,7 @@ export default function ExplodedViewSection({ blueprint }: { blueprint: Blueprin
         <SectionHeading
           eyebrow={eyebrow}
           title={`Unrivaled Internal Assembly of ${product}`}
-          className="absolute left-[120px] top-[80px] gap-2"
+          className="relative gap-2 pt-20 pl-[120px]"
         />
 
         <ExplodedParts

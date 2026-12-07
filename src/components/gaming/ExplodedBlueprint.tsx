@@ -87,7 +87,7 @@ export default function ExplodedBlueprint({
         <MobileExplodedView productName={productName} parts={parts} />
       )}
       <div className="page-frame relative hidden h-[1000px] lg:block">
-        <div className="absolute left-1/2 top-16 flex -translate-x-1/2 flex-col items-center whitespace-nowrap">
+        <div className="relative flex flex-col items-center px-20 pt-16 text-center">
           <h2 className="font-lexend-giga text-[40px] font-semibold leading-none tracking-[-3.2px] text-dragon">
             Exploded Architectural Blueprint
           </h2>

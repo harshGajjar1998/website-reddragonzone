@@ -9,40 +9,37 @@ import { cq } from "@/lib/mobile";
 /** Entrance stagger for `.enter-*` pieces (globals.css) */
 const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
 
-type PanelCopyProps = {
-  title: string;
-  description: string;
-  href: string;
-  /** x offset of the copy column inside the 720px panel */
-  left: number;
-  /** y of the red rule (description and browse link follow at 16px gaps) */
-  ruleTop: number;
-};
+type PanelCopyProps = { title: string; description: string; href: string };
 
-function PanelCopy({ title, description, href, left, ruleTop }: PanelCopyProps) {
+/** Desktop panel copy: title at the top, the rule, text and link anchored lower down (Figma rule at y≈452). */
+function PanelCopy({ title, description, href }: PanelCopyProps) {
   return (
-    <>
-      <h2
-        className="absolute top-[180px] font-lexend-deca text-[40px] font-medium leading-[1.2] whitespace-nowrap text-ink"
-        style={{ left }}
-      >
-        {title}
-      </h2>
-      <div className="absolute flex w-[230px] flex-col items-start" style={{ left: left - 1, top: ruleTop - 1 }}>
+    <div className="flex min-w-0 flex-col pt-[180px] pb-[200px]">
+      <h2 className="font-lexend-deca text-[40px] font-medium leading-[1.2] text-ink">{title}</h2>
+      <div className="mt-auto flex max-w-[230px] flex-col items-start">
         <Image src="/icons/red-line.svg" alt="" width={87} height={2} />
-        <p className="mt-[16px] pl-px font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-ink/90">
+        <p className="mt-4 font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-ink/90">
           {description}
         </p>
-        <BrowseLink href={href} className="mt-4 pl-px" />
+        <BrowseLink href={href} className="mt-4" />
       </div>
-    </>
+    </div>
+  );
+}
+
+/** Desktop photo frame: a square in the panel's right column, centred on the panel's height. */
+function PanelArt({ src, alt, shadow }: { src: string; alt: string; shadow: string }) {
+  return (
+    <div className="relative aspect-square w-full self-center">
+      <Image src={src} alt={alt} fill sizes="360px" className={`object-contain ${shadow}`} />
+    </div>
   );
 }
 
 /** Mobile panel copy (Figma screen 2: title y79, rule y198, text y210, browse y288). */
 function MobilePanelCopy({ title, description, href }: { title: string; description: string; href: string }) {
   return (
-    <div className="absolute left-4 top-[79px] flex w-[188px] flex-col items-start">
+    <div className="relative flex min-w-0 flex-col items-start">
       <h2 className="ml-2 font-lexend-deca text-[32px] font-medium leading-[1.2] text-ink">{title}</h2>
       <Image src="/icons/red-line.svg" alt="" width={87} height={2} className="mt-[80px] ml-px" />
       <p className="mt-[10px] font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-ink/90">
@@ -65,6 +62,21 @@ function MobilePanelCopy({ title, description, href }: { title: string; descript
   );
 }
 
+/** Mobile panel: copy column and a square photo frame side by side; decorations sit behind, clipped by the panel. */
+const mobilePanel = "relative grid grid-cols-[minmax(0,1fr)_minmax(0,46%)] items-center gap-2 overflow-clip px-4 pt-[79px] pb-12";
+
+function MobileArt({ src, alt, shadow }: { src: string; alt: string; shadow: string }) {
+  return (
+    <div className="enter-right relative aspect-square w-full" style={delay(250)}>
+      <Image src={src} alt={alt} fill sizes="(max-width: 640px) 46vw, 290px" className={`object-contain ${shadow}`} />
+    </div>
+  );
+}
+
+/** Oversized background word behind each desktop panel (decoration; clipped by its panel) */
+const ghost =
+  "pointer-events-none absolute left-[24px] top-[104px] font-gotham text-[153px] font-bold leading-[1.2] tracking-[4.59px] whitespace-nowrap";
+
 const mobileGhost = "absolute font-gotham font-bold leading-[1.2] tracking-[0.03em] whitespace-nowrap";
 
 /** Mobile – the two panels stacked (Figma "Home Mobile version" screen 2, 390×800). */
@@ -73,9 +85,9 @@ function MobileSplit({ gaming, office }: HomeSplit) {
     <div className="overflow-hidden bg-silver-mobile lg:hidden">
       {/* ---------- Gaming ---------- */}
       <div className="mobile-frame">
-        <RevealOnView className="relative min-h-[330px]" style={{ height: cq(400) }}>
+        <RevealOnView className={mobilePanel}>
           {/* Wrapped: the image's opacity utility would override the entrance's hidden state */}
-          <div className="enter-bottom absolute" style={{ left: cq(1), top: cq(277), width: cq(186), height: cq(123) }}>
+          <div className="enter-bottom absolute" style={{ left: cq(1), bottom: 0, width: cq(186), height: cq(123) }}>
             <Image
               src="/images/home/dragon-head-logo.png"
               alt=""
@@ -91,22 +103,15 @@ function MobileSplit({ gaming, office }: HomeSplit) {
           >
             {gaming.ghost}
           </p>
-          <Image
-            src={gaming.image.src}
-            alt={gaming.image.alt}
-            width={1600}
-            height={1600}
-            className="enter-right absolute max-w-none drop-gaming-mouse"
-            style={{ left: cq(195), top: cq(34), width: cq(341), height: cq(341), ...delay(250) }}
-          />
           <MobilePanelCopy title={gaming.title} description={gaming.description} href={gaming.href} />
+          <MobileArt src={gaming.image.src} alt={gaming.image.alt} shadow="drop-gaming-mouse" />
         </RevealOnView>
       </div>
 
       {/* ---------- Office (its backdrop spans the full width on tablets) ---------- */}
       <div className="overflow-hidden bg-[linear-gradient(202.93deg,#f0f0f0_4.6171%,#ffffff_86.213%)]">
         <div className="mobile-frame">
-          <RevealOnView className="relative min-h-[330px]" style={{ height: cq(400) }}>
+          <RevealOnView className={mobilePanel}>
             <Image
               src="/images/home/office-pattern-bg.png"
               alt=""
@@ -130,15 +135,8 @@ function MobileSplit({ gaming, office }: HomeSplit) {
             >
               {office.ghost}
             </p>
-            <Image
-              src={office.image.src}
-              alt={office.image.alt}
-              width={1600}
-              height={1600}
-              className="enter-right absolute max-w-none drop-office-mouse"
-              style={{ left: cq(153), top: cq(29), width: cq(341), height: cq(341), ...delay(250) }}
-            />
             <MobilePanelCopy title={office.title} description={office.description} href={office.href} />
+            <MobileArt src={office.image.src} alt={office.image.alt} shadow="drop-office-mouse" />
           </RevealOnView>
         </div>
       </div>
@@ -148,104 +146,48 @@ function MobileSplit({ gaming, office }: HomeSplit) {
 
 // API: dynamic data – Gaming / Office panels – titles, descriptions, links, images (CMS homepage "Gaming / Office" section)
 /**
- * Figma "Section 9" – Gaming / Office split (1440×800). On first view the ghost words slide in
- * from the left, the mice from the right and the watermark logos rise from the bottom.
+ * Figma "Section 9" – Gaming / Office split (1440×800). Each photo sits in a frame right of its copy column,
+ * 24px clear of the divider and the panel edge, so the whole product (mouse and receiver) always shows.
+ * On first view the ghost words slide in from the left, the mice from the right and the watermarks rise.
  */
 export default function CategorySplitSection({ split }: { split: HomeSplit }) {
   const { gaming, office } = split;
   return (
     <section className="overflow-hidden lg:bg-silver">
       <MobileSplit {...split} />
-      <RevealOnView className="page-frame hidden h-[800px] lg:block">
-        {/* Dragon watermark behind the gaming panel (wrapped: its opacity utility would override the entrance) */}
-        <div className="enter-bottom absolute left-[5px] top-[455px] h-[345px] w-[524px]">
-          <Image
-            src="/images/home/dragon-head-logo.png"
-            alt=""
-            width={524}
-            height={345}
-            className="size-full object-cover opacity-35 mix-blend-screen"
-          />
-        </div>
-
-        {/* ---------- Office (right) ---------- */}
-        <div className="absolute left-1/2 right-[var(--page-bleed,0px)] top-0 h-[800px] overflow-clip bg-[linear-gradient(202.93deg,#f0f0f0_4.6171%,#ffffff_86.213%)]">
-          <Image
-            src="/images/home/office-pattern-bg.png"
-            alt=""
-            width={1522.5}
-            height={1015}
-            className="absolute bottom-0 left-0 h-[1015px] w-[1522.5px] max-w-none -scale-y-100 object-cover opacity-40"
-          />
-          <p
-            aria-hidden
-            className="enter-left absolute left-[24px] top-[104px] font-gotham text-[153px] font-bold leading-[1.2] tracking-[4.59px] whitespace-nowrap text-[rgba(182,182,182,0.5)]"
-            style={delay(250)}
-          >
-            {office.ghost}
-          </p>
-          <Image
-            src={office.image.src}
-            alt={office.image.alt}
-            width={608}
-            height={608}
-            className="enter-right absolute left-[317px] top-[96px] size-[608px] drop-office-mouse"
-            style={delay(400)}
-          />
-          {/* R watermark – the PNG already carries the 5% tint in its alpha, so no extra opacity */}
-          <Image
-            src="/images/home/r-logo-office.png"
-            alt=""
-            width={294}
-            height={325}
-            className="enter-bottom absolute bottom-0 left-0 h-[325px] w-[294px] object-cover"
-            style={delay(150)}
-          />
-          <PanelCopy
-            title={office.title}
-            description={office.description}
-            href={office.href}
-            left={88}
-            ruleTop={456}
-          />
-        </div>
-
+      <RevealOnView className="page-frame hidden h-[800px] lg:grid lg:grid-cols-2">
         {/* ---------- Gaming (left) ---------- */}
-        <div className="absolute left-0 top-0 h-[800px] w-[720px] overflow-clip">
-          <p
-            aria-hidden
-            className="enter-left absolute left-[24px] top-[104px] font-gotham text-[153px] font-bold leading-[1.2] tracking-[4.59px] whitespace-nowrap text-white/50"
-            style={delay(100)}
-          >
+        <div className="relative grid grid-cols-[minmax(0,1fr)_344px] gap-6 overflow-clip pr-6 pl-[120px]">
+          {/* Decoration: dragon watermark and ghost word (wrapped: an opacity utility would override the entrance) */}
+          <div aria-hidden className="enter-bottom absolute bottom-0 left-[5px] h-[345px] w-[524px]">
+            <Image src="/images/home/dragon-head-logo.png" alt="" width={524} height={345} className="size-full object-cover opacity-35 mix-blend-screen" />
+          </div>
+          <p aria-hidden className={`${ghost} enter-left text-white/50`} style={delay(100)}>
             {gaming.ghost}
           </p>
-          <Image
-            src={gaming.image.src}
-            alt={gaming.image.alt}
-            width={554}
-            height={554}
-            className="enter-right absolute left-[386px] top-[123px] size-[554px] drop-gaming-mouse"
-            style={delay(250)}
-          />
-          <PanelCopy
-            title={gaming.title}
-            description={gaming.description}
-            href={gaming.href}
-            left={120}
-            ruleTop={452}
-          />
+          <div className="relative">
+            <PanelCopy title={gaming.title} description={gaming.description} href={gaming.href} />
+          </div>
+          <div className="enter-right relative flex" style={delay(250)}>
+            <PanelArt src={gaming.image.src} alt={gaming.image.alt} shadow="drop-gaming-mouse" />
+          </div>
         </div>
 
-        {/* Center divider – 800px line asset rotated to vertical */}
-        <div className="absolute left-1/2 top-0 flex h-[800px] w-0 -translate-x-1/2 items-center justify-center">
-          <div className="relative h-0 w-[800px] flex-none rotate-90">
-            <Image
-              src="/icons/divider-vertical.svg"
-              alt=""
-              width={800}
-              height={2}
-              className="absolute -top-[2px] left-0 block h-[2px] w-[800px] max-w-none"
-            />
+        {/* ---------- Office (right; its backdrop runs to the window edge on wide screens) ---------- */}
+        <div className="relative grid grid-cols-[minmax(0,1fr)_360px] gap-6 border-l-2 border-[#5b5b5b] pr-6 pl-[88px]">
+          <div aria-hidden className="absolute inset-y-0 left-0 right-[var(--page-bleed,0px)] overflow-clip bg-[linear-gradient(202.93deg,#f0f0f0_4.6171%,#ffffff_86.213%)]">
+            <Image src="/images/home/office-pattern-bg.png" alt="" width={1522.5} height={1015} className="absolute bottom-0 left-0 h-[1015px] w-[1522.5px] max-w-none -scale-y-100 object-cover opacity-40" />
+            {/* R watermark – the PNG already carries the 5% tint in its alpha */}
+            <Image src="/images/home/r-logo-office.png" alt="" width={294} height={325} className="enter-bottom absolute bottom-0 left-0 h-[325px] w-[294px] object-cover" style={delay(150)} />
+            <p className={`${ghost} enter-left text-[rgba(182,182,182,0.5)]`} style={delay(250)}>
+              {office.ghost}
+            </p>
+          </div>
+          <div className="relative">
+            <PanelCopy title={office.title} description={office.description} href={office.href} />
+          </div>
+          <div className="enter-right relative flex" style={delay(400)}>
+            <PanelArt src={office.image.src} alt={office.image.alt} shadow="drop-office-mouse" />
           </div>
         </div>
       </RevealOnView>

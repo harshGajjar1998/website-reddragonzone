@@ -2,9 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { MegaMenu as MegaMenuData, MegaMenuTile } from "@/data/navigation";
 
-const label =
-  "absolute font-lexend-deca text-[20px] font-light leading-[1.2] text-white/70 transition-colors group-hover:text-white";
+const label = "font-lexend-deca text-[20px] font-light leading-[1.2] text-white/70 transition-colors group-hover:text-white";
 
+/** One category tile: the photo frame and the label stacked in a padded card (label above or below, as in the design). */
 function Tile({
   tile,
   width,
@@ -16,42 +16,43 @@ function Tile({
   height: number;
   onNavigate: () => void;
 }) {
-  const centered = tile.labelAlign !== "left";
-
+  const img = tile.images[0];
+  const labelFirst = tile.labelY < height / 2;
+  const text = (
+    <span className={`${label} relative shrink-0 ${tile.labelAlign === "left" ? "text-left" : "text-center"}`}>
+      {tile.lines ? (
+        <>
+          {tile.lines[0]}
+          <br />
+          {tile.lines[1]}
+        </>
+      ) : (
+        tile.label
+      )}
+    </span>
+  );
   return (
     <Link
       href={tile.href}
       onClick={onNavigate}
-      className="group relative block shrink-0 rounded-[16px] bg-charcoal transition-colors hover:bg-[#2a2a2a]"
+      className={`group flex shrink-0 gap-2 overflow-hidden rounded-[16px] bg-charcoal p-4 transition-colors hover:bg-[#2a2a2a] ${
+        labelFirst ? "flex-col" : "flex-col-reverse"
+      }`}
       style={{ width, height }}
     >
-      {tile.images.map((img, i) => (
-        <Image
-          key={i}
-          src={img.src}
-          alt={i === 0 ? tile.label : ""}
-          width={img.w}
-          height={img.h}
-          className={`pointer-events-none absolute max-w-none transition-transform duration-300 group-hover:scale-[1.03] ${
-            img.fit === "contain" ? "object-contain" : "object-cover"
-          } ${img.rounded ? "rounded-[16px]" : ""}`}
-          style={{ left: img.x, top: img.y, width: img.w, height: img.h }}
-        />
-      ))}
-      <span
-        className={`${label} ${centered || tile.labelWidth ? "text-center" : ""} ${centered ? "-translate-x-1/2" : ""} ${
-          tile.labelWidth ? "" : "whitespace-nowrap"
-        }`}
-        style={{ left: tile.labelX, top: tile.labelY, width: tile.labelWidth }}
-      >
-        {tile.lines ? (
-          <>
-            {tile.lines[0]}
-            <br />
-            {tile.lines[1]}
-          </>
-        ) : (
-          tile.label
+      {text}
+      {/* Photo frame: the rest of the tile; product photos always fit inside it */}
+      <span className="relative min-h-0 flex-1">
+        {img && (
+          <Image
+            src={img.src}
+            alt=""
+            fill
+            sizes={`${width}px`}
+            className={`pointer-events-none transition-transform duration-300 group-hover:scale-[1.03] ${
+              img.fit === "cover" && img.rounded ? "rounded-[12px] object-cover" : "object-contain"
+            }`}
+          />
         )}
       </span>
     </Link>
@@ -84,16 +85,11 @@ export default function MegaMenu({
       }`}
       style={{ height: menu.height }}
     >
-      <div className="page-frame h-full">
-        <p
-          className="absolute left-[120px] font-lexend-giga text-[24px] leading-[1.2] whitespace-nowrap text-white"
-          style={{ top: menu.headingTop }}
-        >
-          By category
-        </p>
+      <div className="page-frame h-full px-[120px]" style={{ paddingTop: menu.headingTop }}>
+        <p className="font-lexend-giga text-[24px] leading-[1.2] text-white">By category</p>
         <ul
-          className="absolute left-[120px] grid gap-4"
-          style={{ top: menu.gridTop, gridTemplateColumns: `repeat(${menu.columns}, max-content)` }}
+          className="grid gap-4"
+          style={{ marginTop: menu.gridTop - menu.headingTop - 29, gridTemplateColumns: `repeat(${menu.columns}, max-content)` }}
         >
           {menu.tiles.map((tile, i) => (
             <li key={tile.label}>

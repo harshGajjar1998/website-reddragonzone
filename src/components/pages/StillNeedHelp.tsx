@@ -20,10 +20,10 @@ export default function StillNeedHelp({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-[12px] bg-[linear-gradient(97.84deg,#ffdbdb_0%,#f5dcdc_100%)] px-6 py-8 lg:ml-[81px] lg:h-[176px] lg:w-[1279px] lg:p-0 ${className}`}
+      className={`relative overflow-hidden rounded-[12px] bg-[linear-gradient(97.84deg,#ffdbdb_0%,#f5dcdc_100%)] px-6 py-8 lg:mx-20 lg:flex lg:min-h-[176px] lg:items-center lg:gap-10 lg:py-6 lg:pr-[320px] lg:pl-14 ${className}`}
     >
       {/* Mail icon in its ring (Ellipse 19 + Frame) */}
-      <div className="relative mx-auto size-[96px] lg:absolute lg:top-1/2 lg:left-[56px] lg:size-[128px] lg:-translate-y-1/2">
+      <div className="relative mx-auto size-[96px] shrink-0 lg:mx-0 lg:size-[128px]">
         <Image src="/images/pages/where-to-buy/help-ring.svg" alt="" width={131} height={131} className="absolute inset-[-1.17%] size-[102.34%] max-w-none" />
         <Image
           src="/images/pages/where-to-buy/icon-mail.svg"
@@ -34,9 +34,9 @@ export default function StillNeedHelp({
         />
       </div>
 
-      <div className="relative z-10 mt-5 flex flex-col items-center gap-3 text-center lg:absolute lg:top-[calc(50%+0.5px)] lg:left-[224px] lg:mt-0 lg:w-[622px] lg:-translate-y-1/2 lg:items-start lg:gap-[12px] lg:text-left">
+      <div className="relative z-10 mt-5 flex min-w-0 flex-col items-center gap-3 text-center lg:mt-0 lg:items-start lg:text-left">
         <h2 className="font-lexend-deca text-[24px] leading-[1.2] font-medium text-black lg:w-full lg:text-[32px]">{title}</h2>
-        <p className="font-lexend text-[14px] leading-[1.2] text-[#6f7279] lg:whitespace-nowrap">
+        <p className="font-lexend text-[14px] leading-[1.2] text-[#6f7279]">
           {text}
         </p>
         <ButtonLink href={contactHref(enquiry)} chevron className="gap-[12px] px-[28px] py-[14px] font-outfit text-[14px] leading-[normal] font-bold">
@@ -50,7 +50,7 @@ export default function StillNeedHelp({
         alt=""
         width={267}
         height={176}
-        className="pointer-events-none absolute top-0 right-[-60px] h-[176px] w-[267px] object-cover opacity-40 mix-blend-screen lg:right-[40px]"
+        className="pointer-events-none absolute top-0 right-[-60px] h-full max-h-[176px] w-[267px] object-cover opacity-40 mix-blend-screen lg:right-[40px]"
       />
     </div>
   );

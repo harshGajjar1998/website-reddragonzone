@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { LatestItem } from "@/data/gaming";
-import ArtImage, { type Art } from "./ArtImage";
 import CenteredHeading from "./CenteredHeading";
 
 /** A static stage layer, positioned in the 1440×800 section */
@@ -30,14 +29,6 @@ const gamingStage: LatestStage = {
   glow: { src: `${G}/glow.svg`, left: 471, top: 181, w: 498, h: 498 },
 };
 
-/** Generic side slots: 231×194 at x 335 (left, 1px blur) / 874 (right, 0.5px blur) */
-const sideArt = (item: LatestItem, slot: "left" | "right"): Art =>
-  item.slots?.[slot] ?? {
-    ...item.side,
-    box: { ...item.side.box, left: slot === "left" ? 335 : 874, right: undefined },
-    blur: slot === "left" ? 1 : 0.5,
-  };
-
 function Layer({ layer }: { layer: StageLayer }) {
   return (
     <Image
@@ -45,70 +36,37 @@ function Layer({ layer }: { layer: StageLayer }) {
       alt=""
       width={layer.w}
       height={layer.h}
-      className="absolute max-w-none"
+      className="pointer-events-none absolute max-w-none"
       style={{ left: layer.left, top: layer.top, width: layer.w, height: layer.h, opacity: layer.opacity }}
     />
   );
 }
 
-type Rect = { x: number; y: number; w: number; h: number };
+type Slot = "left" | "center" | "right" | "away";
+/** A photo frame on the stage, in CSS lengths (px on the 1440 desktop canvas, % of the stage box on phones) */
+type Frame = { left: string; top: string; width: string; height: string };
+type Frames = Record<Exclude<Slot, "away">, Frame>;
 
-/** Where the product image lands inside an art box (stage px). */
-function imageRect(art: Art): Rect {
-  const { box } = art;
-  const left = box.left ?? 0;
-  const top = box.top ?? 0;
-  if (art.crop) {
-    return {
-      x: left + (box.w * art.crop.left) / 100,
-      y: top + (box.h * art.crop.top) / 100,
-      w: (box.w * art.crop.w) / 100,
-      h: (box.h * art.crop.h) / 100,
-    };
-  }
-  if (art.fit === "contain") {
-    const s = Math.min(box.w / art.width, box.h / art.height);
-    const w = art.width * s;
-    const h = art.height * s;
-    return { x: left + (box.w - w) / 2, y: top + (box.h - h) / 2, w, h };
-  }
-  return { x: left, y: top, w: box.w, h: box.h };
-}
+const px = (left: number, top: number, w: number, h: number): Frame => ({ left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` });
+const pc = (left: number, top: number, w: number, h: number): Frame => ({ left: `${left}%`, top: `${top}%`, width: `${w}%`, height: `${h}%` });
 
-/** The visible product inside the centre render (image rect trimmed by `centerBounds`). */
-function productRect(item: LatestItem): Rect {
-  const r = imageRect(item.center);
-  const b = item.centerBounds ?? { l: 0, t: 0, r: 1, b: 1 };
-  return { x: r.x + r.w * b.l, y: r.y + r.h * b.t, w: r.w * (b.r - b.l), h: r.h * (b.b - b.t) };
-}
-
-type Slot = "left" | "center" | "right";
+/** Desktop frames on the 1440×800 section: the centre product between the stage panels, its neighbours either side */
+const DESKTOP: Frames = { left: px(335, 333, 231, 194), center: px(530, 196, 380, 460), right: px(874, 333, 231, 194) };
+/** Phone frames, in % of the stage box: the centre product large, its neighbours small at the edges */
+const MOBILE: Frames = { left: pc(2, 34, 22, 30), center: pc(22, 4, 56, 88), right: pc(76, 34, 22, 30) };
 
 const slotOf = (i: number, index: number, count: number): Slot => {
   const d = (i - index + count) % count;
-  return d === 0 ? "center" : d === 1 ? "right" : "left";
+  return d === 0 ? "center" : d === 1 ? "right" : d === count - 1 ? "left" : "away";
 };
 
 /**
- * Each item is ONE image – its centre render – that moves and scales between slots, so the product
- * coming to the centre grows smoothly and the one leaving shrinks, with no double images. In a side
- * slot it is scaled to fit that slot's Figma box and softly blurred. An item wrapping from one side to
- * the other fades in at its new slot instead of flying across the stage.
+ * Each product is one photo that moves between three frames; it always fits inside its frame
+ * (`object-contain`). The one arriving in the centre grows, the one leaving shrinks, side products are
+ * softly blurred, and an item wrapping from one side to the other fades in at its new frame instead of
+ * flying across the stage.
  */
-function StageItems({
-  items,
-  index,
-  sideFor,
-  glow,
-  centerFit,
-}: {
-  items: LatestItem[];
-  index: number;
-  sideFor: (item: LatestItem, slot: "left" | "right") => Art;
-  glow: StageLayer;
-  /** Largest centre product (stage px) – mobile shows a narrower slice of the stage */
-  centerFit?: { w: number; h: number };
-}) {
+function StageItems({ items, index, frames, glow }: { items: LatestItem[]; index: number; frames: Frames; glow?: StageLayer }) {
   const count = items.length;
   // Remember the index we're animating from, to spot items wrapping round
   const [shownIndex, setShownIndex] = useState(index);
@@ -120,65 +78,40 @@ function StageItems({
 
   return (
     <>
+      {glow && (
+        <div className="pointer-events-none absolute inset-0 z-10">
+          <Layer layer={glow} />
+        </div>
+      )}
       {items.map((item, i) => {
         const slot = slotOf(i, index, count);
         const from = slotOf(i, fromIndex, count);
-        const wraps = (from === "left" && slot === "right") || (from === "right" && slot === "left");
-
-        let transform = "none";
-        let filter = "none";
-        if (slot === "center" && centerFit) {
-          const p = productRect(item);
-          const scale = Math.min(1, centerFit.w / p.w, centerFit.h / p.h);
-          if (scale < 1) {
-            const cx = p.x + p.w / 2;
-            const cy = p.y + p.h / 2;
-            transform = `translate(${cx * (1 - scale)}px, ${cy * (1 - scale)}px) scale(${scale})`;
-          }
-        } else if (slot !== "center") {
-          const p = productRect(item);
-          const { box } = sideFor(item, slot);
-          const scale = 0.9 * Math.min(box.w / p.w, box.h / p.h);
-          const tx = (box.left ?? 0) + box.w / 2 - (p.x + p.w / 2) * scale;
-          const ty = (box.top ?? 0) + box.h / 2 - (p.y + p.h / 2) * scale;
-          transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
-          // blur is drawn before the scale, so divide to keep it ~1px on screen
-          filter = `blur(${(slot === "left" ? 1 : 0.5) / scale}px)`;
-        }
-
+        const wraps = from !== slot && from !== "center" && slot !== "center";
+        const frame = frames[slot === "away" ? "center" : slot];
         return (
           <div
             key={i}
-            className={`pointer-events-none absolute inset-0 origin-top-left ${slot === "center" ? "z-20" : "z-0"} ${
+            aria-hidden={slot !== "center"}
+            className={`pointer-events-none absolute ${slot === "center" ? "z-20" : "z-0"} ${
               wraps
                 ? "motion-safe:animate-[fade-in_700ms_ease-out]"
-                : "transition-[transform,filter] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
-            }`}
-            style={{ transform, filter }}
+                : "transition-[left,top,width,height,opacity,filter] duration-700 ease-[cubic-bezier(0.65,0,0.35,1)] motion-reduce:transition-none"
+            } ${slot === "away" ? "opacity-0" : ""} ${slot === "left" || slot === "right" ? "blur-[1px]" : ""}`}
+            style={frame}
           >
-            <ArtImage art={item.center} />
+            <Image
+              src={item.center.src}
+              alt={slot === "center" ? (item.center.alt ?? item.name) : ""}
+              fill
+              sizes={slot === "center" ? "400px" : "240px"}
+              className={`object-contain ${item.center.shadow ?? ""}`}
+            />
           </div>
         );
       })}
-      <div className="pointer-events-none absolute inset-0 z-10">
-        <Layer layer={glow} />
-      </div>
     </>
   );
 }
-
-/**
- * Mobile (Figma "Game Product" / "Office Produce" screen 3): the desktop stage drawn at
- * `scale` inside the 394px frame, offset so the centre product lands where the design has
- * it. The right-hand neighbour sits closer in on the gaming frame (`rightSlot`, desktop px).
- */
-const MOBILE_STAGE = {
-  gaming: { scale: 0.833, x: -405.6, y: 39.4, rightSlot: 819, back: false, height: 800, nameTop: 638, dotsTop: 736 },
-  office: { scale: 0.8, x: -379.8, y: 29.2, rightSlot: 874, back: true, height: 760, nameTop: 615, dotsTop: 704 },
-};
-
-/** Mobile centre product limit (stage px): wide products fit the phone, the tall mouse stays clear of its neighbours */
-const MOBILE_CENTER_FIT = { w: 330, h: 340 };
 
 type LatestGearSectionProps = {
   items: LatestItem[];
@@ -193,13 +126,22 @@ export default function LatestGearSection({ items, stage = gamingStage, light }:
   const count = items.length;
   const [index, setIndex] = useState(0);
   const go = (step: number) => setIndex((i) => (i + step + count) % count);
-
   const current = items[index];
-
-  const m = light ? MOBILE_STAGE.office : MOBILE_STAGE.gaming;
-  const mobileRight = (item: LatestItem): Art =>
-    item.slots?.right ?? { ...sideArt(item, "right"), box: { ...sideArt(item, "right").box, left: m.rightSlot } };
   const touchX = useRef<number | null>(null);
+
+  const caption = (dark: boolean) => (
+    <div aria-live="polite" className="relative z-30 flex flex-col items-center px-4 text-center">
+      <h3 className={`font-lexend-deca text-[24px] font-medium leading-[1.2] tracking-[-0.48px] ${dark ? "text-white" : "text-ink"}`}>
+        {current.name.trim()}
+      </h3>
+      <Link
+        href={current.href}
+        className="mt-2 font-lexend-deca text-[16px] font-medium uppercase leading-normal tracking-[1px] text-dragon hover:underline"
+      >
+        Learn more
+      </Link>
+    </div>
+  );
 
   return (
     <section
@@ -207,10 +149,9 @@ export default function LatestGearSection({ items, stage = gamingStage, light }:
       aria-roledescription="carousel"
       aria-label="The latest gear"
     >
-      {/* Mobile */}
+      {/* Mobile: heading, the stage box (three photo frames), the caption and the dots, in flow */}
       <div
-        className="mobile-frame touch-pan-y lg:hidden"
-        style={{ height: m.height }}
+        className="mobile-frame touch-pan-y pt-[72px] pb-12 lg:hidden"
         onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
         onTouchEnd={(e) => {
           if (touchX.current === null) return;
@@ -219,38 +160,13 @@ export default function LatestGearSection({ items, stage = gamingStage, light }:
           touchX.current = null;
         }}
       >
-        <div className="absolute left-1/2 top-0 h-full w-[394px] -translate-x-1/2">
-          <div
-            className="absolute left-0 top-0 h-[800px] w-[1440px] origin-top-left"
-            style={{ transform: `translate(${m.x}px, ${m.y}px) scale(${m.scale})` }}
-          >
-            {m.back && stage.back.map((layer) => <Layer key={layer.src} layer={layer} />)}
-            <StageItems
-              items={items}
-              index={index}
-              glow={stage.glow}
-              sideFor={(item, slot) => (slot === "left" ? sideArt(item, "left") : mobileRight(item))}
-              centerFit={MOBILE_CENTER_FIT}
-            />
-          </div>
+        <CenteredHeading compact title="The Latest" subtitle="Explore our new collection gear!" />
+        <div className="relative mx-4 mt-8 aspect-[358/420]">
+          <StageItems items={items} index={index} frames={MOBILE} />
         </div>
-
-        <CenteredHeading compact title="The Latest" subtitle="Explore our new collection gear!" className="relative pt-[72px]" />
-
-        <div aria-live="polite" className="absolute inset-x-4 z-30 flex flex-col items-center" style={{ top: m.nameTop }}>
-          <h3 className="text-center font-lexend-deca text-[24px] font-medium leading-[1.2] tracking-[-0.48px] whitespace-pre text-ink">
-            {current.name.trim()}
-          </h3>
-          <Link
-            href={current.href}
-            className="mt-2 font-lexend-deca text-[16px] font-medium uppercase leading-normal tracking-[1px] text-dragon"
-          >
-            Learn more
-          </Link>
-        </div>
-
+        <div className="mt-6">{caption(false)}</div>
         {count > 1 && (
-          <div className="absolute inset-x-0 flex justify-center gap-3" style={{ top: m.dotsTop }}>
+          <div className="mt-6 flex justify-center gap-3">
             {items.map((item, i) => (
               <button
                 key={i}
@@ -265,18 +181,13 @@ export default function LatestGearSection({ items, stage = gamingStage, light }:
         )}
       </div>
 
-      <div className="page-frame relative hidden h-[800px] lg:block">
-        <CenteredHeading
-          title="The Latest"
-          subtitle="Explore our new collection gear!"
-          className="absolute left-1/2 top-[72px] -translate-x-1/2"
-        />
-
+      {/* Desktop: a fixed 1440×800 stage; the panels and glow are decoration, the products sit in fixed frames */}
+      <div className="page-frame hidden h-[800px] flex-col items-center pt-[72px] lg:flex">
+        <CenteredHeading title="The Latest" subtitle="Explore our new collection gear!" />
         {stage.back.map((layer) => (
           <Layer key={layer.src} layer={layer} />
         ))}
-
-        <StageItems items={items} index={index} glow={stage.glow} sideFor={sideArt} />
+        <StageItems items={items} index={index} frames={DESKTOP} glow={stage.glow} />
 
         {count > 1 && (
           <>
@@ -299,21 +210,7 @@ export default function LatestGearSection({ items, stage = gamingStage, light }:
           </>
         )}
 
-        <div aria-live="polite" className="absolute left-1/2 top-[690px] z-30 flex -translate-x-1/2 flex-col items-center">
-          <h3
-            className={`font-lexend-deca text-[24px] font-medium leading-[1.2] tracking-[-0.48px] whitespace-pre ${
-              light ? "text-ink" : "text-white"
-            }`}
-          >
-            {current.name}
-          </h3>
-          <Link
-            href={current.href}
-            className="mt-2 font-lexend-deca text-[16px] font-medium uppercase leading-normal tracking-[1px] text-dragon hover:underline"
-          >
-            Learn more
-          </Link>
-        </div>
+        <div className="mt-auto mb-[46px] w-full">{caption(!light)}</div>
       </div>
     </section>
   );

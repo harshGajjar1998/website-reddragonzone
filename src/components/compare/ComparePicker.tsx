@@ -20,19 +20,19 @@ export const COMPARE_CATEGORIES: CompareCategory[] = [
     slug: "keyboards",
     label: "Keyboards",
     noun: "keyboard",
-    image: { src: "/images/compare/category-keyboards.png", width: 482, height: 320, className: "object-contain opacity-85 lg:top-[-25px] lg:left-[184px] lg:h-[185px] lg:w-[190px]" },
+    image: { src: "/images/compare/category-keyboards.png", width: 482, height: 320, className: "opacity-85" },
   },
   {
     slug: "mice",
     label: "Mice",
     noun: "mouse",
-    image: { src: "/images/home/mouse-m919.png", width: 1600, height: 1600, className: "object-cover lg:top-2 lg:left-[217px] lg:size-[156px]" },
+    image: { src: "/images/home/mouse-m919.png", width: 1600, height: 1600, className: "" },
   },
   {
     slug: "headsets",
     label: "Headsets",
     noun: "headset",
-    image: { src: "/images/home/headset-h894.png", width: 1600, height: 1600, className: "object-cover opacity-85 lg:top-2 lg:left-[217px] lg:size-[156px]" },
+    image: { src: "/images/home/headset-h894.png", width: 1600, height: 1600, className: "opacity-85" },
   },
 ];
 
@@ -47,27 +47,23 @@ function CategoryTile({ category, active, onPick }: { category: CompareCategory;
       role="radio"
       aria-checked={active}
       onClick={onPick}
-      className={`relative h-[120px] cursor-pointer overflow-hidden rounded-[6px] bg-[#f8f7f4] text-left lg:h-[172px] lg:w-[368px] ${
+      className={`relative grid h-[120px] cursor-pointer grid-cols-[minmax(0,1fr)_42%] overflow-hidden rounded-[6px] bg-[#f8f7f4] text-left lg:h-[172px] lg:w-[368px] ${
         active ? "border-2 border-[#e60012]" : "border border-[#c9c7c3] hover:border-ink/50"
       }`}
     >
       <span
         aria-hidden
-        className="absolute top-[30px] -left-[11px] font-gotham text-[44px] leading-none font-black tracking-[0.03em] whitespace-nowrap text-[#bababa]/60 uppercase lg:top-[48px] lg:text-[64px] lg:leading-[77px]"
+        className="pointer-events-none absolute top-[30px] -left-[11px] font-gotham text-[44px] leading-none font-black tracking-[0.03em] whitespace-nowrap text-[#bababa]/60 uppercase lg:top-[48px] lg:text-[64px] lg:leading-[77px]"
       >
         {category.label}
       </span>
-      <span className="absolute top-[50px] left-4 font-lexend-deca text-[16px] leading-none font-bold text-ink uppercase lg:top-[74px] lg:left-6 lg:text-[19px]">
+      <span className="relative self-center pl-4 font-lexend-deca text-[16px] leading-none font-bold text-ink uppercase lg:pl-6 lg:text-[19px]">
         {category.label}
       </span>
-      <Image
-        src={category.image.src}
-        alt=""
-        width={category.image.width}
-        height={category.image.height}
-        sizes="190px"
-        className={`drop-thumb absolute top-[-6px] right-2 size-[130px] max-w-none lg:right-auto ${category.image.className}`}
-      />
+      {/* Photo frame: the whole product always fits inside it */}
+      <span className="relative m-2">
+        <Image src={category.image.src} alt="" fill sizes="160px" className={`drop-thumb object-contain ${category.image.className}`} />
+      </span>
     </button>
   );
 }

@@ -87,11 +87,11 @@ export default async function PressAndAwardsPage() {
       </section>
       </CmsSection>
 
-      <section className="bg-[#fafafb] py-10 lg:h-[296px] lg:py-[60px]">
+      <section className="bg-[#fafafb] py-10 lg:py-[60px]">
         <div className="page-frame">
           <StillNeedHelp
             enquiry="Press & media"
-            className="mx-4 lg:mx-0 lg:ml-[81px]"
+            className="mx-4"
             title={c.contactTitle}
             text={c.contactText}
           />

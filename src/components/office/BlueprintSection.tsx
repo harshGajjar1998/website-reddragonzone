@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 
 type BlueprintSectionProps = {
@@ -26,15 +28,17 @@ export default function BlueprintSection({ src, alt, heading }: BlueprintSection
               </p>
             </div>
           )}
-          <div className="relative mt-[47px] aspect-[394/467] w-full overflow-hidden bg-[#ebebeb]">
-            <Image
-              src={src}
-              alt={alt}
-              width={1681}
-              height={936}
-              sizes="(max-width: 640px) 274vw, 1750px"
-              className="absolute left-[-86.76%] top-[-24.56%] h-[128.43%] w-[273.5%] max-w-none"
-            />
+          {/* The blueprint is wider than a phone: it keeps a readable size and scrolls sideways, starting on the product */}
+          <div
+            className="mt-[47px] w-full overflow-x-auto bg-[#ebebeb] [scrollbar-width:thin]"
+            ref={(el) => {
+              if (el && !el.dataset.centred) {
+                el.dataset.centred = "1";
+                el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+              }
+            }}
+          >
+            <Image src={src} alt={alt} width={1681} height={936} sizes="(max-width: 640px) 274vw, 1750px" className="h-auto w-[274%] max-w-none" />
           </div>
         </div>
       </section>

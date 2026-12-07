@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import ArtImage from "@/components/gaming/ArtImage";
 import type { Spotlight } from "@/data/office";
 
 const AUTOPLAY_MS = 6000;
@@ -65,15 +64,18 @@ function MobileSpotlights({ slides }: { slides: Spotlight[] }) {
         }}
       >
         {slides.map((s, i) => (
-          <li key={i} className="relative h-[320px] w-[88%] max-w-[344px] shrink-0 snap-start bg-[#f6f6f6]">
-            <Image
-              src={s.art.src}
-              alt={s.art.alt ?? s.name}
-              fill
-              sizes="(max-width: 640px) 88vw, 344px"
-              preload={i === 0}
-              className="object-cover"
-            />
+          <li key={i} className="relative h-[320px] w-[88%] max-w-[344px] shrink-0 snap-start bg-[#f6f6f6] p-4">
+            {/* Photo frame: the whole product fits inside the card's padding */}
+            <div className="relative size-full">
+              <Image
+                src={s.art.src}
+                alt={s.art.alt ?? s.name}
+                fill
+                sizes="(max-width: 640px) 80vw, 312px"
+                preload={i === 0}
+                className="object-contain"
+              />
+            </div>
           </li>
         ))}
       </ul>
@@ -120,45 +122,45 @@ export default function OfficeCategoryHero({ slides }: { slides: Spotlight[] }) 
     >
       <MobileSpotlights slides={slides} />
 
-      <div className="page-frame relative hidden h-[688px] lg:block">
-        {/* Re-keyed by image so only a different product fades in */}
-        <ArtImage key={slide.art.src} art={slide.art} className="animate-[fade-in_500ms_ease-out]" />
-
-        <div aria-live="polite">
-          <p className="absolute left-[120px] top-[161px] font-lexend-giga text-[28px] leading-[1.2] whitespace-nowrap text-ink">
-            {slide.series}
-          </p>
-          <h1 className="absolute left-[120px] top-[203px] font-lexend-exa text-[64px] font-semibold leading-[1.2] whitespace-nowrap text-ink">
-            {slide.name}
-          </h1>
-          <div className="absolute left-[120px] top-[312px] flex w-[556px] flex-col gap-5">
+      <div className="page-frame hidden h-[688px] grid-cols-[556px_minmax(0,1fr)_96px] gap-x-6 pr-20 pl-[120px] lg:grid">
+        <div aria-live="polite" className="flex min-w-0 flex-col items-start pt-[161px]">
+          <p className="font-lexend-giga text-[28px] leading-[1.2] text-ink">{slide.series}</p>
+          <h1 className="mt-[8px] font-lexend-exa text-[64px] font-semibold leading-[1.2] break-words text-ink">{slide.name}</h1>
+          <div className="mt-6 flex w-full flex-col gap-5">
             <p className="font-lexend-exa text-[22px] leading-normal text-[#383d42]">{slide.tagline}</p>
             <Image src="/icons/gaming/hero-rule.svg" alt="" width={87} height={2} className="-mx-px -my-px brightness-0" />
-            <p className="font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-[#626466]">
+            <p className="line-clamp-4 font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-[#626466]">
               {slide.description}
             </p>
           </div>
           <Link
             href={slide.href}
-            className="absolute left-[120px] top-[500px] flex h-12 items-center rounded-[4px] bg-crimson px-8 font-lexend-deca text-[16px] uppercase leading-normal tracking-[1px] text-white transition-colors hover:bg-[#c3151c]"
+            className="mt-8 flex h-12 items-center rounded-[4px] bg-crimson px-8 font-lexend-deca text-[16px] uppercase leading-normal tracking-[1px] text-white transition-colors hover:bg-[#c3151c]"
           >
             More details
           </Link>
         </div>
 
-        {count > 1 && (
-          <>
-            <div className="absolute left-[1308px] top-[282px]">
-              <Dots count={count} index={index} onSelect={setIndex} vertical />
-            </div>
-            <p className="absolute left-[1229px] top-[594px] flex items-baseline font-lexend-deca font-light tracking-[0.03em]">
+        {/* Photo frame, 48px from the top and bottom; re-keyed by image so only a different product fades in */}
+        <div key={slide.art.src} className="relative my-12 animate-[fade-in_500ms_ease-out] drop-office-spotlight">
+          <Image src={slide.art.src} alt={slide.art.alt ?? slide.name} fill sizes="640px" preload className="object-contain" />
+        </div>
+
+        {count > 1 ? (
+          <div className="flex flex-col items-end justify-between pt-[282px] pb-[46px]">
+            <Dots count={count} index={index} onSelect={setIndex} vertical />
+            <p className="flex items-baseline font-lexend-deca font-light tracking-[0.03em]">
               <span className="text-[36px] leading-[1.4] text-ink">{pad(index + 1)}/</span>
               <span className="text-[20px] leading-[1.4] text-[#626466]">{pad(count)}</span>
             </p>
-            <div className="absolute left-1/2 top-[646px] -translate-x-1/2">
-              <Dots count={count} index={index} onSelect={setIndex} />
-            </div>
-          </>
+          </div>
+        ) : (
+          <span />
+        )}
+        {count > 1 && (
+          <div className="absolute bottom-[30px] left-1/2 -translate-x-1/2">
+            <Dots count={count} index={index} onSelect={setIndex} />
+          </div>
         )}
       </div>
     </section>

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { productHref, type FeaturedCard, type MobileFeaturedCard } from "@/data/gaming";
-import ArtImage from "./ArtImage";
 import CenteredHeading from "./CenteredHeading";
 
 /** Mobile card without its own art: the desktop render, fitted into the card's image slot. */
@@ -42,17 +41,17 @@ function MobileCard({ card }: { card: MobileFeaturedCard }) {
 /** Office mobile: the first product as a 358×376 hero card (Figma "Rectangle 28"). */
 function MobileHeroCard({ card }: { card: MobileFeaturedCard }) {
   return (
-    <Link href={card.href} className="relative block h-[376px] border border-white bg-[#f6f6f6]">
-      <div className="absolute inset-x-0 top-[48px] h-[278px]">
+    <Link href={card.href} className="flex h-[376px] flex-col border border-white bg-[#f6f6f6] px-[21px] pt-[22px] pb-6">
+      <h3 className="font-lexend text-[17.4px] font-medium uppercase leading-[1.2] tracking-[-0.17px] text-ink">{card.name}</h3>
+      <span className="relative my-3 min-h-0 flex-1">
         <Image src={card.image.src} alt={card.image.alt ?? ""} fill sizes="100vw" className="object-contain" />
-      </div>
-      <h3 className="absolute left-[21px] top-[22px] font-lexend text-[17.4px] font-medium uppercase leading-[1.2] tracking-[-0.17px] text-ink">
-        {card.name}
-      </h3>
-      <p className="absolute bottom-[34px] left-[21px] w-[250px] font-lexend text-[12px] font-light capitalize leading-[1.25] tracking-[0.4px] text-ink/75">
-        {card.description}
-      </p>
-      <Image src="/icons/arrow-circle-right.svg" alt="" width={40} height={40} className="absolute bottom-[28px] right-[18px] size-10" />
+      </span>
+      <span className="flex items-end justify-between gap-4">
+        <span className="line-clamp-3 max-w-[250px] font-lexend text-[12px] font-light capitalize leading-[1.25] tracking-[0.4px] text-ink/75">
+          {card.description}
+        </span>
+        <Image src="/icons/arrow-circle-right.svg" alt="" width={40} height={40} className="size-10 shrink-0" />
+      </span>
     </Link>
   );
 }
@@ -84,50 +83,51 @@ export default function FeaturedProductsGrid({ cards, mobileCards, light }: Feat
         </div>
       </div>
 
-      <div className="page-frame relative hidden h-[728px] lg:block">
-        <CenteredHeading
-          title="FEATURED PRODUCTS"
-          subtitle="Explore our new collection gear!"
-          className="absolute left-1/2 top-20 -translate-x-1/2"
-        />
+      <div className="page-frame hidden px-20 pt-20 pb-20 lg:block">
+        <CenteredHeading title="FEATURED PRODUCTS" subtitle="Explore our new collection gear!" />
 
-        <ul className="absolute left-20 top-[216px] flex gap-4">
-          {cards.map((card) => (
-            <li key={productHref(card.product)}>
-              {/* At rest as in Figma (title, label, description and arrow all shown). Hover: the render zooms
-                  a little (globals.css `.lily-art`), a shadow, and the arrow turns to point up-right as it moves
-                  toward that corner */}
-              <Link
-                href={productHref(card.product)}
-                className="group group/lily relative block h-[432px] w-[416px] overflow-hidden border-[1.2px] border-white/50 bg-[#f6f6f6] transition-shadow duration-500 hover:shadow-card-hover"
-              >
-                {card.art.map((art, i) => (
-                  <ArtImage key={i} art={art} className="lily-art" />
-                ))}
-                <h3 className="absolute left-6 top-6 w-[236px] font-lexend text-[20px] font-medium uppercase leading-[1.2] tracking-[-0.2px] text-ink">
-                  {card.name}
-                </h3>
-                <p className="absolute right-6 top-6 font-lexend text-[12px] uppercase leading-[1.2] text-ink">
-                  {card.label}
-                </p>
-                <p className="absolute left-6 top-[380px] w-[236px] font-lexend text-[12px] font-light capitalize leading-[1.2] tracking-[0.72px] text-balance text-ink/75">
-                  {card.description}
-                </p>
-                {/* 56px diagonal arrow (the SVG points up-right) rotated 45° → points right; 79.2px rotated
-                    bounds centred at (372, 394), inside the card's bottom-right corner, level with the description.
-                    On hover it turns back to up-right and moves toward that corner. */}
-                <span className="absolute left-[332.4px] top-[354.4px] flex size-[79.196px] items-center justify-center">
-                  <Image
-                    src="/icons/arrow-circle-diag.svg"
-                    alt=""
-                    width={56}
-                    height={56}
-                    className="rotate-45 transition-[rotate,translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5 group-hover:-translate-y-1.5 group-hover:rotate-0 motion-reduce:transition-none"
-                  />
-                </span>
-              </Link>
-            </li>
-          ))}
+        <ul className="mt-12 grid grid-cols-3 gap-4">
+          {cards.map((card) => {
+            // The product photo (designed cards may also carry decoration layers, which are left out)
+            const photo = card.art.find((a) => a.alt) ?? card.art[0];
+            return (
+              <li key={productHref(card.product)}>
+                {/* Hover: the render zooms a little (globals.css `.lily-art`), a shadow, and the arrow turns to
+                    point up-right as it moves toward that corner */}
+                <Link
+                  href={productHref(card.product)}
+                  className="group group/lily flex h-[432px] flex-col overflow-hidden border-[1.2px] border-white/50 bg-[#f6f6f6] p-6 transition-shadow duration-500 hover:shadow-card-hover"
+                >
+                  <span className="flex items-start justify-between gap-4">
+                    <h3 className="line-clamp-2 min-w-0 font-lexend text-[20px] font-medium uppercase leading-[1.2] tracking-[-0.2px] text-ink">
+                      {card.name}
+                    </h3>
+                    <span className="shrink-0 font-lexend text-[12px] uppercase leading-[1.2] text-ink">{card.label}</span>
+                  </span>
+                  {/* Photo frame: the rest of the card between the title and the description */}
+                  <span className="relative my-3 min-h-0 flex-1">
+                    {photo && (
+                      <Image src={photo.src} alt={photo.alt ?? card.name} fill sizes="368px" className="lily-art object-contain" />
+                    )}
+                  </span>
+                  <span className="flex items-end justify-between gap-4">
+                    <span className="line-clamp-3 max-w-[236px] font-lexend text-[12px] font-light capitalize leading-[1.2] tracking-[0.72px] text-balance text-ink/75">
+                      {card.description}
+                    </span>
+                    {/* 56px diagonal arrow (the SVG points up-right) rotated 45° → points right; on hover it turns back
+                        to up-right and moves toward that corner */}
+                    <Image
+                      src="/icons/arrow-circle-diag.svg"
+                      alt=""
+                      width={56}
+                      height={56}
+                      className="size-14 shrink-0 rotate-45 transition-[rotate,translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1.5 group-hover:-translate-y-1.5 group-hover:rotate-0 motion-reduce:transition-none"
+                    />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

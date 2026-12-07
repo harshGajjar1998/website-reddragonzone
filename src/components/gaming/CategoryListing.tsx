@@ -78,7 +78,7 @@ function FilterGroupBlock({
                   <span aria-hidden className={`size-4 shrink-0 border ${office ? "border-[#474747] bg-white" : "border-ink/80"}`} />
                 )}
                 <span
-                  className={`font-lexend text-[16px] leading-none tracking-[-0.16px] whitespace-nowrap peer-focus-visible:underline ${
+                  className={`min-w-0 font-lexend text-[16px] leading-[1.25] tracking-[-0.16px] peer-focus-visible:underline ${
                     checked ? "text-[rgba(230,0,18,0.8)]" : "text-ink/80"
                   }`}
                 >

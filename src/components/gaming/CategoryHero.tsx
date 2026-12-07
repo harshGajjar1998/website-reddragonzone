@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { GamingCategory } from "@/data/gaming";
-import ArtImage from "./ArtImage";
 
 // Secondary navigation: small and quiet next to the 64px title. Lexend Giga is very wide, so long names
 // (e.g. MECHANICAL KEYBOARDS) must stay inside the copy column and never run into the hero image.
@@ -58,47 +57,55 @@ export default function CategoryHero({
         </p>
       </div>
 
-      <div className="page-frame relative hidden h-[688px] lg:block">
-        <ArtImage art={hero.image} />
-
-        {/* Copy column ends at 700px; the hero image frame starts at 720px */}
-        <nav aria-label="Breadcrumb" className="absolute left-20 top-[227px] max-w-[620px]">
-          <ol className="flex min-w-0 items-center text-ink/75">
-            <li>
-              <Link href="/" className={`${crumb} hover:text-dragon`}>
-                HOME
-              </Link>
-            </li>
-            {parent && (
-              <li className="flex shrink-0 items-center pl-1">
+      <div className="page-frame hidden h-[688px] grid-cols-[620px_minmax(0,1fr)] gap-x-5 pr-20 pl-20 lg:grid">
+        {/* Copy column */}
+        <div className="flex min-w-0 flex-col justify-center">
+          <nav aria-label="Breadcrumb" className="w-full">
+            <ol className="flex min-w-0 items-center text-ink/75">
+              <li>
+                <Link href="/" className={`${crumb} hover:text-dragon`}>
+                  HOME
+                </Link>
+              </li>
+              {parent && (
+                <li className="flex shrink-0 items-center pl-1">
+                  <span aria-hidden className={`${crumb} px-2 [text-box:trim-both_cap_alphabetic]`}>
+                    /
+                  </span>
+                  <Link href={parent.href} className={`${crumb} hover:text-dragon`}>
+                    {parent.label}
+                  </Link>
+                </li>
+              )}
+              <li className="flex min-w-0 items-center pl-1">
                 <span aria-hidden className={`${crumb} px-2 [text-box:trim-both_cap_alphabetic]`}>
                   /
                 </span>
-                <Link href={parent.href} className={`${crumb} hover:text-dragon`}>
-                  {parent.label}
-                </Link>
+                <span aria-current="page" title={hero.breadcrumb} className={`${crumb} truncate font-medium text-dragon`}>
+                  {hero.breadcrumb}
+                </span>
               </li>
-            )}
-            <li className="flex min-w-0 items-center pl-1">
-              <span aria-hidden className={`${crumb} px-2 [text-box:trim-both_cap_alphabetic]`}>
-                /
-              </span>
-              <span aria-current="page" title={hero.breadcrumb} className={`${crumb} truncate font-medium text-dragon`}>
-                {hero.breadcrumb}
-              </span>
-            </li>
-          </ol>
-        </nav>
+            </ol>
+          </nav>
+          <h1 className="mt-[13px] font-lexend-exa text-[64px] font-semibold leading-[1.2] break-words text-ink">{hero.title}</h1>
+          <div className="mt-6 flex max-w-[556px] flex-col gap-5">
+            <Image src="/icons/gaming/hero-rule.svg" alt="" width={87} height={2} className="-mx-px -my-px" />
+            <p className="whitespace-pre-line font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-[#626466]">
+              {hero.description}
+            </p>
+          </div>
+        </div>
 
-        <h1 className="absolute left-20 top-[262px] font-lexend-exa text-[64px] font-semibold leading-[1.2] whitespace-nowrap text-ink">
-          {hero.title}
-        </h1>
-
-        <div className="absolute left-20 top-[363px] flex w-[556px] flex-col gap-5">
-          <Image src="/icons/gaming/hero-rule.svg" alt="" width={87} height={2} className="-mx-px -my-px" />
-          <p className="whitespace-pre-line font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-[#626466]">
-            {hero.description}
-          </p>
+        {/* Photo frame, 64px from the top and bottom; the whole product always fits inside it */}
+        <div className="relative my-16">
+          <Image
+            src={hero.image.src}
+            alt={hero.image.alt ?? hero.title}
+            fill
+            sizes="640px"
+            preload
+            className={`object-contain ${hero.image.shadow ?? "drop-product"}`}
+          />
         </div>
       </div>
     </section>

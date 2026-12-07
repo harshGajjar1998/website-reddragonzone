@@ -20,7 +20,7 @@ const smooth = (): ScrollBehavior =>
 function ArticleCard({ article }: { article: PressArticle }) {
   return (
     <RevealOnView>
-      <article className="enter-bottom relative flex flex-col gap-4 rounded-[10px] border border-[#d8dee1] bg-white p-3.5 transition-shadow hover:shadow-card-hover lg:h-[216px] lg:flex-row lg:gap-[18px]">
+      <article className="enter-bottom relative flex flex-col gap-4 rounded-[10px] border border-[#d8dee1] bg-white p-3.5 transition-shadow hover:shadow-card-hover lg:min-h-[216px] lg:flex-row lg:gap-[18px]">
         {/* API: dynamic data – article image, kicker, headline, summary and date */}
         <Image
           src={article.image.src}
@@ -33,8 +33,8 @@ function ArticleCard({ article }: { article: PressArticle }) {
         <div className="relative flex min-w-0 flex-1 flex-col">
           <p className="font-lexend-deca text-[14px] leading-5 font-semibold text-ink">{article.kicker}</p>
           <h3 className="mt-2 font-lexend-deca text-[18px] leading-6 font-semibold text-ink lg:mt-[17px]">{article.title}</h3>
-          <p className="mt-3 font-lexend-deca text-[13px] leading-[19px] text-[#626466] lg:w-[670px]">{article.excerpt}</p>
-          <div className="mt-4 flex items-center justify-between gap-3 lg:absolute lg:top-[157px] lg:mt-0 lg:w-[674px]">
+          <p className="mt-3 line-clamp-3 font-lexend-deca text-[13px] leading-[19px] text-[#626466]">{article.excerpt}</p>
+          <div className="mt-4 flex items-center justify-between gap-3 lg:mt-auto">
             <p className="font-lexend-deca text-[12px] leading-[18px] font-medium text-[#626466]">{article.date}</p>
             <Link
               href={pressHref(article.slug)}

@@ -60,7 +60,7 @@ function Tile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; 
       type="button"
       aria-pressed={active}
       onClick={onSelect}
-      className="group relative h-[250px] shrink-0 cursor-pointer overflow-clip bg-white text-left outline outline-1 outline-black transition-shadow hover:shadow-card-hover"
+      className="group relative grid h-[250px] shrink-0 cursor-pointer grid-cols-[minmax(0,1fr)_46%] overflow-clip bg-white text-left outline outline-1 outline-black transition-shadow hover:shadow-card-hover"
       style={{ width: tile.width }}
     >
       {!tile.plain && (
@@ -70,13 +70,13 @@ function Tile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; 
           width={960}
           height={600}
           sizes="720px"
-          className="absolute left-0 top-[-50px] h-[300px] max-w-none object-cover opacity-20"
+          className="pointer-events-none absolute left-0 top-[-50px] h-[300px] max-w-none object-cover opacity-20"
           style={{ width: tile.width + 16 }}
         />
       )}
       <span
         aria-hidden
-        className={`absolute left-[-16px] font-gotham text-[80px] font-black tracking-[2.4px] text-[#bababa]/60 ${
+        className={`pointer-events-none absolute left-[-16px] font-gotham text-[80px] font-black tracking-[2.4px] text-[#bababa]/60 ${
           tile.lines ? "top-[53px] leading-[0.9]" : "top-[77px] leading-[1.2] whitespace-nowrap"
         }`}
       >
@@ -90,10 +90,7 @@ function Tile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; 
           tile.ghost
         )}
       </span>
-      <span
-        className="absolute font-lexend-deca text-[30px] font-medium leading-[1.2] text-ink"
-        style={{ left: tile.inset, top: tile.lines ? 89 : 107 }}
-      >
+      <span className="relative self-center pr-2 font-lexend-deca text-[30px] font-medium leading-[1.2] text-ink" style={{ paddingLeft: tile.inset }}>
         {tile.lines ? (
           <>
             {tile.lines[0]}
@@ -104,14 +101,10 @@ function Tile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; 
           tile.label
         )}
       </span>
-      <Image
-        src={art.src}
-        alt=""
-        width={art.width}
-        height={art.height}
-        className="pointer-events-none absolute max-w-none"
-        style={{ left: art.left, top: art.top, width: art.width / 2, height: art.height / 2 }}
-      />
+      {/* Photo frame: the whole product always fits inside it */}
+      <span className="pointer-events-none relative m-4">
+        <Image src={art.src} alt="" fill sizes="340px" className="object-contain" />
+      </span>
       {/* 20% dim, lifted on hover / when selected (Figma hover state on "Keyboards") */}
       <span
         aria-hidden
@@ -121,43 +114,29 @@ function Tile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; 
   );
 }
 
-/** Mobile tile – Figma "Support — Mobile" categories: 173×154, pattern, watermark, art bottom-right. */
+/** Mobile tile – Figma "Support — Mobile" categories: 154px high, pattern, watermark; the label on top, a photo frame below. */
 function MobileTile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; onSelect: () => void }) {
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onSelect}
-      className={`group relative h-[154px] cursor-pointer overflow-hidden bg-white text-left outline outline-1 ${
+      className={`group relative flex h-[154px] cursor-pointer flex-col overflow-hidden bg-white p-3 text-left outline outline-1 ${
         active ? "outline-2 outline-dragon" : "outline-[#6f6f6f]"
       }`}
     >
-      <Image
-        src={TILE_BG}
-        alt=""
-        width={960}
-        height={600}
-        sizes="342px"
-        className="absolute left-0 top-0 h-[154px] w-[342px] max-w-none object-cover opacity-20"
-      />
+      <Image src={TILE_BG} alt="" fill sizes="342px" className="pointer-events-none object-cover opacity-20" />
       <span
         aria-hidden
-        className="absolute left-[-6px] top-2 font-gotham text-[29px] font-black uppercase leading-[35px] whitespace-nowrap text-[#bababa]/60"
+        className="pointer-events-none absolute left-[-6px] top-2 font-gotham text-[29px] font-black uppercase leading-[35px] whitespace-nowrap text-[#bababa]/60"
       >
         {tile.ghost.replace(/s+/g, " ")}
       </span>
-      <span className="absolute left-3 top-3.5 z-10 font-lexend-deca text-[18px] font-medium leading-[22px] whitespace-nowrap text-ink">
-        {tile.label}
+      <span className="relative font-lexend-deca text-[18px] font-medium leading-[22px] text-ink">{tile.label}</span>
+      {/* Photo frame: the rest of the tile; the whole product always fits inside it */}
+      <span className="pointer-events-none relative mt-2 min-h-0 flex-1">
+        <Image src={tile.art.src} alt="" fill sizes="180px" className="object-contain object-right-bottom" />
       </span>
-      {/* Art is drawn 108px tall from the bottom-right corner; the tile clips any overflow */}
-      <Image
-        src={tile.art.src}
-        alt=""
-        width={tile.art.width}
-        height={tile.art.height}
-        sizes="180px"
-        className="pointer-events-none absolute right-0 bottom-0 h-[108px] w-auto max-w-none"
-      />
       {/* Same 20% dim as the desktop tiles, lifted when selected */}
       <span aria-hidden className={`absolute inset-0 bg-black/20 transition-opacity ${active ? "opacity-0" : ""}`} />
     </button>
@@ -179,7 +158,7 @@ function MobileDownloadCard({ item }: { item: Download }) {
         <p className="font-lexend text-[11px] uppercase leading-[13px] text-ink">{item.keywords}</p>
       </div>
       <div className="relative mt-4 h-[200px] w-full">
-        <Image src={item.image.src} alt={item.name} fill sizes="(max-width: 640px) 80vw, 302px" className="object-cover" />
+        <Image src={item.image.src} alt={item.name} fill sizes="(max-width: 640px) 80vw, 302px" className="object-contain" />
       </div>
       <div className="mt-4 flex gap-3">
         <Link href={supportSearchHref(item.slug, "software")} className={action}>
@@ -196,39 +175,32 @@ function MobileDownloadCard({ item }: { item: Download }) {
 }
 
 function DownloadCard({ item }: { item: Download }) {
-  const { image } = item;
   const link = "flex items-center gap-1 font-lexend-deca text-[14px] font-medium uppercase tracking-[1px] text-[#e60012] hover:underline";
   return (
-    <li className="relative hidden h-[384px] w-[308px] bg-[#f6f6f6] outline outline-[1.2px] outline-offset-[-1.2px] outline-white/50 lg:block">
-      <Link
-        href={supportSearchHref(item.slug)}
-        className="absolute left-4 top-6 w-32 font-lexend text-[16px] font-medium uppercase leading-[1.2] tracking-[-0.16px] whitespace-pre-wrap text-ink hover:underline"
-      >
-        {item.name}
-      </Link>
-      <p className="absolute right-4 top-6 font-lexend text-[12px] uppercase leading-[1.2] text-ink">{item.keywords}</p>
-      <div className="absolute left-[17px] w-[274px] overflow-hidden" style={{ top: image.box.top, height: image.box.h }}>
-        {image.crop ? (
-          <Image
-            src={image.src}
-            alt={item.name}
-            width={image.width}
-            height={image.height}
-            className="absolute max-w-none"
-            style={{ width: `${image.crop.w}%`, height: `${image.crop.h}%`, left: `${image.crop.left}%`, top: `${image.crop.top}%` }}
-          />
-        ) : (
-          <Image src={image.src} alt={item.name} fill sizes="274px" className="object-cover" />
-        )}
+    <li className="hidden h-[384px] w-[308px] flex-col bg-[#f6f6f6] px-4 pt-6 pb-6 outline outline-[1.2px] outline-offset-[-1.2px] outline-white/50 lg:flex">
+      <div className="flex items-start justify-between gap-3">
+        <Link
+          href={supportSearchHref(item.slug)}
+          className="min-w-0 font-lexend text-[16px] font-medium uppercase leading-[1.2] tracking-[-0.16px] whitespace-pre-wrap text-ink hover:underline"
+        >
+          {item.name}
+        </Link>
+        <p className="shrink-0 font-lexend text-[12px] uppercase leading-[1.2] text-ink">{item.keywords}</p>
       </div>
-      <Link href={supportSearchHref(item.slug, "software")} className={`${link} absolute left-6 top-[336px]`}>
-        <Image src="/icons/pages/download.svg" alt="" width={24} height={24} />
-        Software
-      </Link>
-      <Link href={supportSearchHref(item.slug, "manual")} className={`${link} absolute left-[194px] top-[336px]`}>
-        <Image src="/icons/pages/download.svg" alt="" width={24} height={24} />
-        Manual
-      </Link>
+      {/* Photo frame: the whole product always fits inside it */}
+      <div className="relative my-4 min-h-0 flex-1">
+        <Image src={item.image.src} alt={item.name} fill sizes="276px" className="object-contain" />
+      </div>
+      <div className="flex justify-between px-2">
+        <Link href={supportSearchHref(item.slug, "software")} className={link}>
+          <Image src="/icons/pages/download.svg" alt="" width={24} height={24} />
+          Software
+        </Link>
+        <Link href={supportSearchHref(item.slug, "manual")} className={link}>
+          <Image src="/icons/pages/download.svg" alt="" width={24} height={24} />
+          Manual
+        </Link>
+      </div>
     </li>
   );
 }
@@ -290,12 +262,10 @@ export default function SupportCenter({ supportTiles, downloads }: { supportTile
             className="relative mt-[18px]"
           />
         </div>
-        <div className="page-frame relative hidden h-full lg:block">
-          <p className="absolute left-20 top-[163px] font-lexend-deca text-[22px] text-[#e60012]">Support</p>
-          <h1 className="absolute left-20 top-[203px] font-lexend-exa text-[40px] font-black tracking-[-3.2px] text-ink">
-            Manuals &amp; Software&apos;s
-          </h1>
-          <p className="absolute left-20 top-[265px] w-[497px] font-lexend-deca text-[18px] font-light leading-[1.5] text-ink">
+        <div className="page-frame hidden h-full flex-col items-start px-20 pt-[163px] lg:flex">
+          <p className="relative font-lexend-deca text-[22px] text-[#e60012]">Support</p>
+          <h1 className="relative mt-3 font-lexend-exa text-[40px] font-black tracking-[-3.2px] text-ink">Manuals &amp; Software&apos;s</h1>
+          <p className="relative mt-2 max-w-[497px] font-lexend-deca text-[18px] font-light leading-[1.5] text-ink">
             Get the latest software, drivers and manuals for your redragon products
           </p>
           <SearchBox
@@ -304,7 +274,7 @@ export default function SupportCenter({ supportTiles, downloads }: { supportTile
             onSubmit={findProduct}
             placeholder="Search"
             button="Find"
-            className="absolute left-20 top-[331px]"
+            className="relative mt-3"
           />
         </div>
       </section>

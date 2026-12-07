@@ -25,16 +25,16 @@ function ProductHeader({ product, index }: { product: GamingProduct; index: numb
   const { catalogue } = useCatalogue();
   const { title, model } = productLabels(product);
   return (
-    <div className="relative h-full rounded-[10px] border border-[#eaebed] bg-[#f9fafb] p-3 lg:h-[330px] lg:w-[288px] lg:p-0">
-      <div className="flex items-center justify-between lg:contents">
-        <p className="font-lexend-deca text-[12px] leading-[17px] font-semibold text-crimson lg:absolute lg:top-[17px] lg:left-[18px]">
+    <div className="flex h-full flex-col rounded-[10px] border border-[#eaebed] bg-[#f9fafb] p-3 lg:h-[330px] lg:w-[288px] lg:px-[18px] lg:pt-[17px] lg:pb-4">
+      <div className="flex items-center justify-between">
+        <p className="font-lexend-deca text-[12px] leading-[17px] font-semibold text-crimson">
           {pad(index + 1)} / {pad(COMPARE_MAX)}
         </p>
         <button
           type="button"
           aria-label={`Remove ${product.name}`}
           onClick={() => removeFromCompare(compareId(product))}
-          className="flex cursor-pointer items-center gap-0.5 font-lexend-deca text-[12px] leading-[14px] font-medium text-[#626466] hover:text-crimson lg:absolute lg:top-[18px] lg:left-[206px]"
+          className="flex cursor-pointer items-center gap-0.5 font-lexend-deca text-[12px] leading-[14px] font-medium text-[#626466] hover:text-crimson"
         >
           {/* Figma 3367:3019: 14 px cross */}
           <svg aria-hidden width="14" height="14" viewBox="0 0 14 14">
@@ -44,16 +44,16 @@ function ProductHeader({ product, index }: { product: GamingProduct; index: numb
         </button>
       </div>
       {/* API: dynamic data – product image, name, model and summary */}
-      <div className="relative mt-2 h-[92px] lg:absolute lg:top-[52px] lg:left-[14px] lg:mt-0 lg:h-[170px] lg:w-[260px]">
+      <div className="relative mt-2 h-[92px] lg:-mx-1 lg:mt-4 lg:h-[170px]">
         <Image src={product.image.src} alt={product.name} fill sizes="260px" className="rounded-[6px] object-contain" />
       </div>
-      <p className="mt-2 font-lexend-deca text-[15px] leading-5 font-semibold text-ink lg:absolute lg:top-[231px] lg:left-[18px] lg:mt-0 lg:w-[250px] lg:truncate lg:text-[19px] lg:leading-[26px]">
+      <p className="mt-2 font-lexend-deca text-[15px] leading-5 font-semibold text-ink lg:mt-2 lg:truncate lg:text-[19px] lg:leading-[26px]">
         {title}
       </p>
-      <p className="mt-1 font-lexend-deca text-[12px] leading-[18px] font-medium break-words text-[#626466] lg:absolute lg:top-[262px] lg:left-[18px] lg:mt-0 lg:text-[13px]">
+      <p className="mt-1 font-lexend-deca text-[12px] leading-[18px] font-medium break-words text-[#626466] lg:mt-1 lg:text-[13px]">
         {model}
       </p>
-      <p className="mt-1 font-lexend-deca text-[12px] leading-[18px] text-[#626466] lg:absolute lg:top-[288px] lg:left-[18px] lg:mt-0 lg:w-[250px] lg:truncate">
+      <p className="mt-1 font-lexend-deca text-[12px] leading-[18px] text-[#626466] lg:mt-1 lg:truncate">
         {compareSpecs(catalogue, product).summary}
       </p>
     </div>

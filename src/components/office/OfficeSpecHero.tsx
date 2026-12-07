@@ -125,58 +125,22 @@ export default function OfficeSpecHero({ product, category }: { product: GamingP
     <section className="overflow-hidden bg-white">
       <MobileSpecHero product={product} category={category} colors={colors} color={color} setColor={setColor} />
 
-      <div className="page-frame relative hidden h-[688px] lg:block">
-        {/* Right spotlight panel (radial gradient fading to white + faint pattern) */}
-        <Image
-          src={`${Q}/hero-panel.png`}
-          alt=""
-          width={830}
-          height={1376}
-          preload
-          className="absolute left-[1025px] top-0 h-[688px] w-[415px] max-w-none"
-        />
-
-        {/* Vertical outlined model name (rotated 90° CCW) */}
-        <p
-          aria-hidden
-          className="absolute left-[772px] top-[565px] h-[146px] w-[440px] origin-top-left -rotate-90 font-lato text-[112px] font-bold leading-[1.3] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_#1a1a1a]"
-        >
-          {hero.model}
-        </p>
-
-        {/* Image frame: 48px clear of the section's top and bottom edges; any CMS image fits inside */}
-        <div className="absolute left-[692px] top-12 h-[592px] w-[494px]">
-          <Image src={hero.image.src} alt={hero.image.alt} fill sizes="494px" preload className="object-contain" />
+      <div className="page-frame hidden min-h-[688px] grid-cols-[632px_minmax(0,1fr)_190px] gap-x-3 pr-[69px] pl-20 lg:grid">
+        {/* Decoration: spotlight panel, outlined model names and the faint logo */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-clip">
+          <Image src={`${Q}/hero-panel.png`} alt="" width={830} height={1376} preload className="absolute left-[1025px] top-0 h-full w-[415px] max-w-none" />
+          <p className="absolute left-[772px] top-[565px] h-[146px] w-[440px] origin-top-left -rotate-90 font-lato text-[112px] font-bold leading-[1.3] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_#1a1a1a]">
+            {hero.model}
+          </p>
+          <p className="absolute bottom-[-35px] left-[76px] font-lato text-[128px] font-bold leading-none tracking-[-5.12px] whitespace-nowrap text-transparent [-webkit-text-stroke:1.675px_rgb(116_116_116/0.15)]">
+            {hero.model}
+          </p>
+          <Image src="/brand/redragon-logo-office.png" alt="" width={236} height={261} className="absolute bottom-0 left-[1204px] h-[261px] w-[236px] max-w-none object-cover opacity-5" />
         </div>
 
-        {/* Faint outlined wordmark */}
-        <p
-          aria-hidden
-          className="absolute left-[76px] top-[595px] font-lato text-[128px] font-bold leading-none tracking-[-5.12px] whitespace-nowrap text-transparent [-webkit-text-stroke:1.675px_rgb(116_116_116/0.15)]"
-        >
-          {hero.model}
-        </p>
-
-        <Image
-          src="/brand/redragon-logo-office.png"
-          alt=""
-          width={236}
-          height={261}
-          className="absolute left-[1204px] top-[427px] h-[261px] w-[236px] max-w-none object-cover opacity-5"
-        />
-
-        <ul className="absolute left-[1181px] top-[115px] flex flex-col">
-          {hero.thumbnails.map((t, i) => (
-            <li key={t.src} className={i > 0 ? "-mt-[74px]" : ""}>
-              <Image src={t.src} alt={t.alt} width={380} height={448} className="h-[224px] w-[190px] max-w-none" />
-            </li>
-          ))}
-        </ul>
-
-        {/* Spec column: one top-to-bottom stack (it ends before the product image at 692px), so a long
-            product name wraps and pushes the colours and description down instead of running into the image.
-            Spacing matches the design: breadcrumb 120, title 152, colours 235, rule 302, description 318. */}
-        <div className="absolute left-20 top-[120px] flex w-[600px] flex-col">
+        {/* Spec column: one top-to-bottom stack, so a long product name wraps and pushes the colours and
+            description down. Spacing matches the design: breadcrumb 120, title 152, colours 235, rule 302, description 318. */}
+        <div className="relative flex min-w-0 flex-col pt-[120px] pb-12">
           {/* A long name ends in "…"; the full name is the title below */}
           <nav aria-label="Breadcrumb">
             <ol className="flex min-w-0 gap-[0.25em] font-lato text-[16px] leading-normal whitespace-nowrap text-ink/70">
@@ -211,9 +175,9 @@ export default function OfficeSpecHero({ product, category }: { product: GamingP
             )}
           </div>
 
-          <hr className="mt-4 h-[1.5px] w-[632px] border-0 bg-ink/50" />
+          <hr className="mt-4 h-[1.5px] w-full border-0 bg-ink/50" />
 
-          <div className="mt-4 w-[632px]">
+          <div className="mt-4 w-full">
             <p className="font-lexend text-[16px] font-medium leading-[1.2] text-ink">Description</p>
             <p className="mt-2 font-lexend text-[14px] font-light capitalize leading-[1.2] tracking-[0.84px] text-ink/75">
               {product.description ?? product.tagline}
@@ -222,6 +186,19 @@ export default function OfficeSpecHero({ product, category }: { product: GamingP
             <ProductActions product={product} className="mt-4" />
           </div>
         </div>
+
+        {/* Photo frame: 48px clear of the section's top and bottom edges; any CMS image fits inside */}
+        <div className="relative my-12">
+          <Image src={hero.image.src} alt={hero.image.alt} fill sizes="460px" preload className="object-contain" />
+        </div>
+
+        <ul className="relative flex flex-col justify-center">
+          {hero.thumbnails.slice(0, 3).map((t, i) => (
+            <li key={t.src} className={`relative h-[224px] w-full ${i > 0 ? "-mt-[74px]" : ""}`}>
+              <Image src={t.src} alt={t.alt} fill sizes="190px" className="object-contain" />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

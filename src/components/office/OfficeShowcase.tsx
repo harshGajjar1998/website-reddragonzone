@@ -1,5 +1,4 @@
 import Image from "next/image";
-import ArtImage from "@/components/gaming/ArtImage";
 import type { FeaturedDetail } from "@/data/gaming";
 
 /** Highlight the last two words of each title line in red (bold), rest regular (Figma runs) */
@@ -86,27 +85,26 @@ export default function OfficeShowcase({ showcase }: { showcase: FeaturedDetail[
         </p>
 
         {banners?.top && (
-          <div className="relative mt-12 h-[600px] w-[1280px] overflow-hidden rounded-2xl">
+          <div className="relative mt-12 h-[600px] w-full overflow-hidden rounded-2xl">
             <Image src={banners.top} alt="" fill sizes="1280px" className="object-cover" />
           </div>
         )}
 
-        <ul className="mt-4 flex gap-4">
+        <ul className="mt-4 grid w-full grid-cols-3 gap-4">
           {showcase.cards.map((card) => (
-            <li key={card.title} className="relative h-[384px] w-[416px] overflow-hidden rounded-2xl bg-[#f7f7f7]">
-              <ArtImage art={{ ...card.image, sizes: "609px" }} />
-              <h3 className="absolute left-6 top-8 font-lexend text-[24px] font-medium leading-none whitespace-nowrap text-ink">
-                {card.title}
-              </h3>
-              <p className="absolute left-6 top-[68px] w-[352px] font-lexend text-[16px] font-light leading-none text-ink/80">
-                {card.text}
-              </p>
+            <li key={card.title} className="flex h-[384px] flex-col rounded-2xl bg-[#f7f7f7] px-6 pt-8 pb-6">
+              <h3 className="font-lexend text-[24px] font-medium leading-[1.1] text-ink">{card.title}</h3>
+              <p className="mt-3 line-clamp-2 font-lexend text-[16px] font-light leading-[1.25] text-ink/75">{card.text}</p>
+              {/* Photo frame: fills the rest of the card; the whole photo always fits inside it */}
+              <div className="relative mt-4 min-h-0 flex-1">
+                <Image src={card.image.src} alt={card.image.alt ?? ""} fill sizes="368px" className="object-contain" />
+              </div>
             </li>
           ))}
         </ul>
 
         {banners?.bottom && (
-          <div className="relative mt-4 h-[512px] w-[1280px] overflow-hidden rounded-2xl">
+          <div className="relative mt-4 h-[512px] w-full overflow-hidden rounded-2xl">
             <Image src={banners.bottom} alt="" fill sizes="1280px" className="object-cover" />
           </div>
         )}
