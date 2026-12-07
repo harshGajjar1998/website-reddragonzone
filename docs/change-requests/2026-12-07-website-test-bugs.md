@@ -36,10 +36,13 @@ Causes:
   - colour photos;
   - re-import of versions and of new old-site products.
 
-## Not done
-- **Privacy Policy (3):** the site has no policy text, and redragonzone.com has none. redragon.com's policy is for its
-  online shop (orders, payments, Shopify), so it doesn't fit. It needs the client's text, which goes in CMS ›
-  Text pages with the web address `privacy-policy`.
+## Follow-up (same day)
+- **Privacy Policy (3):** a CMS text page at `/privacy-policy/`, written from what the site actually collects (see
+  the CMS change request). It needs the client's legal review.
+- **Catalogue (CMS data):**
+  - Swatches cleaned on 327 products: each keeps only its own colours.
+  - 9 products added: 6 the old site created after the first import, and 3 listed only on redragon.com (H389,
+    H371, S113-KN-DE).
 
 ## Verify
 - `npx tsc --noEmit`.
