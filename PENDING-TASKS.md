@@ -1,6 +1,6 @@
 # Pending tasks – Redragon website + CMS
 
-Updated 2026-11-28. Hosting: staging on Hostinger; production will be AWS Singapore (no China server).
+Updated 2026-12-07. Hosting: staging on Hostinger; production will be AWS Singapore (no China server).
 Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Change to be made in design"
 (`3223:4652`), last read 2026-11-26 (newest node 3367). The Figma MCP Starter limit is used up; read the local copy
 `Figma/Red Dragonzone V1.fig/` instead (how: memory note `redragon-figma`).
@@ -14,7 +14,22 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
     (see the CMS change request `2026-11-27-firmware-copy-resume.md`).
   - Run `products:name-colours` and `products:tag-filters`.
   - Needs `deploy/aws` first (see Hosting).
-- [ ] **Send the client** both workbooks (`reddragon-cms/docs/testing/`): `Redragon-Product-Test-Results.xlsx` (run 3:
+- [ ] **Send the client `docs/client-requests/2026-12-07-client-requirements.md` + `…-product-content-gaps.csv`**
+  (website c95c468). It replaces the two workbooks below. Waiting on: Q1–Q12 answers; HD photos (645 of 671 products
+  low-res, 62 main photos); 452 descriptions, 230 In the box lists, 170 manuals, 10 mouse-pad specs, 8 taglines.
+  When they arrive: load into the CMS, then rebuild staging.
+- [ ] Held by the owner: the P407-S draft (unsaved), and thin content for H389/H371/S113-KN-DE (Q7).
+- [x] **Test bugs report (2026-12-07)**, all on staging: drop-down for 5+ versions (31 products, 161 versions),
+  own colours only (327 products), search links, footer/menu 404s, 8 social networks, Privacy Policy page (needs
+  client legal review), 9 products added. Website e26e460 + a722844; CMS 5a7d8b3 + 9cdf423.
+- [x] **Search + version cards (2026-12-07, website 709380e):** search results show in the search panel as you
+  type (all products and versions); the 395 versions without a page of their own are listed as cards that open their
+  product on that version (`?v=`). Owner: test search on staging.
+- [ ] Q6 Manuals & Software link: Support page now; the test report asked for the old site's software page.
+- [x] **Details from Redragon's other sites (2026-12-07):** 159 descriptions (redragonshop.com 89, redragon.com 21,
+  old-site feature points 49), 7 In the box lists, 6 manuals. Filled only empty fields; backup
+  `database/before-details-*.sqlite`. Deployed.
+- [ ] ~~Send the client~~ (superseded, kept for reference) both workbooks (`reddragon-cms/docs/testing/`): `Redragon-Product-Test-Results.xlsx` (run 3:
   611 of 665 pass) and `Redragon-HD-Photo-Request.xlsx`. Ask for:
   - how to show the 28 products with 5+ versions (Versions Decision sheet);
   - HD photos: 54 products are low-res, and only 54 of 597 versions have HD;
@@ -29,9 +44,10 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
     `import:live-site … --only=colours`). 8 colours have no photo on the old site.
     On 2026-12-04 the colours got their other photos too ("More photos in this colour"): 625 products, 2,920 photos,
     also small (CMS 83eb16c, website 3d9ad4d). HD versions should replace all 4 photos per colour.
-- [ ] The old site has 5 products not yet in the CMS (fresh export `reddragon-live-export-2026-12-03`, 658 products).
-- [ ] Offered: proper filters for the Connectivity-only categories (PC components, speakers, content creation, gamer
-  room; 120 products filter only by "Type"). 194 of 218 gaming keyboards have no switch colour in their specs.
+- [x] The old site had 6 products not yet in the CMS: imported 2026-12-07 (fresh export `reddragon-live-export-2026-12-03`, 658 products).
+- [x] Category filters from the spec templates, filled from the old sub-category tags (2026-12-07, CMS 9c8db32 + 9630ffa; `specs:standardise --tags`: 545 products, 818 values; backup `database/before-tag-filters-2026-12-07.sqlite`). Empty options are hidden.
+- [x] Data checks + Logitech-style filters (2026-12-07, CMS c390b8e + da0f1a9, staging): Catalogue → Data checks; Features group, switch feel, platform, microphone, pad size/surface; `catalogue:check --fix` filled 237 products (backup `~/backups/cms-20261207-1717-before-filters.sqlite`).
+  - [ ] Editors: 360 "Filter value missing" (headset style, pad surface, switch feel…), 674 colour suggestions, 9 layout/key mismatches, 15 impossible values on Catalogue → Data checks.
 - [ ] Set `META_OEMBED_TOKEN` on the CMS server for Instagram covers (optional).
 
 Not to commit: `Figma/`, `UI-Errors/`, `docs/change-requests/2026-11-24-figma-design-update.md` (another session's).

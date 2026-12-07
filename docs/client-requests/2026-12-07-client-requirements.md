@@ -2,12 +2,14 @@
 
 7 December 2026 · Staging site: https://deepskyblue-alligator-608845.hostingersite.com
 
-The website has all 671 products from redragonzone.com, plus 3 from redragon.com. Most product pages still use the
-old website's small photos. We filled in what Redragon's other websites already publish (see section 3); the rest is
+The website has all 671 products from redragonzone.com, plus 3 from redragon.com. As on the old site, their 395
+versions (for example CA-606B-2F, GB-110, BS-8772BK) are also listed as products of their own, in their categories
+and in search. Most product pages still use the old website's small photos. We filled in what Redragon's other websites already publish (see section 3); the rest is
 listed here. This list sets out what we need to finish them, and the
 questions we need you to answer.
 
-The product-by-product list is in **`2026-12-07-product-content-gaps.csv`**. It has one row per product, with a
+Everything below is also in the Excel workbook **`2026-12-07-Redragon-client-requirements.xlsx`**, with columns to
+reply in. The product-by-product list is in its "Products" sheet and in **`2026-12-07-product-content-gaps.csv`**. It has one row per product, with a
 link to its page and a mark in each column where something is missing. You can open it in Excel.
 
 ---
@@ -21,7 +23,7 @@ link to its page and a mark in each column where something is missing. You can o
 | Q3 | **Privacy Policy:** please have it checked by your legal advisor. Please also tell us the company name that is responsible for the data, its address, and the email address for privacy requests. | We wrote it from what the website actually does (contact form, newsletter, no tracking cookies). It's live at `/privacy-policy/`. |
 | Q4 | **Contact details:** which phone number and email address should the website show? | The footer and Contact Us page have none yet. |
 | Q5 | **Careers, Media Kit and partner programmes** (Influencer, Affiliate, Ambassador, Esports, Agent): will you send content for these pages, or should they stay hidden? | They're hidden from the footer until there is content. |
-| Q6 | **Manuals & Software:** should the menu link to a downloads page of its own, or to the old site's software page? | It goes to the Support page for now, where every product's manual and software can be searched. |
+| Q6 | **Manuals & Software:** your test report gave the old site's page (`redragonzone.com/software.html`). Should the menu link there, or to the new Support page? | It goes to the Support page for now, where every product's manual and software can be searched. The old site's page stops working when the old site goes offline. |
 | Q7 | **H389, H371 and S113-KN-DE:** these are on redragon.com but not on redragonzone.com. Should they be on this website? If so, please send photos and descriptions. | redragon.com uses the same description for both headsets, and H389 has only 2 photos. |
 | Q8 | **Regional keyboard layouts:** redragon.com sells FR, ES and DE layout versions (for example K552-KR-FR, K552-KR-ES). Should these be listed? | We have the main models only. |
 | Q9 | **Main version of each product:** where a product has several versions, which one should the page open on? | Example: BS-8772 opens on RP, but the old site opens on GC. |
@@ -44,6 +46,8 @@ link to its page and a mark in each column where something is missing. You can o
 - **645 of 671 products** use photos from the old website, mostly **482 × 320 px**: 3,977 photos in all.
 - They look blurry on large screens and can't fill the 1600 px space. Only 26 products are fully high-resolution.
 - On **62 products the main photo** (the one in category lists and search) is low-resolution. These matter most.
+- The 395 versions listed as products of their own use the old website's photos too, mostly 4 each. Please include
+  them: one folder per version, named with its model code.
 - The CSV's "Low-resolution photos" column gives the count per product.
 
 ### Missing photos
@@ -92,8 +96,8 @@ your market. The US and EU stores write for buyers in those regions.
 
 ## 4. The easiest way to send everything
 1. **Photos:** one folder per product, named with the model code. A shared drive link is fine.
-2. **Text:** fill in the empty columns of the CSV (description, In the box, tagline, specs), or send the official
+2. **Text:** fill in the yellow columns of the workbook's "Products" and "Please check" sheets (description, In the box, tagline, specs), or send the official
    product sheet.
-3. **Answers:** a short reply with Q1–Q12.
+3. **Answers:** the "Questions" sheet, or a short reply with Q1–Q12.
 
 We'll load everything into the CMS, and the website updates automatically.
