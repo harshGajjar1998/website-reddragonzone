@@ -33,6 +33,9 @@ The owner re-tested the 2026-12-07 test report on staging:
   - A suggestion fills the search box. Enter just closes the phone keyboard. The "Search For …" link (to a
     `/search` page that didn't exist) is removed.
   - With nothing typed, the panel shows the CMS's featured products as before.
+  - While typing, only sections with results show (owner, 2026-12-07). Products alone, pages alone, or both. When
+    nothing matches, a single "No results for …" line replaces the sections. On desktop the remaining section takes
+    the full width.
 
 ## Verify
 - `npx tsc --noEmit`.

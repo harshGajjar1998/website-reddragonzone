@@ -72,9 +72,9 @@ link to its page and a mark in each column where something is missing. You can o
 | What | Products missing it | Notes |
 |---|---|---|
 | **Description** (2–4 sentences about the product) | **452** | Shown under the product name. The old website had almost none. |
-| **"In the box" list** | **230** | For example: keyboard × 1, USB-C cable × 1, keycap puller × 1. |
-| **Manual (PDF)** | **170** | Shown in the product's downloads and on the Support page. Software or drivers too, where there are any. |
-| **Specifications** | **10** | P008, P009, P010, P018, P020, P022, P025, P026, P027, P039 (mouse pads: size, thickness, surface, base). |
+| **"In the box" list** | **225** | For example: keyboard × 1, USB-C cable × 1, keycap puller × 1. |
+| **Manual (PDF)** | **162** | Shown in the product's downloads and on the Support page. redragonzone.com has no manual for these; 51 of them have a driver there, which is already on the website. |
+| **Specifications** | **10** | P008, P009, P010, P018, P020, P022, P025, P026, P027, P039 (mouse pads: size, thickness, surface, base). Your product sheet (1007 list) has these rows, but their specifications are empty. |
 | **Tagline** (one short line under the name) | **8** | K701WB-RGB, HORIZON wireless M729-WL, M816-RGB, M906, P006, P009, P020, BM24V17F. |
 
 The CSV marks each of these per product.
@@ -87,7 +87,11 @@ The CSV marks each of these per product.
   - We used each store's text only where the model code matches exactly. We left out shop-only lines such as
     shipping and prices.
 - **7 "In the box" lists**, from redragon.com.
-- **6 manuals**, which redragonzone.com added after our first import.
+- **6 manuals and 5 drivers**, which redragonzone.com added after our first import.
+- **8 manuals** that redragonzone.com files under a sibling model (for example, the NUBULA K769BAM-M manual sits
+  under K769OFL-M). They're now on these products' pages too.
+- **5 "In the box" lists** from your product sheet (1007 list): RIO K771BGP, RM104 PRO VOLCANO K526WB-PRO,
+  M686 Vampire Elite, BK-7111WG and WIRELESS MOUSE BM-4186G.
 
 The CSV shows each added description and its source in the last two columns. Please correct any that don't fit
 your market. The US and EU stores write for buyers in those regions.

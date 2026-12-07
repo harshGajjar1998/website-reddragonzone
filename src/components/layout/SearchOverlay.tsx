@@ -57,6 +57,7 @@ export default function SearchOverlay({
    * The results show in this panel (no results page). With nothing typed, it shows the CMS's suggestions,
    * featured products and pages. Typing filters them, and the products become the catalogue's matches (every
    * product and version, see searchCatalogue()), scrolling inside the panel. A suggestion fills the search box.
+   * While typing, only the sections with results show: products alone, pages alone, or a "no results" line.
    */
   const q = query.trim();
   const has = (text: string) => text.toLowerCase().includes(q.toLowerCase());
@@ -81,7 +82,15 @@ export default function SearchOverlay({
         ? "Searching…"
         : hits.length
           ? `${hits.length} ${hits.length === 1 ? "product" : "products"} for “${q}”`
-          : `No products match “${q}”. Try a model number (K552) or a shorter word (mouse).`}
+          : ""}
+    </p>
+  );
+  const showSuggestions = suggestions.length > 0;
+  const showProducts = !q || !loaded || hits.length > 0;
+  const showPages = pages.length > 0;
+  const nothing = !showSuggestions && !showProducts && !showPages && (
+    <p aria-live="polite" className="font-lexend-deca text-[18px] font-light leading-[1.3] text-white/70">
+      No results for “{q}”. Try a model number (K552) or a shorter word (mouse).
     </p>
   );
   const showMore = hits.length > limit && (
@@ -141,8 +150,10 @@ export default function SearchOverlay({
         </div>
 
         <div className="flex flex-col gap-8 px-4 pt-6 pb-10">
-          <section className="flex flex-col gap-4">
-            <p className="font-lexend-giga text-[20px] leading-[1.2] text-white">Suggestions</p>
+          {nothing}
+          {showSuggestions && (
+            <section className="flex flex-col gap-4">
+              <p className="font-lexend-giga text-[20px] leading-[1.2] text-white">Suggestions</p>
             <ul className="flex flex-col gap-4">
               {/* API: dynamic data – search suggestions */}
               {suggestions.map((s) => (
@@ -153,10 +164,12 @@ export default function SearchOverlay({
                 </li>
               ))}
             </ul>
-          </section>
+            </section>
+          )}
 
-          <section className="flex flex-col gap-4">
-            <p className="font-lexend-giga text-[20px] leading-[1.2] text-white">Products</p>
+          {showProducts && (
+            <section className="flex flex-col gap-4">
+              <p className="font-lexend-giga text-[20px] leading-[1.2] text-white">Products</p>
             {status}
             <ul className="flex flex-col gap-3">
               {/* API: dynamic data – search results – products */}
@@ -187,10 +200,12 @@ export default function SearchOverlay({
               ))}
             </ul>
             {showMore}
-          </section>
+            </section>
+          )}
 
-          <section className="flex flex-col gap-4">
-            <p className="font-lexend-giga text-[20px] leading-[1.2] text-white">Pages</p>
+          {showPages && (
+            <section className="flex flex-col gap-4">
+              <p className="font-lexend-giga text-[20px] leading-[1.2] text-white">Pages</p>
             <ul className="flex flex-col gap-4">
               {/* API: dynamic data – search results – pages */}
               {pages.map((p) => (
@@ -201,7 +216,8 @@ export default function SearchOverlay({
                 </li>
               ))}
             </ul>
-          </section>
+            </section>
+          )}
         </div>
       </div>
 
@@ -267,8 +283,16 @@ export default function SearchOverlay({
             open ? "translate-y-0" : "-translate-y-4"
           }`}
         >
-          <div className="page-frame grid h-full grid-cols-[389px_minmax(0,1fr)] gap-x-4 px-[120px] pt-6 pb-8">
-            <div className="flex min-w-0 flex-col">
+          <div
+            className={`page-frame grid h-full gap-x-4 px-[120px] pt-6 pb-8 ${
+              (showSuggestions || showPages) && showProducts ? "grid-cols-[389px_minmax(0,1fr)]" : "grid-cols-1"
+            }`}
+          >
+            {nothing}
+            {(showSuggestions || showPages) && (
+            <div className="flex min-h-0 min-w-0 flex-col">
+              {showSuggestions && (
+              <>
               {/* Suggestions */}
               <p className={heading}>Suggestions</p>
               <ul className="mt-9 flex flex-col gap-6">
@@ -281,10 +305,14 @@ export default function SearchOverlay({
                   </li>
                 ))}
               </ul>
+              </>
+              )}
 
+              {showPages && (
+              <>
               {/* Pages */}
-              <p className={`${heading} mt-auto`}>Pages</p>
-              <ul className="mt-9 flex flex-col gap-6">
+              <p className={`${heading} ${showSuggestions ? "mt-auto" : ""}`}>Pages</p>
+              <ul className="mt-9 flex min-h-0 flex-col gap-6 overflow-y-auto">
                 {/* API: dynamic data – search results – pages */}
                 {pages.map((p) => (
                   <li key={p.href}>
@@ -294,8 +322,12 @@ export default function SearchOverlay({
                   </li>
                 ))}
               </ul>
+              </>
+              )}
             </div>
+            )}
 
+            {showProducts && (
             <div className="flex min-h-0 min-w-0 flex-col">
               {/* Products: the matches scroll inside the panel */}
               <div className="flex items-baseline justify-between gap-6">
@@ -329,6 +361,7 @@ export default function SearchOverlay({
                 {showMore && <li className="col-span-2">{showMore}</li>}
               </ul>
             </div>
+            )}
           </div>
         </div>
       </div>
