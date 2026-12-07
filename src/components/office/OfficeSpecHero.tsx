@@ -57,7 +57,7 @@ function MobileSpecHero({
             <li aria-current="page">{product.name}</li>
           </ol>
         </nav>
-        <h1 className="mt-2 font-lexend-exa text-[32px] font-semibold leading-[1.2] text-ink">{product.name}</h1>
+        <h1 className="mt-2 font-lexend-exa text-[32px] font-semibold leading-[1.2] text-ink [overflow-wrap:anywhere]">{product.name}</h1>
       </div>
 
       <ul

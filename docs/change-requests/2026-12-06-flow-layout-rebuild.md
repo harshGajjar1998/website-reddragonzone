@@ -61,3 +61,14 @@ The 1440px design width and the zoom for 1024–1440px are unchanged.
   - whether the page scrolls sideways.
 - Look over the home page, the Gaming and Office landing pages, a category page, a product page, Support, Where to
   buy and Compare on a phone and on a desktop.
+
+## Follow-up after the first audit on staging (2026-12-07)
+- `OfficeHero` desktop: the title starts 16px higher, so the keyboard fan fits inside the 688px hero.
+- `SegmentedControl` (Support FAQ tabs and others): labels wrap instead of being cut on narrow phones.
+- `KeyFeatures` strip and the `ProductOverview` gallery: images fit inside their cells (`object-contain`). CMS slots
+  have fixed sizes, so a correctly sized photo still fills its cell, and a cut-out (e.g. RIO K771BGP) is no longer
+  cropped. A designed `crop` no longer forces a photo to fill the cell.
+- Not changed, by design: in sideways-scrolling rows (social wall, product gallery on phones, office spotlight cards,
+  "New Gears"), the next card peeking in at the edge is how you know you can scroll.
+- Staging IP lock: the owner's address changed to 49.36.122.216. The live `.htaccess` and the repo variable
+  `STAGING_ALLOW_IPS` are updated.

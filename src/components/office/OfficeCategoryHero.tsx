@@ -49,7 +49,7 @@ function MobileSpotlights({ slides }: { slides: Spotlight[] }) {
     <div className="mobile-frame pt-10 pb-11 lg:hidden">
       <div aria-live="polite" className="px-4">
         <p className="font-lexend-giga text-[16px] leading-5 text-ink/70">{slide.series}</p>
-        <h1 className="mt-2 font-lexend-exa text-[32px] font-semibold leading-[1.2] text-ink">{slide.name}</h1>
+        <h1 className="mt-2 font-lexend-exa text-[32px] font-semibold leading-[1.2] text-ink [overflow-wrap:anywhere]">{slide.name}</h1>
       </div>
 
       <ul

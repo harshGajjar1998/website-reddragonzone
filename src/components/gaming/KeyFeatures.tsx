@@ -67,7 +67,7 @@ export default function KeyFeatures({
                   alt={item.title ?? `${productName} detail`}
                   fill
                   sizes="(max-width: 640px) 90vw, 352px"
-                  className="object-cover"
+                  className="object-contain"
                 />
               </div>
               {item.title && (
@@ -106,7 +106,7 @@ export default function KeyFeatures({
                   alt={item.title ?? `${productName} detail`}
                   fill
                   sizes={item.wide ? "740px" : "524px"}
-                  className="object-cover"
+                  className="object-contain"
                 />
               </div>
               {item.title && (

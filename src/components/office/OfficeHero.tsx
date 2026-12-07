@@ -73,7 +73,7 @@ export default function OfficeHero() {
           preload
           className="pointer-events-none absolute left-[-158px] top-[-111px] h-[799px] w-[1756px] max-w-none"
         />
-        <h1 className="relative pt-24 pl-[229px] font-audiowide text-[112px] leading-[1.2]">
+        <h1 className="relative pt-20 pl-[229px] font-audiowide text-[112px] leading-[1.2]">
           <span className="text-ink/80">Office</span> <span className="text-[#e60012]">Products</span>
         </h1>
         <KeyboardFan sizes="450px" className="mt-auto ml-[200px] w-[1010px]" />

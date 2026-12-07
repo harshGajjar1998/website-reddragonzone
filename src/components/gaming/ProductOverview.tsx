@@ -25,7 +25,8 @@ function withColour(gallery: GalleryImage[], colour?: ProductColour): GalleryIma
  * Image tile rule: an image with a designed background (`bg`, e.g. a photo shot on colour) fills its tile;
  * any other image (transparent PNG, the CMS default) sits centred and padded on the product tile background.
  */
-const tiled = (image: GalleryImage) => !image.bg && !image.crop;
+/** Cut-outs without their own background sit on the product tile */
+const tiled = (image: GalleryImage) => !image.bg;
 
 const zoomCls =
   "relative block h-full w-full cursor-zoom-in overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon";
@@ -41,7 +42,7 @@ function GalleryCell({ image, priority, onOpen }: { image: GalleryImage; priorit
         fill
         sizes="337px"
         preload={priority}
-        className={tiled(image) ? "object-contain p-8 drop-product" : "object-cover"}
+        className={tiled(image) ? "object-contain p-8 drop-product" : "object-contain"}
       />
       </button>
     </li>
@@ -220,7 +221,7 @@ export default function ProductOverview({
 
         <div className="relative px-4">
           {breadcrumb("flex flex-wrap gap-x-[0.3em] font-lato text-[14px] leading-normal text-ink/80")}
-          <h1 className="mt-2 font-lexend-exa text-[32px] font-semibold leading-[1.2] text-ink">{shown.name}</h1>
+          <h1 className="mt-2 font-lexend-exa text-[32px] font-semibold leading-[1.2] text-ink [overflow-wrap:anywhere]">{shown.name}</h1>
         </div>
 
         <ul
@@ -241,7 +242,7 @@ export default function ProductOverview({
                   fill
                   sizes="(max-width: 640px) 88vw, 344px"
                   preload={i === 0}
-                  className={image.bg ? "object-cover" : "object-contain p-6 drop-product"}
+                  className={image.bg ? "object-contain" : "object-contain p-6 drop-product"}
                 />
               </button>
             </li>
@@ -299,7 +300,7 @@ export default function ProductOverview({
               {product.series && (
                 <p className="font-lexend-giga text-[24px] leading-[1.2] text-ink/80">{product.series}</p>
               )}
-              <h1 className="mt-2 font-lexend-exa text-[56px] font-semibold leading-[1.2] text-ink">{shown.name}</h1>
+              <h1 className="mt-2 font-lexend-exa text-[56px] font-semibold leading-[1.2] text-ink [overflow-wrap:anywhere]">{shown.name}</h1>
 
               {showModules && (
                 <>

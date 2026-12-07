@@ -33,9 +33,10 @@ export async function generateMetadata(): Promise<Metadata> {
  * Scale factor for the 1440px desktop canvas (used by the `zoom` rule in globals.css). Runs before first paint.
  * The design shrinks to fit windows from 1024px to 1440px and never grows past its 1440px size: on wider screens
  * the content keeps its maximum size, centred, and `--page-bleed` (≤ 0, in canvas px) lets full-width
- * backdrops reach the window edge.
+ * backdrops reach the window edge. It re-runs when the body resizes too, so a scrollbar that appears after
+ * the first paint (short pages that grow) never leaves the canvas wider than the window.
  */
-const desktopZoom = `(function(){var d=document.documentElement;function f(){var w=d.clientWidth,z=Math.min(1,w/1440);d.style.setProperty("--desktop-zoom",z);d.style.setProperty("--page-bleed",Math.min(0,720-w/z/2)+"px")}f();new ResizeObserver(f).observe(d)})()`;
+const desktopZoom = `(function(){var d=document.documentElement;function f(){var w=d.clientWidth,z=Math.min(1,w/1440);d.style.setProperty("--desktop-zoom",z);d.style.setProperty("--page-bleed",Math.min(0,720-w/z/2)+"px")}f();var o=new ResizeObserver(f);o.observe(d);addEventListener("resize",f);document.addEventListener("DOMContentLoaded",function(){o.observe(document.body);f()})})()`;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { chrome, siteUrl } = await getContent();

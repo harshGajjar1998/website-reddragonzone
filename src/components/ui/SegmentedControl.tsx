@@ -33,7 +33,7 @@ export default function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
-            className={`h-[42px] min-w-0 flex-1 cursor-pointer px-3 font-lexend-deca text-[16px] leading-5 whitespace-nowrap transition-colors ${
+            className={`min-h-[42px] min-w-0 flex-1 cursor-pointer px-2 py-1 font-lexend-deca text-[15px] leading-5 [overflow-wrap:anywhere] sm:px-3 sm:text-[16px] transition-colors ${
               pill ? "rounded-[24px]" : "rounded-[2px]"
             } ${selected ? "bg-crimson font-semibold text-white" : "text-ink"}`}
           >

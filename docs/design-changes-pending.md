@@ -16,6 +16,8 @@ this list is the one to send around.
   A product only gets it when "Special page" is switched on in the CMS.
 
 ## Waiting on the designer
+- Office landing page on phones: the three cropped keyboards were replaced by the whole keyboard fan under the title
+  (every section now keeps products whole). A new phone composition is welcome if this isn't the look you want.
 - Tablet layout for 1024–1279px (iPads in landscape): the desktop design shrinks there, so small print is 8–10px.
 - New frames not built yet:
   - Social wall: "Compact carousel", "Interactive portrait cards" and a new "Opened post".

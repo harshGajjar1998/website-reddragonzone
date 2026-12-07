@@ -40,7 +40,7 @@ export default function CategoryHero({
             </li>
           </ol>
         </nav>
-        <h1 className="mt-2 font-lexend-exa text-[32px] font-semibold leading-[1.2] text-ink">{hero.title}</h1>
+        <h1 className="mt-2 font-lexend-exa text-[32px] font-semibold leading-[1.2] text-ink [overflow-wrap:anywhere]">{hero.title}</h1>
         <div className="relative mt-6 h-[320px] w-full">
           <Image
             src={hero.image.src}
