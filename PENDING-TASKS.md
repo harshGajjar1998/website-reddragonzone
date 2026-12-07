@@ -47,6 +47,7 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 - [x] The old site had 6 products not yet in the CMS: imported 2026-12-07 (fresh export `reddragon-live-export-2026-12-03`, 658 products).
 - [x] Category filters from the spec templates, filled from the old sub-category tags (2026-12-07, CMS 9c8db32 + 9630ffa; `specs:standardise --tags`: 545 products, 818 values; backup `database/before-tag-filters-2026-12-07.sqlite`). Empty options are hidden.
 - [x] Data checks + Logitech-style filters (2026-12-07, CMS c390b8e + da0f1a9, staging): Catalogue → Data checks; Features group, switch feel, platform, microphone, pad size/surface; `catalogue:check --fix` filled 237 products (backup `~/backups/cms-20261207-1717-before-filters.sqlite`).
+  - [x] No "Type" group of old tags on categories with spec filters; it repeated Wired, Tri-Mode, 75%, Webcams… (2026-12-08, `src/lib/cms/index.ts`).
   - [ ] Editors: 360 "Filter value missing" (headset style, pad surface, switch feel…), 674 colour suggestions, 9 layout/key mismatches, 15 impossible values on Catalogue → Data checks.
 - [ ] Set `META_OEMBED_TOKEN` on the CMS server for Instagram covers (optional).
 

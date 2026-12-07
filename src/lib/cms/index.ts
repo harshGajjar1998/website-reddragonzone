@@ -111,14 +111,17 @@ const names = (text: string, option: string) =>
 /**
  * A category page's filters and products. Products imported from the old site carry its sub-category
  * tags ("CPU Coolers", "RGB Mice") rather than the CMS filter options, so a product also matches an
- * option its name, tagline, tags or specs name. Tags no filter covers become a "Type" group, and
+ * option its name, tagline, tags or specs name. Without spec filters, tags no filter covers become a "Type" group, and
  * options no product matches are left out. Versions without a page of their own follow their product as cards
  * of their own (versionCards()), as the old site listed them.
  */
 export function listingFor<C extends GamingCategory>(category: C, list: GamingProduct[]): { category: C; products: GamingProduct[] } {
   const inCategory = productsIn(list, category.slug).flatMap((p) => [p, ...versionCards(p)]);
   const options = category.filters.flatMap((g) => g.options);
-  const types = [...new Set(inCategory.flatMap((p) => p.tags ?? []))].filter((t) => !options.some((o) => names(t, o)));
+  // Spec filters ("Connection: Wired") already hold what the old tags said (the CMS filled them from the tags),
+  // so a "Type" group of leftover tags is only built for categories with written filters.
+  const specFilters = category.filters.some((g) => g.options.some((o) => o.startsWith(`${g.title}: `)));
+  const types = specFilters ? [] : [...new Set(inCategory.flatMap((p) => p.tags ?? []))].filter((t) => !options.some((o) => names(t, o)));
   const groups = [...(types.length ? [{ title: "Type", options: types }] : []), ...category.filters];
 
   const products = inCategory.map((p) => {
