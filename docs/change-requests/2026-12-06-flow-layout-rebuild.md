@@ -72,3 +72,27 @@ The 1440px design width and the zoom for 1024–1440px are unchanged.
   "New Gears"), the next card peeking in at the edge is how you know you can scroll.
 - Staging IP lock: the owner's address changed to 49.36.122.216. The live `.htaccess` and the repo variable
   `STAGING_ALLOW_IPS` are updated.
+
+## Staging opened to everyone (2026-12-07)
+The owner asked to remove the IP lock from both the CMS and the website.
+- **Website:**
+  - The repo variable `STAGING_ALLOW_IPS` is deleted, so deploys no longer add the lock.
+  - The lock block is removed from the live `.htaccess`.
+  - Backup: `~/site-htaccess-before-unlock-20261207`.
+- **CMS:**
+  - `~/apps/<cms domain>/admin-ips` is emptied, so `deploy/hostinger.sh` no longer adds the lock.
+  - The lock lines are removed from the live `public/.htaccess`.
+  - Backups: `~/admin-ips-backup-20261207` and `~/cms-htaccess-before-unlock-20261207`.
+- **To lock again:**
+  - Website: set `STAGING_ALLOW_IPS` and deploy.
+  - CMS: put the addresses back in `admin-ips` and run the CMS deploy.
+
+## Re-check after the follow-up deploy (8d1c2b8)
+These came back clean:
+- `/office/` at 1024, 1440 and 1920px;
+- `/find-your-gear/` at 1024px (no sideways scroll);
+- RIO K771BGP and BS-8772RP at 375 and 1440px (the long name now wraps inside the screen);
+- `/gaming/mice/`, `/gaming/combo/`, `/gaming/content-creation/`, `/support/`;
+- the home page at 375, 1024 and 1440px.
+
+The Support FAQ tabs sit in a row that scrolls sideways on phones, and every label shows in full.
