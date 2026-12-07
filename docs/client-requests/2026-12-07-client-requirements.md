@@ -2,7 +2,7 @@
 
 7 December 2026 · Staging site: https://deepskyblue-alligator-608845.hostingersite.com
 
-The website has all 671 products from redragonzone.com, plus 3 from redragon.com. As on the old site, their 395
+The website has all 659 products from redragonzone.com, plus 3 from redragon.com (9 duplicates merged on 8 December). As on the old site, their 395
 versions (for example CA-606B-2F, GB-110, BS-8772BK) are also listed as products of their own, in their categories
 and in search. Most product pages still use the old website's small photos. We filled in what Redragon's other websites already publish (see section 3); the rest is
 listed here. This list sets out what we need to finish them, and the
@@ -43,9 +43,9 @@ link to its page and a mark in each column where something is missing. You can o
 - **File names:** start each file with the model code, for example `K617-RGB_white_front.png`.
 
 ### Low-resolution photos
-- **645 of 671 products** use photos from the old website, mostly **482 × 320 px**: 3,977 photos in all.
-- They look blurry on large screens and can't fill the 1600 px space. Only 26 products are fully high-resolution.
-- On **62 products the main photo** (the one in category lists and search) is low-resolution. These matter most.
+- **641 of 662 products** use photos from the old website, mostly **482 × 320 px**: 3,971 photos in all.
+- They look blurry on large screens and can't fill the 1600 px space. Only 21 products are fully high-resolution.
+- On **59 products the main photo** (the one in category lists and search) is low-resolution. These matter most.
 - The 395 versions listed as products of their own use the old website's photos too, mostly 4 each. Please include
   them: one folder per version, named with its model code.
 - The CSV's "Low-resolution photos" column gives the count per product.
@@ -54,16 +54,14 @@ link to its page and a mark in each column where something is missing. You can o
 
 | Product | What's missing |
 |---|---|
-| K617 PRO, NUBULA K769BAM-M, RM104 PRO VOLCANO K526WB-PRO, URANUS PRO 82 K732MC-RGB-PRO, M686 Vampire Elite, BK-7111WG, BM-4186, BM-4186G | No gallery photos at all |
+| K617 PRO | No gallery photos at all |
 | RIO K771BGP | Graphite colour photo; RIO WIRELESS K771WBN-WL version photos |
-| PRISM PRO M997 | Graphite and Black colour photos |
-| BM-4186 | Graphite and Black colour photos |
 | H610G | H610 version photos |
 | MITRA K551-RGB-1 | MITRA K551RGB version photos |
 | TRUNDLE K668WBO-WL | K668 PRO version photos |
 | ENLIGHTMENT PRO M991W-RGB-PRO | M991W version photos |
 | WIDEL OAD LITE CA-604W | CA-604B version photos |
-| 469 products | Fewer than 6 gallery photos (CSV column "Gallery photos") |
+| 461 products | Fewer than 6 gallery photos (CSV column "Gallery photos") |
 
 ---
 
@@ -71,9 +69,9 @@ link to its page and a mark in each column where something is missing. You can o
 
 | What | Products missing it | Notes |
 |---|---|---|
-| **Description** (2–4 sentences about the product) | **452** | Shown under the product name. The old website had almost none. |
-| **"In the box" list** | **225** | For example: keyboard × 1, USB-C cable × 1, keycap puller × 1. |
-| **Manual (PDF)** | **162** | Shown in the product's downloads and on the Support page. redragonzone.com has no manual for these; 51 of them have a driver there, which is already on the website. |
+| **Description** (2–4 sentences about the product) | **448** | Shown under the product name. The old website had almost none. |
+| **"In the box" list** | **222** | For example: keyboard × 1, USB-C cable × 1, keycap puller × 1. |
+| **Manual (PDF)** | **161** | Shown in the product's downloads and on the Support page. redragonzone.com has no manual for these; 51 of them have a driver there, which is already on the website. |
 | **Specifications** | **10** | P008, P009, P010, P018, P020, P022, P025, P026, P027, P039 (mouse pads: size, thickness, surface, base). Your product sheet (1007 list) has these rows, but their specifications are empty. |
 | **Tagline** (one short line under the name) | **8** | K701WB-RGB, HORIZON wireless M729-WL, M816-RGB, M906, P006, P009, P020, BM24V17F. |
 
