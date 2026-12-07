@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import ProductActions from "@/components/product/ProductActions";
 import ProductLightbox from "@/components/product/ProductLightbox";
@@ -136,7 +137,37 @@ export default function ProductOverview({
     carousel.current?.scrollTo({ left: 0, behavior: "smooth" });
   };
 
-  const moduleSwitch = (className = "mt-2") => (
+  const router = useRouter();
+  /** Up to 4 versions show as buttons (the design's switch); more (the old site's long model lists) as a drop-down */
+  const moduleSwitch = (className = "mt-2") =>
+    modules.length > 4 ? moduleSelect(className) : moduleButtons(className);
+
+  const moduleSelect = (className: string) => (
+    <div className={`${className} relative`}>
+      <select
+        aria-label="Model version"
+        value={active}
+        onChange={(e) => {
+          const i = Number(e.target.value);
+          const m = modules[i];
+          if (m.href && i !== current) router.push(m.href);
+          else pickVersion(i);
+        }}
+        className="block w-full cursor-pointer appearance-none rounded-none border border-ink/50 bg-transparent py-[10px] pr-10 pl-3 font-lexend text-[14px] leading-[1.2] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon"
+      >
+        {modules.map((m, i) => (
+          <option key={m.label} value={i} disabled={!(i === current || !!m.href || onPage(m))}>
+            {m.label}
+          </option>
+        ))}
+      </select>
+      <svg aria-hidden viewBox="0 0 12 8" className="pointer-events-none absolute top-1/2 right-4 h-2 w-3 -translate-y-1/2 text-[#e60012]" fill="currentColor">
+        <path d="M0 0h12L6 8z" />
+      </svg>
+    </div>
+  );
+
+  const moduleButtons = (className: string) => (
     <div role="group" aria-label="Model versions" className={`${className} flex border border-ink/50`}>
       {modules.map((m, i) => {
         const on = i === active;

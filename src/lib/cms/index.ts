@@ -20,6 +20,7 @@ import { amazonLogo, redragonLogo, type CountryStores, type Download, type Downl
 import type { PressContent } from "@/data/press";
 import type { SocialPlatform, SocialWall } from "@/data/social";
 import { fetchBundle, isCmsPreview, type CmsBundle, type CmsCategory, type CmsFeaturedCard, type CmsLandingPage, type CmsLatest, type CmsProduct, type CmsSeo } from "./api";
+import { productHref } from "@/data/gaming";
 import { layout, placed } from "./layout";
 
 /* ==================================================================
@@ -160,7 +161,7 @@ function adapt(b: CmsBundle): SiteContent {
       pages: seoPages(b),
     },
     // The draft preview renders per request, so it gets the catalogue inline (always current); the static site fetches the file
-    chrome: { ...chrome(b, home.community), ...(isCmsPreview() ? { catalogue } : {}) },
+    chrome: { ...chrome(b, home.community, products), ...(isCmsPreview() ? { catalogue } : {}) },
     catalogue,
     home,
     gaming,
@@ -702,8 +703,21 @@ function storesByCountry(b: CmsBundle): Record<string, CountryStores> {
 
 /* ---------------- site chrome ---------------- */
 
-function chrome(b: CmsBundle, community: HomeContent["community"]): Omit<ChromeContent, "catalogue"> {
+function chrome(b: CmsBundle, community: HomeContent["community"], products: GamingProduct[]): Omit<ChromeContent, "catalogue"> {
   const { announcement: a, navigation, settings } = b.site;
+  // Search panel products link to their real page: a CMS link that isn't a product page (e.g. the old
+  // "/products/<slug>" form) is matched to a product by its last path part, then by name.
+  const pages = new Set(products.map((p) => productHref(p)));
+  const key = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const productLink = (url: string, name: string) => {
+    const clean = url.replace(/\/+$/, "");
+    if (!clean || pages.has(clean)) return url;
+    const last = key(clean.split("/").pop() ?? "");
+    const hit =
+      products.find((p) => key(p.slug) === last) ??
+      products.find((p) => key(p.name) === key(name) || (!!p.model && key(p.model) === key(name)));
+    return hit ? productHref(hit) : url;
+  };
   const search = b.singletons.search;
   const home = b.pages.find((p) => p.slug === "home");
 
@@ -743,7 +757,7 @@ function chrome(b: CmsBundle, community: HomeContent["community"]): Omit<ChromeC
           name: p.name,
           category: p.category,
           line: p.line === "Office" ? "Office" : "Game",
-          href: p.url,
+          href: productLink(p.url, p.name),
           image: p.image,
           imageHeight: layout("searchProduct", p.image)?.imageHeight ?? 128,
         }),

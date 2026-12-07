@@ -78,10 +78,14 @@ export type SocialLink = { label: string; href: string; icon: string };
 
 /** Icons and labels for the social networks the CMS stores (Settings → Social links) */
 export const SOCIAL_NETWORKS: Record<string, { label: string; icon: string }> = {
+  facebook: { label: "Facebook", icon: "/icons/social-facebook.svg" },
+  x: { label: "X", icon: "/icons/social-x.svg" },
   twitter: { label: "Twitter", icon: "/icons/social-twitter.svg" },
-  youtube: { label: "YouTube", icon: "/icons/social-youtube.svg" },
   instagram: { label: "Instagram", icon: "/icons/social-instagram.svg" },
-  x: { label: "X", icon: "/icons/social-circle-x.svg" },
+  tiktok: { label: "TikTok", icon: "/icons/social-tiktok.svg" },
+  youtube: { label: "YouTube", icon: "/icons/social-youtube.svg" },
+  discord: { label: "Discord", icon: "/icons/social-discord.svg" },
+  linkedin: { label: "LinkedIn", icon: "/icons/social-linkedin.svg" },
 };
 
 /** Everything around the page content, shared by every page (see ChromeProvider) */
