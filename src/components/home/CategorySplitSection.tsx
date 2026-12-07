@@ -14,7 +14,7 @@ type PanelCopyProps = { title: string; description: string; href: string };
 /** Desktop panel copy: title at the top, the rule, text and link anchored lower down (Figma rule at y≈452). */
 function PanelCopy({ title, description, href }: PanelCopyProps) {
   return (
-    <div className="flex min-w-0 flex-col pt-[180px] pb-[200px]">
+    <div className="flex h-full min-w-0 flex-col pt-[180px] pb-[200px]">
       <h2 className="font-lexend-deca text-[40px] font-medium leading-[1.2] text-ink">{title}</h2>
       <div className="mt-auto flex max-w-[230px] flex-col items-start">
         <Image src="/icons/red-line.svg" alt="" width={87} height={2} />
@@ -165,7 +165,7 @@ export default function CategorySplitSection({ split }: { split: HomeSplit }) {
           <p aria-hidden className={`${ghost} enter-left text-white/50`} style={delay(100)}>
             {gaming.ghost}
           </p>
-          <div className="relative">
+          <div className="relative h-full">
             <PanelCopy title={gaming.title} description={gaming.description} href={gaming.href} />
           </div>
           <div className="enter-right relative flex" style={delay(250)}>
@@ -183,7 +183,7 @@ export default function CategorySplitSection({ split }: { split: HomeSplit }) {
               {office.ghost}
             </p>
           </div>
-          <div className="relative">
+          <div className="relative h-full">
             <PanelCopy title={office.title} description={office.description} href={office.href} />
           </div>
           <div className="enter-right relative flex" style={delay(400)}>

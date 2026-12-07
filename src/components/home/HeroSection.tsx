@@ -18,25 +18,16 @@ const reveal = (shift: number, delay: number) =>
 
 /**
  * One hero slide's content – Figma "Desktop - 1" (1440×800 incl. 112px header → 688px section).
- * A three-column grid: copy (592px), the main photo frame, and the thumbnail column (150px). The
- * outlined type behind them is decoration. The backdrop lives in `HeroSection`, so only the copy,
+ * A four-column grid: copy (520px), the vertical outlined model name, the main photo frame and the
+ * thumbnail column (150px). The outlined ghost lines behind the copy are decoration. The backdrop lives in `HeroSection`, so only the copy,
  * button, outlined type and photos change between slides.
  */
 function Slide({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
   // Only the first slide carries the page's h1
   const Title = priority ? "h1" : "h2";
   return (
-    <div className="page-frame hidden h-[688px] grid-cols-[592px_minmax(0,1fr)_150px] gap-x-3 pr-[88px] pl-[120px] lg:grid">
-      {/* Decoration: outlined model name (vertical) and two outlined ghost lines */}
-      <div
-        aria-hidden
-        className="slide-reveal pointer-events-none absolute left-[788px] top-[161px] flex h-[344px] w-[166px] items-center justify-center"
-        style={reveal(90, 80)}
-      >
-        <p className="-rotate-90 font-lato text-[128px] font-bold leading-[1.3] whitespace-nowrap text-outline-white">
-          {slide.model}
-        </p>
-      </div>
+    <div className="page-frame hidden h-[688px] grid-cols-[520px_112px_minmax(0,1fr)_150px] gap-x-3 pr-[88px] pl-[120px] lg:grid">
+      {/* Decoration: two outlined ghost lines behind the copy */}
       <div aria-hidden className="pointer-events-none absolute top-[443px] left-[120px] w-[679px] overflow-clip">
         <p
           className="slide-reveal font-lato text-[140px] font-bold leading-none tracking-[-5.6px] whitespace-nowrap text-outline-faint [text-box:trim-both_cap_alphabetic]"
@@ -69,6 +60,11 @@ function Slide({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
             {slide.cta}
           </ButtonLink>
         </div>
+      </div>
+
+      {/* Outlined model name, upright in its own column so the photo never covers it */}
+      <div aria-hidden className="slide-reveal flex items-center justify-center overflow-clip" style={reveal(90, 80)}>
+        <p className="-rotate-90 font-lato text-[104px] font-bold leading-none whitespace-nowrap text-outline-white">{slide.model}</p>
       </div>
 
       {/* Main photo frame: the whole product always fits inside it */}

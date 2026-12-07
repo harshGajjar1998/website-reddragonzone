@@ -1,7 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/Button";
-import { cq } from "@/lib/mobile";
 
 /** `.slide-reveal` timing (globals.css) – only animates inside a carousel slide with `data-active` */
 const reveal = (shift: number, delay: number) =>
@@ -57,16 +56,11 @@ export default function MobileProductHero({
         </div>
       </div>
 
-      {/* Photo row: the main photo frame and the thumbnail column side by side; the outlined model name is decoration */}
-      <div className="relative mt-[17px] grid grid-cols-[minmax(0,1fr)_24%] items-center gap-2 px-4">
-        <div
-          aria-hidden
-          className="slide-reveal pointer-events-none absolute flex items-center justify-center"
-          style={{ left: cq(69), top: cq(48), width: cq(73), height: cq(250), ...reveal(60, 60) }}
-        >
-          <p className="-rotate-90 font-lato font-bold leading-none whitespace-nowrap text-outline-white" style={{ fontSize: cq(93) }}>
-            {model}
-          </p>
+      {/* Photo row: the outlined model name, the main photo frame and the thumbnail column side by side */}
+      <div className="relative mt-[17px] grid grid-cols-[44px_minmax(0,1fr)_24%] items-center gap-2 px-4">
+        {/* Outlined model name, upright in its own column so the photo never covers it */}
+        <div aria-hidden className="slide-reveal flex items-center justify-center self-stretch overflow-clip" style={reveal(60, 60)}>
+          <p className="-rotate-90 font-lato text-[44px] font-bold leading-none whitespace-nowrap text-outline-white">{model}</p>
         </div>
         <div className="slide-reveal relative aspect-[5/6] drop-hero-main" style={reveal(90, 140)}>
           <Image

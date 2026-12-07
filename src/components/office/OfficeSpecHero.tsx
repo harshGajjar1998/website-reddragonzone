@@ -125,13 +125,10 @@ export default function OfficeSpecHero({ product, category }: { product: GamingP
     <section className="overflow-hidden bg-white">
       <MobileSpecHero product={product} category={category} colors={colors} color={color} setColor={setColor} />
 
-      <div className="page-frame hidden min-h-[688px] grid-cols-[632px_minmax(0,1fr)_190px] gap-x-3 pr-[69px] pl-20 lg:grid">
-        {/* Decoration: spotlight panel, outlined model names and the faint logo */}
+      <div className="page-frame hidden min-h-[688px] grid-cols-[600px_104px_minmax(0,1fr)_190px] gap-x-3 pr-[69px] pl-20 lg:grid">
+        {/* Decoration: spotlight panel, the faint outlined wordmark and logo */}
         <div aria-hidden className="pointer-events-none absolute inset-0 overflow-clip">
           <Image src={`${Q}/hero-panel.png`} alt="" width={830} height={1376} preload className="absolute left-[1025px] top-0 h-full w-[415px] max-w-none" />
-          <p className="absolute left-[772px] top-[565px] h-[146px] w-[440px] origin-top-left -rotate-90 font-lato text-[112px] font-bold leading-[1.3] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_#1a1a1a]">
-            {hero.model}
-          </p>
           <p className="absolute bottom-[-35px] left-[76px] font-lato text-[128px] font-bold leading-none tracking-[-5.12px] whitespace-nowrap text-transparent [-webkit-text-stroke:1.675px_rgb(116_116_116/0.15)]">
             {hero.model}
           </p>
@@ -185,6 +182,13 @@ export default function OfficeSpecHero({ product, category }: { product: GamingP
             <ProductPointers product={product} className="mt-4 gap-4" />
             <ProductActions product={product} className="mt-4" />
           </div>
+        </div>
+
+        {/* Vertical outlined model name, in its own column so the photo never covers it */}
+        <div aria-hidden className="relative flex items-center justify-center overflow-clip">
+          <p className="-rotate-90 font-lato text-[96px] font-bold leading-none whitespace-nowrap text-transparent [-webkit-text-stroke:1px_#1a1a1a]">
+            {hero.model}
+          </p>
         </div>
 
         {/* Photo frame: 48px clear of the section's top and bottom edges; any CMS image fits inside */}

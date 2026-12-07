@@ -58,9 +58,10 @@ function SlideStrip({
 }
 
 /** Copy column of a desktop slide: a flex column, so long names wrap instead of running under the photo. */
-function ProductCopy({ product }: { product: FeaturedProduct }) {
+function ProductCopy({ product, active }: { product: FeaturedProduct; active: boolean }) {
   return (
-    <div className="flex min-w-0 flex-col items-start pt-[63px] pb-10 pl-[55px]">
+    // Only the centred slide shows its copy; the neighbours peeking in at the sides show just their photo
+    <div className={`flex min-w-0 flex-col items-start pt-[63px] pb-10 pl-[55px] transition-opacity duration-500 ${active ? "" : "opacity-0"}`}>
       {product.series && (
         <p className="feat-piece font-lexend-giga text-[24px] leading-[1.2] text-ink/80" style={layer(140)}>
           {product.series}
@@ -295,7 +296,7 @@ export default function FeaturedProductsSection({ products }: { products: Featur
                   aria-label={`${mod(p, count) + 1} of ${count}`}
                   className="grid h-full grid-cols-[440px_minmax(0,1fr)]"
                 >
-                  <ProductCopy product={product} />
+                  <ProductCopy product={product} active={p === pos} />
                   {/* Photo frame: the column right of the copy, 24px clear of every edge */}
                   <div className="feat-piece relative m-6" style={layer(280, 120, true)}>
                     <Image

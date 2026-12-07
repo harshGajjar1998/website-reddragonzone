@@ -42,8 +42,8 @@ export default function FeaturedHero({
 
   return (
     <section className="relative hidden overflow-hidden bg-silver lg:block">
-      <div className="page-frame grid min-h-[688px] grid-cols-[632px_minmax(0,1fr)_150px] gap-x-3 pr-20 pl-20">
-        {/* Decoration: spotlight panel (bleeds to the viewport edge above 1440px), dragon mark, vertical model name */}
+      <div className="page-frame grid min-h-[688px] grid-cols-[600px_112px_minmax(0,1fr)_150px] gap-x-3 pr-20 pl-20">
+        {/* Decoration: spotlight panel (bleeds to the viewport edge above 1440px) and dragon mark */}
         <div aria-hidden className="pointer-events-none absolute inset-y-0 left-[1036px] right-[var(--page-bleed,0px)] overflow-clip">
           <div className="bg-hero-panel absolute inset-0" />
           <Image
@@ -54,12 +54,6 @@ export default function FeaturedHero({
             className="absolute bottom-0 left-[106px] h-[196px] w-[297px] object-cover opacity-35"
           />
         </div>
-        <div aria-hidden className="pointer-events-none absolute left-[797px] top-[161px] flex h-[344px] w-[166px] items-center justify-center">
-          <p className="-rotate-90 font-lato text-[128px] font-bold leading-[1.3] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_#1a1a1a]">
-            {hero.model}
-          </p>
-        </div>
-
         {/* Spec column */}
         <div className="relative flex min-w-0 flex-col items-start pt-16 pb-12">
           {/* A long name ends in "…" */}
@@ -115,6 +109,13 @@ export default function FeaturedHero({
             <ProductPointers product={product} className="mt-4 gap-4" />
             <ProductActions product={product} className="mt-4" />
           </div>
+        </div>
+
+        {/* Vertical outlined model name, in its own column so the photo never covers it */}
+        <div aria-hidden className="relative flex items-center justify-center overflow-clip">
+          <p className="-rotate-90 font-lato text-[104px] font-bold leading-none whitespace-nowrap text-transparent [-webkit-text-stroke:1px_#1a1a1a]">
+            {hero.model}
+          </p>
         </div>
 
         {/* Main photo frame: the whole product always fits inside it */}
