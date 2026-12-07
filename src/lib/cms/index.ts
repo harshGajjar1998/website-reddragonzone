@@ -120,7 +120,8 @@ export function listingFor<C extends GamingCategory>(category: C, list: GamingPr
 
   const products = inCategory.map((p) => {
     const text = [p.name, p.tagline, ...(p.tags ?? []), ...(p.specs?.technical.flatMap((g) => g.items) ?? [])].join("\n");
-    const matched = options.filter((o) => p.tags?.includes(o) || names(text, o));
+    // Spec filters ("Connection: 2.4 GHz") match the product's facets; written filters match its text.
+    const matched = options.filter((o) => p.tags?.includes(o) || p.facets?.includes(o) || names(text, o));
     return { ...p, filterTags: [...new Set([...(p.tags ?? []), ...matched])] };
   });
   const filters = groups
@@ -209,7 +210,13 @@ function slimCatalogue(products: GamingProduct[], categories: GamingCategory[]):
 /* ---------------- catalogue ---------------- */
 
 function category(c: CmsCategory, dims: Dims): GamingCategory {
-  const filters: FilterGroup[] = c.filters.map((f) => ({
+  // A category with a spec template filters by it (options "Title: value", matched by product facets); the
+  // design settings of a written filter with the same title still apply. Otherwise the written filters as before.
+  const design = (title: string) => c.filters.find((f) => f.title.toLowerCase() === title.toLowerCase());
+  const source = c.spec_filters?.length
+    ? c.spec_filters.map((f) => ({ ...(design(f.title) ?? { columns: "", collapsed: false }), title: f.title, options: f.options.map((o) => `${f.title}: ${o}`) }))
+    : c.filters;
+  const filters: FilterGroup[] = source.map((f) => ({
     title: f.title,
     options: f.options,
     ...(f.columns === "2" ? { columns: 2 as const } : {}),
@@ -273,6 +280,7 @@ function product(p: CmsProduct, dims: Dims, downloads?: DownloadGroup[]): Gaming
     ...(smallArt ? { smallArt } : {}),
     ...(largeArt ? { largeArt } : {}),
     tags: nonEmpty(p.tags),
+    ...(p.facets?.length ? { facets: p.facets } : {}),
     gallery: nonEmpty(
       p.gallery.map((g) => ({
         src: g.image,
@@ -292,6 +300,9 @@ function product(p: CmsProduct, dims: Dims, downloads?: DownloadGroup[]): Gaming
           ...(name ? { name } : {}),
           ...(gallery.length ? { gallery } : {}),
           ...(versionColors.length ? { colors: versionColors } : {}),
+          ...(m.spec_dimensions?.length || m.spec_groups?.length
+            ? { specs: { dimensions: m.spec_dimensions ?? [], technical: (m.spec_groups ?? []).map((g) => ({ title: g.title, items: g.items })) } }
+            : {}),
         };
       }),
     ),

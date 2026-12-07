@@ -94,6 +94,8 @@ export type ProductModule = {
   name?: string;
   gallery?: GalleryImage[];
   colors?: ProductColour[];
+  /** Its Product Details panel, when its specs differ from the product's (CMS spec masters) */
+  specs?: ProductSpecs;
 };
 
 export type ProductFeature = {
@@ -169,6 +171,8 @@ export type GamingProduct = {
   tags?: string[];
   /** Category page only: the filter options this product matches (tags plus options named in its name, tagline or specs); see listingFor() in lib/cms */
   filterTags?: string[];
+  /** Spec filter options this product matches ("Connection: 2.4 GHz"), from the CMS spec values */
+  facets?: string[];
   gallery?: GalleryImage[];
   modules?: ProductModule[];
   /** image: the photo shown first in the gallery while this colour is picked */

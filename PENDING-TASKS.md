@@ -27,6 +27,8 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
   - the 2 empty drafts: delete or fill;
   - HD colour photos: on 2026-12-03, 814 of 822 colours got the old site's photo (mostly 432–482 px; CMS 06bdb3f,
     `import:live-site … --only=colours`). 8 colours have no photo on the old site.
+    On 2026-12-04 the colours got their other photos too ("More photos in this colour"): 625 products, 2,920 photos,
+    also small (CMS 83eb16c, website 3d9ad4d). HD versions should replace all 4 photos per colour.
 - [ ] The old site has 5 products not yet in the CMS (fresh export `reddragon-live-export-2026-12-03`, 658 products).
 - [ ] Offered: proper filters for the Connectivity-only categories (PC components, speakers, content creation, gamer
   room; 120 products filter only by "Type"). 194 of 218 gaming keyboards have no switch colour in their specs.
@@ -125,7 +127,7 @@ Not to commit: `Figma/`, `UI-Errors/`, `docs/change-requests/2026-11-24-figma-de
   their own photos; filters from specs. Decisions taken; masters draft for approval:
   `reddragon-cms/docs/masters/Redragon-Spec-Masters-DRAFT.xlsx` (approved 2026-11-28). Step 2 done and deployed
   2026-11-29 (CMS 1cd593b; masters loaded on staging; `2026-11-28-spec-masters-step-2.md`). Owner: check
-  Catalogue → Specifications on staging. Next: step 3 product form inputs. Plan:
+  Catalogue → Specifications on staging. Step 3a (product Specifications inputs, Other specs, In the box items; values in `data.spec_values`/`box_items`) deployed 2026-12-04 (CMS 7d02e75). Steps 3b–5 deployed 2026-12-07 (CMS b23f964): colours from the list, SKUs, version spec differences; `specs:standardise` ran on staging (653 products, 71% of lines read; backup `database/before-specs-2026-12-07.sqlite`, free lines in `storage/app/specs-free-lines.csv`); website filters and version panels from the standard values. Owner: check a converted product; add the most common unread names as old names (weight, width, impedance, layout…). CMS admin limited to the owner's IP (`admin-ips` on the server). Plan:
   `reddragon-cms/docs/change-requests/2026-11-28-spec-masters-in-cms.md`. Standalone catalogue plan on hold.
 - **Next phase release:** U7.3 review and scheduling: Send for review, field-by-field changes, Send back, publish at a
   set time. Deferred by the owner on 2026-11-26. Until then, the Dashboard's "Not published yet" list shows drafts

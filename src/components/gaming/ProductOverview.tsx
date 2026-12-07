@@ -58,7 +58,7 @@ const runs = (text: string) => {
 
 /**
  * The product as the page shows it while a version is picked (`version`, a module without a page):
- * its name, and the manuals and drivers of that version only. Files are matched by the version's
+ * its name, its Product Details panel (when its specs differ), and the manuals and drivers of that version only. Files are matched by the version's
  * model in their title ("AATROX M811W-RGB-PRO manual"); a group with no match keeps all its files.
  * `module` is the highlighted module, which also narrows the files on the product's own version.
  */
@@ -70,7 +70,7 @@ function withVersion(product: GamingProduct, version: ProductModule | undefined,
         return mine.length ? { ...g, releases: mine } : g;
       })
     : product.downloads;
-  return { ...product, ...(version?.name ? { name: version.name } : {}), ...(downloads ? { downloads } : {}) };
+  return { ...product, ...(version?.name ? { name: version.name } : {}), ...(version?.specs ? { specs: version.specs } : {}), ...(downloads ? { downloads } : {}) };
 }
 
 // API: dynamic data – product details, gallery, specs (via props)

@@ -52,6 +52,8 @@ export type CmsCategory = {
   listing_description: Str;
   listing_banner: Str;
   filters: { title: Str; options: Str[]; columns: Str; collapsed: boolean }[];
+  /** Filters from the category's spec template (CMS Catalogue → Specifications); a product matches "title: option" in its `facets` */
+  spec_filters?: { title: Str; options: Str[] }[];
   spotlights: { series: Str; name: Str; tagline: Str; description: Str; url: Str; image: Str; alt: Str }[];
 };
 
@@ -69,6 +71,8 @@ export type CmsProduct = {
   tagline: Str;
   description: Str;
   specs: { k: Str; v: Str }[];
+  /** Spec filter options this product matches, as "Connection: 2.4 GHz" (CMS spec masters) */
+  facets?: Str[];
   model_number: Str;
   price_tier: Str;
   flagship: boolean;
@@ -81,6 +85,8 @@ export type CmsProduct = {
     label: Str; url: Str;
     /** A version without a page of its own: shown on this page when picked */
     name?: Str; gallery?: { image: Str; alt: Str }[]; colors?: { name: Str; hex: Str; image?: Str; image_alt?: Str; gallery?: { image: Str; alt: Str }[] }[];
+    /** Only when the version's specs differ: its whole Product Details panel (CMS spec masters) */
+    spec_dimensions?: Str[]; spec_groups?: { title: Str; items: Str[] }[];
   }[];
   colors: { name: Str; hex: Str; image?: Str; image_alt?: Str; gallery?: { image: Str; alt: Str }[] }[];
   details: { title: Str; body: Str }[];

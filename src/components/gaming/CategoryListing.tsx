@@ -9,6 +9,9 @@ import { productHref, type FilterGroup, type GamingCategory, type GamingProduct 
 import Collapse from "@/components/ui/Collapse";
 import ProductCard from "./ProductCard";
 
+/** Spec filters (CMS spec masters) name their options "Connection: 2.4 GHz" so they stay unique; show "2.4 GHz". */
+const optionLabel = (title: string, option: string) => (option.startsWith(`${title}: `) ? option.slice(title.length + 2) : option);
+
 /**
  * "Show N": later pages hold N small cards (rows of 3), page 1 the 2 large cards on top plus N small ones.
  * N is a multiple of 6, so rows fill on desktop (3 across) and mobile (2 across).
@@ -82,7 +85,7 @@ function FilterGroupBlock({
                     checked ? "text-[rgba(230,0,18,0.8)]" : "text-ink/80"
                   }`}
                 >
-                  {option}
+                  {optionLabel(group.title, option)}
                 </span>
               </label>
             );
