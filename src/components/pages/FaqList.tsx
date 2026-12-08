@@ -22,9 +22,9 @@ export default function FaqList({ faqs, defaultOpen = 1 }: { faqs: Faq[]; defaul
               aria-expanded={isOpen}
               aria-controls={`faq-${i}`}
               onClick={() => setOpen(isOpen ? null : i)}
-              className="flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-3 px-5 py-5 text-left lg:min-h-[92.8px] lg:gap-0 lg:px-8 lg:py-4"
+              className="flex min-h-[72px] w-full cursor-pointer items-center justify-between gap-4 px-5 py-5 text-left lg:min-h-[92px] lg:gap-6 lg:px-8 lg:py-6"
             >
-              <span className="font-lexend-deca text-[16px] leading-[1.5] tracking-[-0.26px] text-black lg:w-[633px] lg:shrink-0 lg:text-[16.5px] lg:leading-[28.8px]">
+              <span className="min-w-0 flex-1 font-lexend-deca text-[16px] font-medium leading-[1.5] tracking-[-0.26px] text-black lg:text-[17px]">
                 {f.q}
               </span>
               <Image
@@ -35,10 +35,11 @@ export default function FaqList({ faqs, defaultOpen = 1 }: { faqs: Faq[]; defaul
                 className="shrink-0"
               />
             </button>
-            <Collapse open={isOpen} id={`faq-${i}`} className={isOpen ? "-mt-3 lg:-mt-6" : ""}>
-              <div className="px-5 pb-5 lg:px-8 lg:pb-8">
+            {/* The answer starts below the question (no negative margin), with the card's own padding around it */}
+            <Collapse open={isOpen} id={`faq-${i}`}>
+              <div className="flex flex-col gap-3 border-t border-[#1a1a1a]/10 px-5 pt-4 pb-5 lg:mx-8 lg:px-0 lg:pt-5 lg:pb-7">
                 {f.a.map((line) => (
-                  <p key={line} className="font-lexend-deca text-[15px] font-light leading-7 tracking-[-0.18px] text-[#626466] lg:text-[16px] lg:leading-8">
+                  <p key={line} className="font-lexend-deca text-[15px] font-light leading-[1.6] tracking-[-0.18px] text-[#4f5153] lg:text-[16px]">
                     {line}
                   </p>
                 ))}

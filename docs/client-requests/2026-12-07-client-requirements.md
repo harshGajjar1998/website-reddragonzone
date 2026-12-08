@@ -29,7 +29,7 @@ link to its page and a mark in each column where something is missing. You can o
 | Q9 | **Main version of each product:** where a product has several versions, which one should the page open on? | Example: BS-8772 opens on RP, but the old site opens on GC. |
 | Q10 | **Colour names:** the old site named some colours after model codes (for example "K719WG-RGB-PRO"). Should they show plain colour names (White, Pink…)? | Plain names read better in the colour picker. |
 | Q11 | **Favicon:** please send the small browser-tab icon, square, at least 512 × 512 px. | None has been set. |
-| Q12 | **Support page downloads:** please send the real file links for the featured downloads (EISA 100 PRO K768VI-PRO, TRUNDLE K668WBO-WL, NUBULA K769BAM-M and others). | These have placeholder links. |
+| Q12 | **FAQs:** we drafted 12 support questions and answers (drivers, setup, firmware, compatibility, warranty) to replace the placeholder FAQs. Please check them, and tell us your warranty terms (length, and where customers claim). | The current FAQs are placeholder text; the drafts are not published until you approve them. |
 
 ---
 

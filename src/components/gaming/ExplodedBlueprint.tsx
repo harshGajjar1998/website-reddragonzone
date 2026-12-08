@@ -88,10 +88,10 @@ export default function ExplodedBlueprint({
       )}
       <div className="page-frame relative hidden h-[1000px] lg:block">
         <div className="relative flex flex-col items-center px-20 pt-16 text-center">
-          <h2 className="font-lexend-giga text-[40px] font-semibold leading-none tracking-[-3.2px] text-dragon">
+          <h2 className="font-lexend-giga text-[40px] font-semibold leading-[1.2] tracking-[-3.2px] text-dragon">
             Exploded Architectural Blueprint
           </h2>
-          <p className="-mt-[3px] font-lexend-exa text-[22px] font-semibold leading-[1.2] text-ink">
+          <p className="mt-3 font-lexend-exa text-[22px] font-semibold leading-[1.2] text-ink">
             Unrivaled Internal Assembly of {productName}
           </p>
         </div>
