@@ -97,7 +97,8 @@ function MobileSlide({ product, label }: { product: FeaturedProduct; label: stri
       aria-label={label}
       className="flex h-full flex-col border-x border-hairline bg-[#eeeeee]"
     >
-      <div className="relative mt-6 aspect-[359/249] w-full">
+      {/* Fixed height (the phone size): a width-based height pushed the copy out of the 560px card on tablets */}
+      <div className="relative mt-6 h-[250px] w-full">
         <div className="feat-piece absolute inset-0" style={layer(140, 80, true)}>
           <Image
             src={product.image}
@@ -176,10 +177,10 @@ function MobileFeatured({
   return (
     <div className="mobile-frame pt-12 pb-10 lg:hidden">
       <div className="text-center whitespace-nowrap">
-        <p className="font-lexend-giga text-[40px] font-bold leading-none tracking-[-3.2px] text-[rgba(230,0,18,0.8)]">
+        <p className="font-lexend-giga text-[40px] font-bold leading-[1.2] tracking-[-3.2px] text-[rgba(230,0,18,0.8)]">
           New Gears
         </p>
-        <h2 className="-mt-0.5 font-lexend-exa text-[22px] font-semibold leading-[1.2] text-ink">Featured Products</h2>
+        <h2 className="mt-2 font-lexend-exa text-[22px] font-semibold leading-[1.2] text-ink">Featured Products</h2>
       </div>
 
       <div

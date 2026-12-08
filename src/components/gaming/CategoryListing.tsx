@@ -134,11 +134,15 @@ function Pagination({
     compact ? "shadow-[inset_0_0_0_1px_#000]" : outlined ? "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.37)]" : ""
   }`;
   const all = Array.from({ length: total }, (_, i) => i + 1);
-  const pages: (number | "gap")[] = compact
-    ? all
-        .filter((p) => p === 1 || p === total || Math.abs(p - page) <= 1)
-        .flatMap((p, i, kept) => (i > 0 && p - kept[i - 1] > 1 ? ["gap" as const, p] : [p]))
-    : all;
+  // Up to 9 pages are all listed on desktop; past that (and on mobile) the first, last and the pages either side of
+  // the current one, with "…" for the rest, so the row never runs off the screen (Keyboards has 27 pages).
+  const near = compact ? 1 : 2;
+  const pages: (number | "gap")[] =
+    !compact && total <= 9
+      ? all
+      : all
+          .filter((p) => p === 1 || p === total || Math.abs(p - page) <= near)
+          .flatMap((p, i, kept) => (i > 0 && p - kept[i - 1] > 1 ? ["gap" as const, p] : [p]));
   const arrow = (dir: "prev" | "next") => {
     const target = dir === "prev" ? page - 1 : page + 1;
     const disabled = target < 1 || target > total;

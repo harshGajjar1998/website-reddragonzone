@@ -36,7 +36,7 @@ export default function OfficeShowcase({ showcase }: { showcase: FeaturedDetail[
     <section id="features" className="overflow-hidden bg-white">
       {/* Mobile – Figma "Spice detal" screen 2: one phrase per line, stacked cards */}
       <div className="mobile-frame flex flex-col items-center px-4 pt-[73px] pb-[72px] lg:hidden">
-        <h2 className="text-center font-lexend-giga text-[32px] leading-[38px] tracking-[-2.56px]">
+        <h2 className="text-center font-lexend-giga text-[32px] leading-[1.25] tracking-[-2.56px]">
           <span className="block font-medium text-ink/80">{leadRun(firstWords)}</span>
           <span className="block font-bold text-[rgba(230,0,18,0.8)]">{accentRun(firstWords)}</span>
           <span className="block font-medium text-ink/80">{secondWords.join(" ")}</span>
@@ -73,7 +73,7 @@ export default function OfficeShowcase({ showcase }: { showcase: FeaturedDetail[
       </div>
 
       <div className="page-frame hidden flex-col items-center px-20 pt-14 pb-20 lg:flex">
-        <h2 className="text-center font-lexend-giga text-[40px] leading-none tracking-[-3.2px]">
+        <h2 className="text-center font-lexend-giga text-[40px] leading-[1.2] tracking-[-3.2px]">
           <TitleLine text={first} />
           <br />
           <span className="font-medium text-ink/80">{secondWords.join(" ")} </span>

@@ -33,7 +33,8 @@ const SIZES = {
     copy: "gap-[27px] pt-[35px] pb-4 pl-6",
     title: "text-[20px]",
     ghost: "-left-[10px] top-2 text-[64px] font-medium",
-    art: "w-[44%] max-w-[180px]",
+    // Not a % width: inside the grid's auto column a percentage resolves to 0 and the photo disappeared
+    art: "w-[clamp(120px,40vw,180px)]",
     rise: "-top-[40px] bottom-3",
     sizes: "180px",
   },

@@ -15,7 +15,7 @@ export default function FeaturedShowcase({ showcase }: { showcase: FeaturedDetai
       {/* Mobile – Figma "Spice detal" screen 2 (394×1379) */}
       <div className="mobile-frame flex flex-col items-center px-4 pt-[72px] pb-[72px] lg:hidden">
         {/* Each title line: lead words in ink, last word in red ("Designed for / Gamers") */}
-        <h2 className="text-center font-lexend-deca text-[40px] font-semibold leading-[38px]">
+        <h2 className="text-center font-lexend-deca text-[40px] font-semibold leading-[1.15]">
           {showcase.title.map((line) => {
             const split = line.lastIndexOf(" ");
             return (
@@ -62,7 +62,7 @@ export default function FeaturedShowcase({ showcase }: { showcase: FeaturedDetai
 
       <div className="page-frame hidden flex-col items-center px-20 pt-14 pb-20 lg:flex">
         {/* Each line: lead words in ink, last word in red ("Designed for Gamers") */}
-        <h2 className="text-center font-lexend-giga text-[40px] font-bold leading-none tracking-[-3.2px]">
+        <h2 className="text-center font-lexend-giga text-[40px] font-bold leading-[1.2] tracking-[-3.2px]">
           {showcase.title.map((line) => {
             const split = line.lastIndexOf(" ");
             return (
