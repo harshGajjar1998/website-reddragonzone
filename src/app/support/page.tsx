@@ -14,12 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Figma "Support" */
 export default async function SupportPage() {
-  const { supportTiles, downloads, faqs } = (await getContent()).pages;
+  const { supportTiles, faqs } = (await getContent()).pages;
   return (
     <>
-      {/* API: dynamic data – support topics + downloads */}
-      <CmsSection ids={[...entryIds(supportTiles.flat()), ...entryIds(downloads)]}>
-        <SupportCenter supportTiles={supportTiles} downloads={downloads} />
+      {/* API: dynamic data – support topics (the manuals / software list comes from the catalogue) */}
+      <CmsSection ids={entryIds(supportTiles.flat())}>
+        <SupportCenter supportTiles={supportTiles} />
       </CmsSection>
       {faqs.length > 0 && <JsonLd data={faqPage(faqs)} />}
       <CmsSection ids={entryIds(faqs)}>

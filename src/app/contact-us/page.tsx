@@ -26,12 +26,15 @@ export default async function ContactPage() {
         <Image src={c.heroImage} alt="" fill sizes="100vw" preload className="object-cover" />
         <div className="absolute inset-0 bg-black/16" />
         <div className="page-frame relative px-4 pt-14 pb-14 lg:h-[1010px] lg:p-0">
-          <h1 className="font-lexend-exa text-[40px] font-medium leading-[1.1] tracking-[-3px] text-white lg:absolute lg:left-[77px] lg:top-20 lg:text-[64px] lg:tracking-[-5.12px]">
-            {c.title}
-          </h1>
-          <p className="mt-3 font-lexend-deca text-[18px] leading-[1.4] tracking-[0.54px] text-white/80 lg:absolute lg:left-20 lg:top-[166px] lg:mt-0 lg:text-[24px] lg:tracking-[0.72px]">
-            {c.subtitle}
-          </p>
+          {/* Title and subtitle flow together, so a two-line title pushes the subtitle down instead of covering it */}
+          <div className="lg:absolute lg:left-20 lg:top-20 lg:max-w-[640px]">
+            <h1 className="font-lexend-exa text-[40px] font-medium leading-[1.1] tracking-[-3px] text-white lg:-ml-[3px] lg:text-[64px] lg:tracking-[-5.12px]">
+              {c.title}
+            </h1>
+            <p className="mt-3 font-lexend-deca text-[18px] leading-[1.4] tracking-[0.54px] text-white/80 lg:mt-4 lg:text-[24px] lg:tracking-[0.72px]">
+              {c.subtitle}
+            </p>
+          </div>
           {/* The plain form is prerendered; the URL is only readable in the browser */}
           <Suspense fallback={<ContactForm enquiryTypes={enquiryTypes} />}>
             <ContactFormFromUrl enquiryTypes={enquiryTypes} />

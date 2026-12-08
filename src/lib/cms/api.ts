@@ -182,7 +182,8 @@ export type CmsBundle = {
     text_pages?: (CmsSeo & { id: number; slug: Str; title: Str; intro: Str; updated: Str; sections: { heading: Str; paragraphs: Str[] }[] })[];
     /** CMS "Landing pages" (U7.5): Product launch / Promotion templates, each at /<slug>/ */
     landing_pages?: (CmsSeo & CmsLandingPage)[];
-    downloads: { id: number; name: Str; category: Str; keywords: Str; image: Str; software_url: Str; manual_url: Str }[];
+    /** Retired 2026-12-08 (the Support list uses the catalogue); older CMS builds still send it */
+    downloads?: { id: number; name: Str; category: Str; keywords: Str; image: Str; software_url: Str; manual_url: Str }[];
     support_topics: { id: number; slug: Str; label: Str; label_lines: Str[]; ghost: Str; image: Str }[];
     about_sections: { id: number; eyebrow: Str; title: Str; paragraphs: Str[]; image: Str; alt: Str; media_left: boolean; tinted: boolean }[];
     about_values: { id: number; title: Str; text: Str }[];

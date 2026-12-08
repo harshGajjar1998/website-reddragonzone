@@ -3,11 +3,60 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
-import { supportSearchHref, type Download, type SupportTile } from "@/data/pages";
+import { useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { categoryOf, type Catalogue, type CatalogueProduct } from "@/data/gaming";
+import { supportSearchHref, type DownloadType, type SupportTile } from "@/data/pages";
+import { useCatalogue } from "@/lib/catalogue";
+import { searchCatalogue } from "@/lib/search";
 
 const PAGE = 8;
 const TILE_BG = "/images/pages/support/tile-bg.png";
+/** Most suggestions the hero search lists while typing */
+const SUGGEST = 8;
+
+/** A product with files in the CMS (Drivers & firmware), as the support page lists it */
+type Item = {
+  slug: string;
+  name: string;
+  category: string;
+  categoryLabel: string;
+  image: { src: string; alt: string };
+  /** The Finder section the "Software" link opens (software, else driver, else firmware); unset = none */
+  software?: DownloadType;
+  manual: boolean;
+};
+
+const toItem = (catalogue: Catalogue, p: CatalogueProduct): Item | null => {
+  const types = new Set((p.downloads ?? []).filter((g) => g.releases.length > 0).map((g) => g.type));
+  if (types.size === 0) return null;
+  return {
+    slug: p.slug,
+    name: p.name,
+    category: p.category,
+    categoryLabel: categoryOf(catalogue, p)?.label ?? "",
+    image: { src: p.image.src, alt: p.image.alt || p.name },
+    software: (["software", "driver", "firmware"] as const).find((t) => types.has(t)),
+    manual: types.has("manual"),
+  };
+};
+
+/** Every product matching the query, once (a version match counts as its product); all products when it is empty */
+function findProducts(catalogue: Catalogue, query: string): CatalogueProduct[] {
+  if (!query.trim()) return catalogue.products;
+  const bySlug = new Map(catalogue.products.map((p) => [p.slug, p]));
+  const seen = new Set<string>();
+  const out: CatalogueProduct[] = [];
+  for (const hit of searchCatalogue(catalogue, query)) {
+    const p = bySlug.get(hit.slug);
+    if (p && !seen.has(p.slug)) {
+      seen.add(p.slug);
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function SearchBox({
   value,
@@ -15,41 +64,180 @@ function SearchBox({
   onSubmit,
   placeholder,
   button,
+  label,
   className,
+  input,
+  children,
 }: {
   value: string;
   onChange: (v: string) => void;
   onSubmit: () => void;
   placeholder: string;
   button: string;
+  label: string;
   className?: string;
+  /** Extra input attributes (the hero search's combobox wiring) */
+  input?: React.InputHTMLAttributes<HTMLInputElement>;
+  /** Shown under the field (the suggestions list) */
+  children?: ReactNode;
 }) {
   return (
     <form
+      role="search"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         onSubmit();
       }}
       className={`flex flex-col gap-3 sm:flex-row sm:items-center lg:gap-[18px] ${className ?? ""}`}
     >
-      <label className="flex h-[50px] w-full items-center justify-between rounded-[4px] border border-ink px-4 sm:w-[341px] lg:h-12 lg:px-5">
-        <span className="sr-only">Search products</span>
-        <input
-          type="search"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          className="w-full bg-transparent font-lexend-deca text-[16px] leading-none text-ink outline-none placeholder:text-ink"
-        />
-        <Image src="/icons/pages/search.svg" alt="" width={18} height={18} className="shrink-0" />
-      </label>
+      <div className="relative w-full sm:w-[341px]">
+        <label className="flex h-[50px] w-full items-center justify-between gap-3 rounded-[4px] border border-ink bg-white/40 px-4 lg:h-12 lg:px-5">
+          <span className="sr-only">{label}</span>
+          <input
+            type="search"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            autoComplete="off"
+            className="w-full bg-transparent font-lexend-deca text-[16px] leading-none text-ink outline-none placeholder:text-ink/70"
+            {...input}
+          />
+          <Image src="/icons/pages/search.svg" alt="" width={18} height={18} className="shrink-0" />
+        </label>
+        {children}
+      </div>
       <button
         type="submit"
-        className="h-[50px] w-full cursor-pointer rounded-[4px] bg-crimson sm:w-[200px] font-lexend-deca text-[16px] font-semibold uppercase tracking-[1px] text-white transition-colors hover:bg-[#c3151c]"
+        className="h-[50px] w-full cursor-pointer rounded-[4px] bg-crimson font-lexend-deca text-[16px] font-semibold uppercase tracking-[1px] text-white transition-colors hover:bg-[#c3151c] sm:w-[200px] lg:h-12"
       >
         {button}
       </button>
     </form>
+  );
+}
+
+/**
+ * Hero search: suggests real products while typing (with whether they have files). Picking one opens its downloads in
+ * the Finder. "Find" opens the product when the text names one; otherwise (for example "keyboard") it filters the
+ * list below.
+ */
+function HeroSearch({ catalogue, loaded, onBrowse, className }: { catalogue: Catalogue; loaded: boolean; onBrowse: (q: string) => void; className?: string }) {
+  const router = useRouter();
+  const id = useId();
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+
+  const matches = useMemo(() => (q.trim() ? findProducts(catalogue, q) : []), [catalogue, q]);
+  const hits = matches.slice(0, SUGGEST);
+  const showList = open && q.trim() !== "";
+
+  const openProduct = (slug: string) => {
+    setOpen(false);
+    router.push(supportSearchHref(slug));
+  };
+  const browse = () => {
+    setOpen(false);
+    onBrowse(q.trim());
+  };
+  const submit = () => {
+    if (!q.trim()) return;
+    if (active >= 0 && hits[active]) return openProduct(hits[active].slug);
+    const exact = matches.find((p) => [p.slug, p.name, p.model ?? ""].some((n) => norm(n) === norm(q)));
+    if (exact) return openProduct(exact.slug);
+    if (matches.length === 1) return openProduct(matches[0].slug);
+    browse();
+  };
+
+  return (
+    <SearchBox
+      value={q}
+      onChange={(v) => {
+        setQ(v);
+        setOpen(true);
+        setActive(-1);
+      }}
+      onSubmit={submit}
+      placeholder="Product name or model, e.g. K552"
+      button="Find"
+      label="Find manuals and software for a product"
+      className={className}
+      input={{
+        role: "combobox",
+        "aria-expanded": showList,
+        "aria-controls": `${id}-list`,
+        "aria-autocomplete": "list",
+        "aria-activedescendant": active >= 0 ? `${id}-${active}` : undefined,
+        onFocus: () => setOpen(true),
+        onBlur: () => setOpen(false),
+        onKeyDown: (e) => {
+          if (e.key === "ArrowDown" && hits.length) {
+            e.preventDefault();
+            setOpen(true);
+            setActive((i) => (i + 1) % hits.length);
+          } else if (e.key === "ArrowUp" && hits.length) {
+            e.preventDefault();
+            setActive((i) => (i <= 0 ? hits.length - 1 : i - 1));
+          } else if (e.key === "Escape") setOpen(false);
+        },
+      }}
+    >
+      {showList && (
+        // onMouseDown keeps the field focused so a click lands before the list closes
+        <div
+          onMouseDown={(e) => e.preventDefault()}
+          className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-[4px] border border-[#c5c5c7] bg-white text-left shadow-[0_12px_28px_rgba(0,0,0,0.18)]"
+        >
+          {!loaded ? (
+            <p className="px-4 py-3 font-lexend-deca text-[14px] text-ink/60">Loading products…</p>
+          ) : hits.length === 0 ? (
+            <p className="px-4 py-3 font-lexend-deca text-[14px] text-ink/70">
+              No product matches &ldquo;{q.trim()}&rdquo;. Try the model code printed under the product, for example K552.
+            </p>
+          ) : (
+            <>
+              <ul id={`${id}-list`} role="listbox" aria-label="Products" className="max-h-[352px] overflow-y-auto py-1">
+                {hits.map((p, i) => {
+                  const item = toItem(catalogue, p);
+                  return (
+                    <li
+                      key={p.slug}
+                      id={`${id}-${i}`}
+                      role="option"
+                      aria-selected={i === active}
+                      onClick={() => openProduct(p.slug)}
+                      onMouseEnter={() => setActive(i)}
+                      className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${i === active ? "bg-[#f2f2f2]" : ""}`}
+                    >
+                      <span className="relative size-11 shrink-0">
+                        <Image src={p.image.src} alt="" fill sizes="44px" className="object-contain" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-lexend-deca text-[15px] font-medium leading-5 text-ink">{p.name}</span>
+                        <span className="block truncate font-lexend-deca text-[13px] leading-[18px] text-ink/60">
+                          {categoryOf(catalogue, p)?.label}
+                          {" · "}
+                          {item ? [item.software && "Software", item.manual && "Manual"].filter(Boolean).join(" & ") : "No downloads yet"}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              {matches.length > 1 && (
+                <button
+                  type="button"
+                  onClick={browse}
+                  className="block w-full cursor-pointer border-t border-[#e5e5e5] px-4 py-3 text-left font-lexend-deca text-[14px] font-medium text-[#e60012] hover:bg-[#f7f7f7]"
+                >
+                  Show all {matches.length} products for &ldquo;{q.trim()}&rdquo;
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </SearchBox>
   );
 }
 
@@ -143,139 +331,144 @@ function MobileTile({ tile, active, onSelect }: { tile: SupportTile; active: boo
   );
 }
 
-/** Mobile download card – Figma "Download product" (342×362): name + model, keywords, render, two outlined actions. */
-function MobileDownloadCard({ item }: { item: Download }) {
-  const split = item.name.lastIndexOf(" ");
+/** The card's two actions; a type the product has no file for is shown greyed out */
+function Actions({ item, className, mobile }: { item: Item; className: string; mobile?: boolean }) {
+  const size = mobile ? 20 : 24;
+  const off = `${className} pointer-events-none opacity-35`;
+  const action = (type: DownloadType | undefined, text: string) =>
+    type ? (
+      <Link href={supportSearchHref(item.slug, type)} className={className}>
+        <Image src="/icons/pages/download.svg" alt="" width={size} height={size} />
+        {text}
+      </Link>
+    ) : (
+      <span className={off} aria-disabled title={`No ${text.toLowerCase()} for this product yet`}>
+        <Image src="/icons/pages/download.svg" alt="" width={size} height={size} />
+        {text}
+      </span>
+    );
+  return (
+    <>
+      {action(item.software, "Software")}
+      {action(item.manual ? "manual" : undefined, "Manual")}
+    </>
+  );
+}
+
+/** Mobile download card – Figma "Download product" (342×362): name, category, render, two outlined actions. */
+function MobileDownloadCard({ item }: { item: Item }) {
   const action =
     "flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[4px] border border-[#e60012]/25 font-lexend-deca text-[15px] font-semibold uppercase tracking-[0.5px] text-[#e60012]";
   return (
     <li className="flex flex-col bg-[#f6f6f6] p-5 lg:hidden">
       <div className="flex items-start justify-between gap-4">
-        <Link href={supportSearchHref(item.slug)} className="font-lexend uppercase text-ink">
-          <span className="block text-[16px] font-semibold leading-5">{item.name.slice(0, split)}</span>
-          <span className="mt-1 block text-[14px] font-medium leading-[18px]">{item.name.slice(split + 1)}</span>
+        <Link href={supportSearchHref(item.slug)} className="min-w-0 font-lexend text-[16px] font-semibold uppercase leading-5 text-ink">
+          {item.name}
         </Link>
-        <p className="font-lexend text-[11px] uppercase leading-[13px] text-ink">{item.keywords}</p>
+        <p className="shrink-0 font-lexend text-[11px] uppercase leading-5 text-ink/70">{item.categoryLabel}</p>
       </div>
       <div className="relative mt-4 h-[200px] w-full">
-        <Image src={item.image.src} alt={item.name} fill sizes="(max-width: 640px) 80vw, 302px" className="object-contain" />
+        <Image src={item.image.src} alt={item.image.alt} fill sizes="(max-width: 640px) 80vw, 302px" className="object-contain" />
       </div>
       <div className="mt-4 flex gap-3">
-        <Link href={supportSearchHref(item.slug, "software")} className={action}>
-          <Image src="/icons/pages/download.svg" alt="" width={20} height={20} />
-          Software
-        </Link>
-        <Link href={supportSearchHref(item.slug, "manual")} className={action}>
-          <Image src="/icons/pages/download.svg" alt="" width={20} height={20} />
-          Manual
-        </Link>
+        <Actions item={item} className={action} mobile />
       </div>
     </li>
   );
 }
 
-function DownloadCard({ item }: { item: Download }) {
+function DownloadCard({ item }: { item: Item }) {
   const link = "flex items-center gap-1 font-lexend-deca text-[14px] font-medium uppercase tracking-[1px] text-[#e60012] hover:underline";
   return (
-    <li className="hidden h-[384px] w-[308px] flex-col bg-[#f6f6f6] px-4 pt-6 pb-6 outline outline-[1.2px] outline-offset-[-1.2px] outline-white/50 lg:flex">
+    <li className="hidden h-[384px] w-[308px] flex-col bg-[#f6f6f6] p-6 outline outline-[1.2px] outline-offset-[-1.2px] outline-white/50 lg:flex">
       <div className="flex items-start justify-between gap-3">
         <Link
           href={supportSearchHref(item.slug)}
-          className="min-w-0 font-lexend text-[16px] font-medium uppercase leading-[1.2] tracking-[-0.16px] whitespace-pre-wrap text-ink hover:underline"
+          className="line-clamp-2 min-w-0 font-lexend text-[16px] font-medium uppercase leading-[1.25] tracking-[-0.16px] text-ink hover:underline"
         >
           {item.name}
         </Link>
-        <p className="shrink-0 font-lexend text-[12px] uppercase leading-[1.2] text-ink">{item.keywords}</p>
+        <p className="shrink-0 pt-0.5 font-lexend text-[12px] uppercase leading-[1.2] text-ink/70">{item.categoryLabel}</p>
       </div>
       {/* Photo frame: the whole product always fits inside it */}
       <div className="relative my-4 min-h-0 flex-1">
-        <Image src={item.image.src} alt={item.name} fill sizes="276px" className="object-contain" />
+        <Image src={item.image.src} alt={item.image.alt} fill sizes="260px" className="object-contain" />
       </div>
-      <div className="flex justify-between px-2">
-        <Link href={supportSearchHref(item.slug, "software")} className={link}>
-          <Image src="/icons/pages/download.svg" alt="" width={24} height={24} />
-          Software
-        </Link>
-        <Link href={supportSearchHref(item.slug, "manual")} className={link}>
-          <Image src="/icons/pages/download.svg" alt="" width={24} height={24} />
-          Manual
-        </Link>
+      <div className="flex justify-between">
+        <Actions item={item} className={link} />
       </div>
     </li>
   );
 }
 
-/** Support page body: hero search, category tiles and the manuals/software grid. */
-// API: dynamic data – support topics + downloads (CMS Support topics / Downloads, via props)
-export default function SupportCenter({ supportTiles, downloads }: { supportTiles: SupportTile[][]; downloads: Download[] }) {
-  const router = useRouter();
-  const [heroQuery, setHeroQuery] = useState("");
+/**
+ * Support page body: hero search, category tiles and the manuals/software list.
+ * The list is every product with files in the CMS (Drivers & firmware), from the live catalogue.
+ */
+// API: dynamic data – support topics (CMS, via props) + products and their files (catalogue)
+export default function SupportCenter({ supportTiles }: { supportTiles: SupportTile[][] }) {
+  const { catalogue, loaded } = useCatalogue();
   const [query, setQuery] = useState("");
-  const [applied, setApplied] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE);
-  const listRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLElement>(null);
 
-  // API: dynamic data – support downloads
-  const results = downloads.filter(
-    (d) =>
-      (!category || d.category === category) &&
-      (!applied || d.name.toLowerCase().includes(applied.trim().toLowerCase())),
+  // API: dynamic data – products with manuals or software, filtered as you type and by the chosen topic
+  const results = useMemo(
+    () =>
+      findProducts(catalogue, query)
+        .filter((p) => !category || p.category === category)
+        .map((p) => toItem(catalogue, p))
+        .filter((x): x is Item => x !== null),
+    [catalogue, query, category],
   );
+  const categoryLabel = supportTiles.flat().find((t) => t.slug === category)?.label;
 
   const toList = () => listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-
-  /** Hero "Find" opens the Firmware & Software Finder results */
-  const findProduct = () => {
-    if (heroQuery.trim()) router.push(supportSearchHref(heroQuery.trim()));
+  const browse = (q: string) => {
+    setQuery(q);
+    setCategory(null);
+    setShown(PAGE);
+    toList();
+  };
+  const pickTopic = (slug: string) => {
+    setCategory(category === slug ? null : slug);
+    setShown(PAGE);
+    toList();
   };
 
   return (
     <>
       {/* Hero (Figma "Desktop - 23") */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#454344] to-[#727071] lg:h-[544px]">
-        <Image
-          src="/images/pages/support/hero.png"
-          alt=""
-          width={2880}
-          height={1088}
-          preload
-          className="absolute left-1/2 top-0 h-[544px] w-[1440px] max-w-none -translate-x-1/2"
-        />
+      <section className="relative bg-gradient-to-r from-[#454344] to-[#727071] lg:h-[544px]">
+        <div className="absolute inset-0 overflow-hidden">
+          <Image
+            src="/images/pages/support/hero.png"
+            alt=""
+            width={2880}
+            height={1088}
+            preload
+            className="absolute left-1/2 top-0 h-[544px] w-[1440px] max-w-none -translate-x-1/2"
+          />
+        </div>
         {/* Mobile – Figma "Support hero" (390×386) */}
         <div className="relative px-6 pt-10 pb-10 lg:hidden">
           {/* Light wash keeps the copy legible while the photo still shows through */}
           <div aria-hidden className="absolute inset-0 bg-white/35" />
           <p className="relative font-lexend-deca text-[18px] leading-5 text-[#e60012]">Support</p>
-          <h1 className="relative mt-[18px] font-lexend-exa text-[32px] font-black leading-[36px] tracking-[-2.4px] text-ink">
-            Manuals &amp; Software&apos;s
-          </h1>
-          <p className="relative mt-[18px] font-lexend-deca text-[16px] leading-6 text-ink">
-            Get the latest software, drivers and manuals for your redragon products
+          <h1 className="relative mt-4 font-lexend-exa text-[32px] font-black leading-[36px] tracking-[-2.4px] text-ink">Manuals &amp; Software</h1>
+          <p className="relative mt-4 font-lexend-deca text-[16px] leading-6 text-ink">
+            Get the latest software, drivers and manuals for your Redragon products.
           </p>
-          <SearchBox
-            value={heroQuery}
-            onChange={setHeroQuery}
-            onSubmit={findProduct}
-            placeholder="Search"
-            button="Find"
-            className="relative mt-[18px]"
-          />
+          <HeroSearch catalogue={catalogue} loaded={loaded} onBrowse={browse} className="relative z-20 mt-6" />
         </div>
-        <div className="page-frame hidden h-full flex-col items-start px-20 pt-[163px] lg:flex">
-          <p className="relative font-lexend-deca text-[22px] text-[#e60012]">Support</p>
-          <h1 className="relative mt-3 font-lexend-exa text-[40px] font-black tracking-[-3.2px] text-ink">Manuals &amp; Software&apos;s</h1>
-          <p className="relative mt-2 max-w-[497px] font-lexend-deca text-[18px] font-light leading-[1.5] text-ink">
-            Get the latest software, drivers and manuals for your redragon products
+        <div className="page-frame relative hidden h-full flex-col items-start justify-center px-20 lg:flex">
+          <p className="font-lexend-deca text-[22px] leading-[1.2] text-[#e60012]">Support</p>
+          <h1 className="mt-4 font-lexend-exa text-[40px] font-black leading-[1.2] tracking-[-3.2px] text-ink">Manuals &amp; Software</h1>
+          <p className="mt-4 max-w-[497px] font-lexend-deca text-[18px] font-light leading-[1.5] text-ink">
+            Get the latest software, drivers and manuals for your Redragon products.
           </p>
-          <SearchBox
-            value={heroQuery}
-            onChange={setHeroQuery}
-            onSubmit={findProduct}
-            placeholder="Search"
-            button="Find"
-            className="relative mt-3"
-          />
+          <HeroSearch catalogue={catalogue} loaded={loaded} onBrowse={browse} className="relative z-20 mt-8" />
         </div>
       </section>
 
@@ -284,16 +477,7 @@ export default function SupportCenter({ supportTiles, downloads }: { supportTile
         <div className="grid grid-cols-2 gap-3 px-4 py-6 lg:hidden">
           {/* API: dynamic data – support topics */}
           {supportTiles.flat().map((tile) => (
-            <MobileTile
-              key={tile.slug}
-              tile={tile}
-              active={category === tile.slug}
-              onSelect={() => {
-                setCategory(category === tile.slug ? null : tile.slug);
-                setShown(PAGE);
-                toList();
-              }}
-            />
+            <MobileTile key={tile.slug} tile={tile} active={category === tile.slug} onSelect={() => pickTopic(tile.slug)} />
           ))}
         </div>
         <div className="page-frame hidden h-[800px] flex-col gap-6 lg:flex">
@@ -301,16 +485,7 @@ export default function SupportCenter({ supportTiles, downloads }: { supportTile
           {supportTiles.map((row, i) => (
             <div key={i} className="flex justify-between">
               {row.map((tile) => (
-                <Tile
-                  key={tile.slug}
-                  tile={tile}
-                  active={category === tile.slug}
-                  onSelect={() => {
-                    setCategory(category === tile.slug ? null : tile.slug);
-                    setShown(PAGE);
-                    toList();
-                  }}
-                />
+                <Tile key={tile.slug} tile={tile} active={category === tile.slug} onSelect={() => pickTopic(tile.slug)} />
               ))}
             </div>
           ))}
@@ -318,62 +493,69 @@ export default function SupportCenter({ supportTiles, downloads }: { supportTile
       </section>
 
       {/* Manuals & software list (Figma "Section 12") */}
-      <section id="products" ref={listRef} className="bg-silver scroll-mt-4">
-        <div className="page-frame flex flex-col items-center px-6 pt-12 pb-12 lg:min-h-[1152px] lg:px-20 lg:pt-[72px] lg:pb-[39px]">
-          <div className="flex w-full flex-col gap-3 lg:hidden">
-            <h2 className="font-lexend-giga text-[22px] font-bold leading-7 tracking-[-1px] text-[#e60012]">
-              Manuals &amp; Software&apos;s
+      <section id="products" ref={listRef} className="scroll-mt-4 bg-silver">
+        <div className="page-frame flex flex-col items-center px-6 py-12 lg:min-h-[1152px] lg:px-20 lg:pt-[72px] lg:pb-16">
+          <div className="flex w-full flex-col gap-2 lg:items-center lg:gap-4 lg:text-center">
+            <h2 className="font-lexend-giga text-[22px] font-bold leading-7 tracking-[-1px] text-[#e60012] lg:text-[48px] lg:leading-[1.2] lg:tracking-[-3.84px] lg:text-[#e60012]/80 lg:[text-shadow:0_4px_4px_rgb(0_0_0/0.15)]">
+              Manuals &amp; Software
             </h2>
-            <p className="font-lexend-exa text-[26px] font-medium leading-[31px] text-ink">Features Products</p>
-          </div>
-          <div className="relative hidden h-[77px] w-[624px] lg:block">
-            <h2 className="absolute left-0 top-0 font-lexend-giga text-[48px] font-bold leading-[1.2] tracking-[-3.84px] whitespace-nowrap text-[#e60012]/80 [text-shadow:0_4px_4px_rgb(0_0_0/0.15)]">
-              Manuals &amp; Software&apos;s
-            </h2>
-            <p className="absolute left-[132px] top-[37px] font-lexend-exa text-[32px] font-medium leading-[1.2] whitespace-nowrap text-ink">
-              Features Products
-            </p>
+            <p className="font-lexend-exa text-[22px] font-medium leading-[1.3] text-ink lg:text-[28px]">Find your product</p>
           </div>
 
           <SearchBox
             value={query}
-            onChange={setQuery}
-            onSubmit={() => {
-              setApplied(query);
+            onChange={(v) => {
+              setQuery(v);
               setShown(PAGE);
             }}
-            placeholder="Search...."
+            onSubmit={toList}
+            placeholder="Search by name, model or type"
             button="Search"
-            className="mt-6 w-full sm:w-auto lg:mt-[14px]"
+            label="Filter the manuals and software list"
+            className="mt-6 w-full sm:w-auto lg:mt-8"
           />
 
-          {category && (
+          {/* Live count, announced to screen readers as the list changes */}
+          <p aria-live="polite" className="mt-5 font-lexend-deca text-[14px] leading-5 text-ink/70">
+            {!loaded
+              ? "Loading manuals and software…"
+              : `${results.length} ${results.length === 1 ? "product" : "products"} with manuals or software${
+                  query.trim() ? ` for “${query.trim()}”` : ""
+                }${categoryLabel ? ` in ${categoryLabel}` : ""}`}
+          </p>
+          {(category || query) && (
             <button
               type="button"
-              onClick={() => setCategory(null)}
-              className="mt-4 cursor-pointer font-lexend text-[14px] text-dragon underline"
+              onClick={() => {
+                setCategory(null);
+                setQuery("");
+                setShown(PAGE);
+              }}
+              className="mt-2 cursor-pointer font-lexend text-[14px] text-dragon underline"
             >
-              Showing {supportTiles.flat().find((t) => t.slug === category)?.label} – clear filter
+              Clear search and filters
             </button>
           )}
 
-          <ul className="mt-6 grid w-full grid-cols-1 gap-4 lg:mt-7 lg:w-auto lg:grid-cols-[repeat(4,308px)]">
-            {results.slice(0, shown).map((item, i) => (
-              <DownloadCard key={item.name + i} item={item} />
+          <ul className="mt-6 grid w-full grid-cols-1 gap-4 lg:w-auto lg:grid-cols-[repeat(4,308px)] lg:gap-6">
+            {results.slice(0, shown).map((item) => (
+              <DownloadCard key={item.slug} item={item} />
             ))}
-            {results.slice(0, shown).map((item, i) => (
-              <MobileDownloadCard key={`m-${item.name}${i}`} item={item} />
+            {results.slice(0, shown).map((item) => (
+              <MobileDownloadCard key={`m-${item.slug}`} item={item} />
             ))}
           </ul>
-          {results.length === 0 && (
-            <p className="py-16 font-lexend text-[16px] text-ink/60">No manuals or software found.</p>
+          {loaded && results.length === 0 && (
+            <p className="py-16 text-center font-lexend text-[16px] leading-6 text-ink/70">
+              No manuals or software found. Try the model code printed under the product, for example K552.
+            </p>
           )}
 
           {shown < results.length && (
             <button
               type="button"
               onClick={() => setShown((n) => n + PAGE)}
-              className="mt-6 h-[50px] w-full cursor-pointer rounded-[4px] bg-crimson px-7 font-lato lg:mt-10 lg:h-12 lg:w-auto lg:rounded-[28px] text-[16px] font-semibold uppercase tracking-[1px] text-white transition-colors hover:bg-[#c3151c]"
+              className="mt-8 h-[50px] w-full cursor-pointer rounded-[4px] bg-crimson px-7 font-lato text-[16px] font-semibold uppercase tracking-[1px] text-white transition-colors hover:bg-[#c3151c] lg:mt-10 lg:h-12 lg:w-auto lg:rounded-[28px]"
             >
               Load More
             </button>

@@ -851,7 +851,7 @@ function pagesContent(b: CmsBundle, dims: Dims): PagesContent {
     faqs: c.faqs.map((f) => ({ cmsId: f.id, q: f.question, a: f.answer, ...(f.category ? { topic: f.category.trim().toLowerCase() } : {}) })),
     storesByCountry: storesByCountry(b),
     supportTiles,
-    downloads: c.downloads.map(
+    downloads: (c.downloads ?? []).map(
       (d): Download => ({
         cmsId: d.id,
         // The model code ends the name ("EISA 100 PRO K768VI-PRO") and is the Finder slug

@@ -179,7 +179,7 @@ function MobileFeatured({
         <p className="font-lexend-giga text-[40px] font-bold leading-none tracking-[-3.2px] text-[rgba(230,0,18,0.8)]">
           New Gears
         </p>
-        <h2 className="-mt-0.5 font-lexend-exa text-[22px] font-semibold leading-[1.2] text-ink">Features Products</h2>
+        <h2 className="-mt-0.5 font-lexend-exa text-[22px] font-semibold leading-[1.2] text-ink">Featured Products</h2>
       </div>
 
       <div
@@ -270,12 +270,12 @@ export default function FeaturedProductsSection({ products }: { products: Featur
       <MobileFeatured products={products} pos={pos} live={inView} go={go} />
       <div className="page-frame hidden h-[800px] flex-col lg:flex">
         {/* Heading row */}
-        <div className="relative h-[200px] shrink-0 whitespace-nowrap">
-          <p className="absolute left-1/2 top-[68px] -translate-x-1/2 font-lexend-giga text-[40px] font-bold leading-none tracking-[-3.2px] text-[rgba(230,0,18,0.8)]">
+        <div className="flex h-[200px] shrink-0 flex-col items-center gap-3 pt-[68px] whitespace-nowrap">
+          <p className="font-lexend-giga text-[40px] font-bold leading-none tracking-[-3.2px] text-[rgba(230,0,18,0.8)]">
             New Gears
           </p>
-          <h2 className="absolute left-1/2 top-[106px] -translate-x-1/2 font-lexend-exa text-[22px] font-semibold leading-[1.2] text-ink">
-            Features Products
+          <h2 className="font-lexend-exa text-[22px] font-semibold leading-[1.2] text-ink">
+            Featured Products
           </h2>
         </div>
 
