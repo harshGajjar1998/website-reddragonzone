@@ -44,3 +44,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Figma source exports (large; kept out of git)
+Figma/
+/docs/Red Dragonzone V1.fig.zip
+/docs/Red Dragonzone V1.fig/

@@ -48,6 +48,8 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 - [x] Category filters from the spec templates, filled from the old sub-category tags (2026-12-07, CMS 9c8db32 + 9630ffa; `specs:standardise --tags`: 545 products, 818 values; backup `database/before-tag-filters-2026-12-07.sqlite`). Empty options are hidden.
 - [x] Data checks + Logitech-style filters (2026-12-07, CMS c390b8e + da0f1a9, staging): Catalogue → Data checks; Features group, switch feel, platform, microphone, pad size/surface; `catalogue:check --fix` filled 237 products (backup `~/backups/cms-20261207-1717-before-filters.sqlite`).
   - [x] No "Type" group of old tags on categories with spec filters; it repeated Wired, Tri-Mode, 75%, Webcams… (2026-12-08, `src/lib/cms/index.ts`).
+  - [x] Converter slips fixed (2026-12-08, CMS 24940ec): "Numpad" keyboards ("Layout: 10 keys"), "5.75 inches" → 75%, radiator 120 → 240/360, polling 125 → 1000, bt5.0; new check: layout from the name/tagline (35 keyboards). Backup `~/backups/cms-20261207-2025-before-layout-fixes.sqlite`.
+  - [ ] Owner: PULSAR GM303 is a streaming microphone filed under Speakers ("5.1 speakers"); move it to Content creation? (its web address changes)
   - [ ] Editors: 360 "Filter value missing" (headset style, pad surface, switch feel…), 674 colour suggestions, 9 layout/key mismatches, 15 impossible values on Catalogue → Data checks.
 - [ ] Set `META_OEMBED_TOKEN` on the CMS server for Instagram covers (optional).
 
