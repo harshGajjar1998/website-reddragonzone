@@ -1,21 +1,14 @@
 # Pending tasks – Redragon website + CMS
 
-Updated 2026-12-07. Hosting: staging on Hostinger; production will be AWS Singapore (no China server).
+Updated 2026-12-10 (checked against both repos' commits to 2026-12-10). Hosting: staging on Hostinger; production will be AWS Singapore (no China server).
 Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Change to be made in design"
 (`3223:4652`), last read 2026-11-26 (newest node 3367). The Figma MCP Starter limit is used up; read the local copy
 `Figma/Red Dragonzone V1.fig/` instead (how: memory note `redragon-figma`).
 
 ## Next
-- [ ] **Production (AWS), before the old site goes offline:**
-  - Copy the manuals and drivers: `import:live-site … --only=firmware --files=all` (~9.3 GB; it resumes if the host
-    stops it).
-  - Publish the firmware entries (the import saves drafts).
-  - Fix Google Drive links: the copy saves Drive's preview page. Check `media.mime = 'text/html'` under `downloads/`
-    (see the CMS change request `2026-11-27-firmware-copy-resume.md`).
-  - Run `products:name-colours` and `products:tag-filters`.
-  - Needs `deploy/aws` first (see Hosting).
-- [ ] **Send the client `docs/client-requests/2026-12-07-client-requirements.md` + `…-product-content-gaps.csv`**
-  (website c95c468). It replaces the two workbooks below. Waiting on: Q1–Q12 answers; HD photos (645 of 671 products
+- [ ] **Send the client `docs/client-requests/2026-12-07-Redragon-client-requirements.xlsx`** (reply workbook,
+  8f42d5a; source `…-client-requirements.md` + `…-product-content-gaps.csv`, 9 merged duplicates removed in 75aa1d9).
+  Owner: confirm whether it has been sent. Waiting on: Q1–Q12 answers (Q12 = approve the 12 drafted FAQs); HD photos (645 of 671 products
   low-res, 62 main photos); 452 descriptions, 230 In the box lists, 170 manuals, 10 mouse-pad specs, 8 taglines.
   When they arrive: load into the CMS, then rebuild staging.
 - [ ] Held by the owner: the P407-S draft (unsaved), and thin content for H389/H371/S113-KN-DE (Q7).
@@ -25,25 +18,16 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 - [x] **Search + version cards (2026-12-07, website 709380e):** search results show in the search panel as you
   type (all products and versions); the 395 versions without a page of their own are listed as cards that open their
   product on that version (`?v=`). Owner: test search on staging.
-- [ ] Q6 Manuals & Software link: Support page now; the test report asked for the old site's software page.
+- [x] **2026-12-08, on staging:** Support page hero search with live product suggestions, and the Manuals & Software
+  list built from the real product files (60d7081; placeholder "Downloads" collection retired, CMS 37b7f0b). Support
+  FAQs: live search with count, topic tabs from the CMS, 12 drafted FAQs (d3af770, CMS b8bc3dd). Site audit fixes
+  (ca71a5f). 9 duplicate products merged (CMS 17ddfba). 12 product card links fixed, incl. New Gears BS 7543 and the
+  DRAX G902 name (CMS b8bc3dd). Home hero gets keyboard and gamepad slides (CMS 37b7f0b).
+- [ ] Q6 Manuals & Software link: goes to the Support page (now a real list); waiting on the client's answer to Q6.
 - [x] **Details from Redragon's other sites (2026-12-07):** 159 descriptions (redragonshop.com 89, redragon.com 21,
   old-site feature points 49), 7 In the box lists, 6 manuals. Filled only empty fields; backup
   `database/before-details-*.sqlite`. Deployed.
-- [ ] ~~Send the client~~ (superseded, kept for reference) both workbooks (`reddragon-cms/docs/testing/`): `Redragon-Product-Test-Results.xlsx` (run 3:
-  611 of 665 pass) and `Redragon-HD-Photo-Request.xlsx`. Ask for:
-  - how to show the 28 products with 5+ versions (Versions Decision sheet);
-  - HD photos: 54 products are low-res, and only 54 of 597 versions have HD;
-  - content for 23 products with empty fields, and photos for the 10 new-only products;
-  - details for 4 versions;
-  - size and type for the 30 mouse pads (the old site had only model numbers);
-  - wired or wireless for 10 combos;
-  - a driver file for VENOM K753-RGB-M (now an online web driver on 30112cz.redragonzone.com, an old-site server);
-  - whether the 3D CAD "drivers" for GW911 and GM96 (`.stp`) should stay;
-  - the 2 empty drafts: delete or fill;
-  - HD colour photos: on 2026-12-03, 814 of 822 colours got the old site's photo (mostly 432–482 px; CMS 06bdb3f,
-    `import:live-site … --only=colours`). 8 colours have no photo on the old site.
-    On 2026-12-04 the colours got their other photos too ("More photos in this colour"): 625 products, 2,920 photos,
-    also small (CMS 83eb16c, website 3d9ad4d). HD versions should replace all 4 photos per colour.
+- [x] ~~Old workbooks~~ superseded by the client requirements workbook (`reddragon-cms/docs/testing/`).
 - [x] The old site had 6 products not yet in the CMS: imported 2026-12-07 (fresh export `reddragon-live-export-2026-12-03`, 658 products).
 - [x] Category filters from the spec templates, filled from the old sub-category tags (2026-12-07, CMS 9c8db32 + 9630ffa; `specs:standardise --tags`: 545 products, 818 values; backup `database/before-tag-filters-2026-12-07.sqlite`). Empty options are hidden.
 - [x] Data checks + Logitech-style filters (2026-12-07, CMS c390b8e + da0f1a9, staging): Catalogue → Data checks; Features group, switch feel, platform, microphone, pad size/surface; `catalogue:check --fix` filled 237 products (backup `~/backups/cms-20261207-1717-before-filters.sqlite`).
@@ -53,7 +37,7 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
   - [ ] Editors: 360 "Filter value missing" (headset style, pad surface, switch feel…), 674 colour suggestions, 9 layout/key mismatches, 15 impossible values on Catalogue → Data checks.
 - [ ] Set `META_OEMBED_TOKEN` on the CMS server for Instagram covers (optional).
 
-Not to commit: `Figma/`, `UI-Errors/`, `docs/change-requests/2026-11-24-figma-design-update.md` (another session's).
+Not to commit: `Figma/`. (`UI-Errors/` and `2026-11-24-figma-design-update.md` went into the 2026-12-10 WIP checkpoint 0ea3dee.)
 
 ## Done (2026-11-26 → 28)
 - **Version switch (D8 a):** built and deployed. 144 products have versions; 833 photos were copied, most at the old
@@ -96,9 +80,9 @@ Not to commit: `Figma/`, `UI-Errors/`, `docs/change-requests/2026-11-24-figma-de
 - D2 Social wall: **"Community gallery"** grid + **dark immersive** opened post (owner, 2026-11-26). Build now with
   9:16 cards sized by us (adjust when the designer's frames arrive). Shown on Home, Gaming and Office landing pages,
   and placeable by editors as a CMS section. Until D4: thumbnails/video self-hosted, platform link opens in a new tab.
-- D3 Quiz: the owner is adding it to the menu in Figma and will send the screen. Waiting.
-- D4 Audience: mainland China or global? This decides whether social posts can embed Instagram/TikTok/YouTube,
-  and whether the "no blocked services" rule still applies.
+- D3 Quiz: built from Figma "PERFECT GEAR QUIZ" (2026-12-04). Still open: where it goes in the menu (editors can add
+  it in Header & menu).
+- D4 Audience: **global** (owner, 2026-12-04). Social posts embed YouTube/TikTok/Instagram players (679fb9d).
 - D6 Compare: keep the pink "differs" rows and the "Where to buy" row? They aren't in concept C.
 - Older, from the 13 Nov audit (`2026-11-13-figma-design-alignment.md`), still open: D1 mobile footer style,
   D2 mobile newsletter block, D3 Support mobile category list, D4 Gaming Keyboards mobile hero, D5 product-page
@@ -108,22 +92,23 @@ Not to commit: `Figma/`, `UI-Errors/`, `docs/change-requests/2026-11-24-figma-de
 - [x] F1 Compare "Remove" control with the 14 px cross 
 - [x] F2 Compare redesign, concept C 
 - [x] Product cards: fixed image slot 
-- [ ] F3 Find-your-gear quiz (new page), after D3: 4 question screens + results ("YOUR GEAR. FOUND.", 3 cards with
-  "Why this suits you", Start again). Add loading, no-match and mobile layouts (not in Figma).
+- [x] F3 Find-your-gear quiz at `/find-your-gear/` (2026-12-04, b6fa68d): 4 questions, 3 matched products, loading,
+  no-match and phone/tablet layouts. Not in the menu yet (D3).
 - [x] F4 Social wall built : `src/components/social/*`, `src/data/social.ts`, `src/lib/cms/{index,api}.ts`,
   `src/app/{page,gaming/page,office/page}.tsx`, `src/data/home.ts`, `docs/change-requests/2026-11-26-social-wall.md`.
   CMS side : `backend/app/Content/{Schema,ImageSpecs}.php`, `backend/app/Services/SocialEmbed.php`,
   `backend/app/Http/Controllers/Admin/ContentController.php`, `backend/config/{cms,services}.php`, `backend/.env.example`,
   `frontend/src/{sections/registry.ts,sections/SiteRender.tsx,lib/types.ts,pages/Website.tsx}`,
   `docs/change-requests/2026-11-26-social-posts.md`.
-  Follow-ups: match the designer's 9:16 frames when they arrive; embedded players if D4 = global; MP4 upload in the
-  media library (now an MP4 link); `META_OEMBED_TOKEN` on the server for Instagram covers; editor guide chapter (C6).
-- [ ] F5 Mobile layouts for F3–F4 (Figma has desktop only). The Compare page has its own mobile layout already.
+  Embedded players and CMS MP4 videos done (2026-11-29, 679fb9d). Follow-ups: the designer's new social frames
+  (see `docs/design-changes-pending.md`); `META_OEMBED_TOKEN`; editor guide chapter (C6).
+- [x] F5 Phone/tablet layouts: quiz has its own; 18 pages checked at 320–1024px on 2026-12-04, nothing overflows.
+  Open (designer): tablet layout for 1024–1279px.
 
 ## CMS
-- [ ] C1 Quiz fields on products: use (gaming / office / both), priority (performance / comfort / quiet),
-  connection (wireless / wired), optional "Why this suits you" sentence.
-- [ ] C2 Quiz page content: questions, answers, step photos (fixed slot sizes), results heading and intro.
+- [x] C1 Quiz fields: not needed. The quiz matches products by category, range, connection and tags, so new
+  products join automatically (2026-12-04).
+- [ ] C2 Quiz page content in the CMS (questions, answers, step photos): still in `src/data/quiz.ts`.
 - [x] C3 Social posts collection + Community wall settings and section (see F4).
 - [ ] C4 Compare page content: banner photo and text, category tile photos, step labels. They're in code for now.
 - [ ] C5 Image slot sizes (ImageSpecs) and visual-editor support for every new image and block above.
@@ -155,7 +140,12 @@ Not to commit: `Figma/`, `UI-Errors/`, `docs/change-requests/2026-11-24-figma-de
 ## Hosting and deploys
 - [ ] Faster deploys: pack changed files into one archive and upload over SSH (~1 min instead of ~30 for code
   changes). Needs a deploy-only SSH key: the user adds the private key as a GitHub secret. Waiting for go-ahead.
-- [ ] AWS Singapore production: adapt `deploy/china` to `deploy/aws` (CloudFront, SES, S3). Offered, not started.
+
+## Later: AWS production (owner, 2026-12-10: nothing on AWS until everything else is complete; don't suggest it before then)
+- [ ] Adapt `deploy/china` to `deploy/aws` (CloudFront, SES, S3).
+- [ ] Then on production: copy manuals and drivers (`import:live-site … --only=firmware --files=all`, ~9.3 GB, resumes);
+  publish the firmware entries (saved as drafts); fix Google Drive links (`media.mime = 'text/html'` under `downloads/`,
+  see CMS change request `2026-11-27-firmware-copy-resume.md`); run `products:name-colours` and `products:tag-filters`.
 
 ## Other
 - Ask the designer to update the Figma product panels: the site now has one "Product Details" panel instead of
