@@ -78,7 +78,7 @@ export default function CommunitySection({ community }: { community?: Community 
         </ul>
       </div>
 
-      <div className="page-frame hidden h-[364px] items-center gap-12 px-[120px] pb-[60px] pt-[63px] lg:flex">
+      <div className="page-frame hidden h-[364px] items-center gap-12 px-10 pb-[60px] pt-[63px] lg:flex xl:px-[120px]">
         <div className="flex w-[420px] shrink-0 flex-col gap-6">
           <SectionHeading eyebrow={c.eyebrow} title={c.title} className="gap-3" />
           <p className="font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-white/70">
@@ -111,10 +111,10 @@ export default function CommunitySection({ community }: { community?: Community 
           </form>
         </div>
 
-        <ul className="flex gap-4">
+        <ul className="flex min-w-0 flex-1 gap-4">
           {/* API: dynamic data – community images */}
           {c.images.map((img) => (
-            <li key={img.src} className="relative h-[236px] w-[233.33px] overflow-hidden rounded-[6px]">
+            <li key={img.src} className="relative h-[236px] max-w-[233.33px] min-w-0 flex-1 overflow-hidden rounded-[6px]">
               <Image src={img.src} alt={img.alt} fill sizes="234px" className="object-cover" />
             </li>
           ))}

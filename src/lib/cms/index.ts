@@ -10,7 +10,7 @@ import type {
   FilterGroup,
   GamingCategory,
   GamingContent,
-  GamingProduct,
+  GamingProduct, StoryPhoto,
   LatestItem,
   MobileFeaturedCard,
 } from "@/data/gaming";
@@ -20,7 +20,7 @@ import type { OfficeCategory, OfficeContent, OfficeTile } from "@/data/office";
 import { amazonLogo, redragonLogo, type CountryStores, type Download, type DownloadGroup, type DownloadOs, type PagesContent, type SupportTile } from "@/data/pages";
 import type { PressContent } from "@/data/press";
 import type { SocialPlatform, SocialWall } from "@/data/social";
-import { fetchBundle, isCmsPreview, type CmsBundle, type CmsCategory, type CmsFeaturedCard, type CmsLandingPage, type CmsLatest, type CmsProduct, type CmsSeo } from "./api";
+import { fetchBundle, isCmsPreview, type CmsBundle, type CmsCategory, type CmsFeaturedCard, type CmsLandingPage, type CmsLatest, type CmsProduct, CmsStoryPhoto, type CmsSeo } from "./api";
 import { productHref, versionCards } from "@/data/gaming";
 import { layout, placed } from "./layout";
 
@@ -264,14 +264,22 @@ function category(c: CmsCategory, dims: Dims): GamingCategory {
 
 function product(p: CmsProduct, dims: Dims, downloads?: DownloadGroup[]): GamingProduct {
   // Same slot as the gallery: picking a colour shows its photos in the first cells
+  const storyOf = (list: CmsStoryPhoto[] | undefined, owner: string) =>
+    nonEmpty(
+      (list ?? [])
+        .filter((s) => s.image)
+        .map((s): StoryPhoto => ({ src: s.image, ...dims(s.image), alt: s.alt || owner, kind: s.kind === "feature" || s.kind === "banner" || s.kind === "product" ? s.kind : "lifestyle" })),
+    );
   const colorsOf = (list: CmsProduct["colors"], owner: string) =>
-    list.map(({ name, hex, image, image_alt, gallery }) => {
+    list.map(({ name, hex, image, image_alt, gallery, story_photos }) => {
+      const story = storyOf(story_photos, `${owner} ${name}`);
       const more = (gallery ?? []).filter((g) => g.image).map((g) => ({ src: g.image, ...(layout("product.gallery", g.image) ?? dims(g.image)), alt: g.alt || `${owner} ${name}` }));
       return {
         name,
         hex,
         ...(image ? { image: { src: image, ...(layout("product.gallery", image) ?? dims(image)), alt: image_alt || `${owner} ${name}` } } : {}),
         ...(more.length ? { gallery: more } : {}),
+        ...(story ? { story } : {}),
       };
     });
   const main = p.images[0] ?? "";
@@ -302,16 +310,19 @@ function product(p: CmsProduct, dims: Dims, downloads?: DownloadGroup[]): Gaming
         ...(g.bg ? { bg: g.bg } : {}),
       })),
     ),
+    story: storyOf(p.story_photos, p.name),
     modules: nonEmpty(
       p.modules.map((m) => {
         const name = m.name || "";
         const gallery = (m.gallery ?? []).filter((g) => g.image).map((g) => ({ src: g.image, ...dims(g.image), alt: g.alt || name || m.label }));
+        const story = storyOf(m.story_photos, name || m.label);
         const versionColors = colorsOf(m.colors ?? [], name || m.label);
         return {
           label: m.label,
           ...(m.url ? { href: m.url } : {}),
           ...(name ? { name } : {}),
           ...(gallery.length ? { gallery } : {}),
+          ...(story ? { story } : {}),
           ...(versionColors.length ? { colors: versionColors } : {}),
           ...(m.spec_dimensions?.length || m.spec_groups?.length
             ? { specs: { dimensions: m.spec_dimensions ?? [], technical: (m.spec_groups ?? []).map((g) => ({ title: g.title, items: g.items })) } }

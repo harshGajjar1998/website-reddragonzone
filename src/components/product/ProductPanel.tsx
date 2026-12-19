@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { DownloadLink, PreviousVersions, detectOs, osNames } from "@/components/pages/ProductDownloads";
@@ -9,6 +10,7 @@ import { Badge, StoreMap, localeCountry } from "@/components/pages/StoreFinder";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import type { GamingProduct } from "@/data/gaming";
 import {
+  contactHref,
   storeCountries,
   storesForProduct,
   type DownloadGroup,
@@ -253,6 +255,11 @@ function Manuals({ product, titleId }: { product: GamingProduct; titleId: string
           No manuals or software available for this operating system.
         </p>
       )}
+      <p className="mt-6">
+        <Link href={contactHref("Product support")} className="inline-flex min-h-11 items-center font-lexend-deca text-[16px] text-ink underline underline-offset-[3px] hover:text-crimson">
+          Need help? Contact support
+        </Link>
+      </p>
     </>
   );
 }

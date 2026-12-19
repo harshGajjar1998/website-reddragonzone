@@ -7,20 +7,24 @@ import type { GalleryImage } from "@/data/gaming";
 
 /**
  * Full-screen product photo viewer: every gallery image on a product tile, swipe or scroll
- * left/right (snap), arrow buttons, keyboard ← → and Esc, and a counter.
+ * left/right (snap), arrow buttons, keyboard ← → and Esc, a counter and a row of small photos.
  */
 export default function ProductLightbox({
   images,
   start,
   title,
+  whole,
   onClose,
 }: {
   images: GalleryImage[];
   start: number;
   title: string;
+  /** Photos in their own shape instead of cut-outs on a square tile */
+  whole?: boolean;
   onClose: () => void;
 }) {
   const track = useRef<HTMLUListElement>(null);
+  const film = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const [index, setIndex] = useState(start);
   const count = images.length;
@@ -45,6 +49,13 @@ export default function ProductLightbox({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Keep the current small photo in view
+  useEffect(() => {
+    const el = film.current;
+    const on = el?.children[index] as HTMLElement | undefined;
+    if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [index]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -98,16 +109,16 @@ export default function ProductLightbox({
           {images.map((image, i) => (
             <li key={image.src + i} className="flex h-full w-full shrink-0 snap-center items-center justify-center px-4 pb-6 sm:px-24">
               <div
-                className={`relative aspect-square max-h-full w-full max-w-[min(100%,calc(100vh-140px))] overflow-hidden ${image.bg ? "" : "bg-product-tile"}`}
+                className={`relative w-full overflow-hidden ${whole ? "h-full" : `aspect-square max-h-full max-w-[min(100%,calc(100vh-190px))] ${image.bg ? "" : "bg-product-tile"}`}`}
                 style={image.bg ? { background: image.bg } : undefined}
               >
                 <Image
                   src={image.src}
                   alt={image.alt}
                   fill
-                  sizes="(max-width: 640px) 100vw, 90vh"
+                  sizes={whole ? "100vw" : "(max-width: 640px) 100vw, 90vh"}
                   preload={i === start}
-                  className={image.bg ? "object-cover" : "object-scale-down p-[6%] drop-product"}
+                  className={whole || image.bg ? "object-contain" : "object-scale-down p-[6%] drop-product"}
                 />
               </div>
             </li>
@@ -131,16 +142,18 @@ export default function ProductLightbox({
       </div>
 
       {count > 1 && (
-        <div className="flex justify-center gap-2 pb-5">
-          {images.map((_, i) => (
+        <div ref={film} className="relative flex shrink-0 gap-2 overflow-x-auto px-4 pb-4 [scrollbar-width:none] *:first:ml-auto *:last:mr-auto [&::-webkit-scrollbar]:hidden">
+          {images.map((image, i) => (
             <button
-              key={i}
+              key={image.src + i}
               type="button"
               aria-label={`Photo ${i + 1}`}
               aria-current={i === index}
               onClick={() => go(i)}
-              className={`size-2.5 cursor-pointer rounded-full transition-colors ${i === index ? "bg-white" : "bg-white/35 hover:bg-white/60"}`}
-            />
+              className={`relative size-14 shrink-0 cursor-pointer overflow-hidden rounded-[8px] border-2 bg-white sm:size-[72px] ${i === index ? "border-crimson" : "border-transparent opacity-70 hover:opacity-100"}`}
+            >
+              <Image src={image.src} alt="" fill sizes="72px" className="object-contain" />
+            </button>
           ))}
         </div>
       )}

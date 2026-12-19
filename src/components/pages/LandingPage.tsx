@@ -1,15 +1,15 @@
 import CmsSection, { entryIds } from "@/components/cms/CmsSection";
 import CategoryHero from "@/components/gaming/CategoryHero";
 import CenteredHeading from "@/components/gaming/CenteredHeading";
-import FeaturedHero from "@/components/gaming/FeaturedHero";
 import FeaturedProductsGrid from "@/components/gaming/FeaturedProductsGrid";
 import KeyFeatures from "@/components/gaming/KeyFeatures";
-import ProductOverview from "@/components/gaming/ProductOverview";
 import CategorySplitSection from "@/components/home/CategorySplitSection";
 import ExplodedViewSection from "@/components/home/ExplodedViewSection";
 import TextBlock from "@/components/home/TextBlock";
 import NewsletterSection from "@/components/office/NewsletterSection";
 import FaqList from "@/components/pages/FaqList";
+import ProductChoice from "@/components/product/ProductChoice";
+import ProductHero from "@/components/product/ProductHero";
 import BrowseLink from "@/components/ui/BrowseLink";
 import type { LandingPage as LandingPageData } from "@/lib/cms";
 
@@ -17,7 +17,7 @@ import type { LandingPage as LandingPageData } from "@/lib/cms";
  * CMS landing page (U7.5): two fixed templates assembled from existing sections, in a fixed order.
  * Editors fill the content and switch optional sections on or off; they can't reorder or style them.
  *
- * - Product launch: FeaturedHero, KeyFeatures, ExplodedViewSection?, FeaturedProductsGrid, NewsletterSection?
+ * - Product launch: ProductHero, KeyFeatures, ExplodedViewSection?, FeaturedProductsGrid, NewsletterSection?
  * - Promotion: CategoryHero, TextBlock, FeaturedProductsGrid, CategorySplitSection?, store finder link, FaqList?
  */
 export default function LandingPage({ page }: { page: LandingPageData }) {
@@ -29,9 +29,9 @@ export default function LandingPage({ page }: { page: LandingPageData }) {
       <CmsSection ids={entryIds([page])}>
         {launch && (
           <>
-            {/* Mobile opens with the product overview, desktop with the hero (as on featured product pages) */}
-            <ProductOverview product={launch.product} category={launch.category} special={{ ghost: launch.hero.model }} />
-            <FeaturedHero hero={launch.hero} product={launch.product} category={launch.category} />
+            <ProductChoice>
+              <ProductHero product={launch.product} category={launch.category} hero={launch.hero} />
+            </ProductChoice>
             {launch.product.keyFeatures && <KeyFeatures data={launch.product.keyFeatures} productName={launch.product.name} />}
           </>
         )}

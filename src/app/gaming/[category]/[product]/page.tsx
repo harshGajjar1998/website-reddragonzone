@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { pageMetadata, productTitle } from "@/lib/seo";
 import CmsSection, { entryIds } from "@/components/cms/CmsSection";
 import { notFound } from "next/navigation";
-import CommunitySection from "@/components/home/CommunitySection";
 import ExplodedBlueprint from "@/components/gaming/ExplodedBlueprint";
-import FeaturedHero from "@/components/gaming/FeaturedHero";
 import FeaturedShowcase from "@/components/gaming/FeaturedShowcase";
 import KeyFeatures from "@/components/gaming/KeyFeatures";
-import ProductOverview from "@/components/gaming/ProductOverview";
+import ProductChoice from "@/components/product/ProductChoice";
+import ProductHero from "@/components/product/ProductHero";
+import ProductPageEnd from "@/components/product/ProductPageEnd";
+import ProductStory from "@/components/product/ProductStory";
 import ProductJsonLd from "@/components/cms/ProductJsonLd";
 import { findCategory, findProduct, getContent } from "@/lib/cms";
 
@@ -25,8 +26,8 @@ export async function generateMetadata({ params }: PageProps<"/gaming/[category]
 }
 
 /**
- * Gaming product detail. Featured products get the "SPECIAL PAGE" layout,
- * everything else the standard "KEWBOARD DETAIL PAGE" layout.
+ * Gaming product detail. Every product has the same hero, photos and page end;
+ * showcase products also have their feature section and exploded view.
  */
 export default async function GamingProductPage({ params }: PageProps<"/gaming/[category]/[product]">) {
   const { category: categorySlug, product: slug } = await params;
@@ -41,10 +42,11 @@ export default async function GamingProductPage({ params }: PageProps<"/gaming/[
     return (
       <CmsSection ids={entryIds([product], "product")}>
         <ProductJsonLd product={product} siteUrl={siteUrl} categoryName={category.listing.title} />
-        {/* Mobile opens with the product overview (Figma "Spice detal"), desktop with the hero */}
-        <ProductOverview product={product} category={category} special={{ ghost: featured.hero.model }} />
-        <FeaturedHero hero={featured.hero} product={product} category={category} />
-        <FeaturedShowcase showcase={featured.showcase} />
+        <ProductChoice>
+          <ProductHero product={product} category={category} hero={featured.hero} />
+          <FeaturedShowcase showcase={featured.showcase} />
+          <ProductStory product={product} heading={false} />
+        </ProductChoice>
         {featured.exploded && (
           <ExplodedBlueprint
             productName={product.name}
@@ -52,9 +54,7 @@ export default async function GamingProductPage({ params }: PageProps<"/gaming/[
             mobileImage={featured.mobileExploded}
           />
         )}
-        <CmsSection ids={["shared:community"]}>
-          <CommunitySection />
-        </CmsSection>
+        <ProductPageEnd product={product} />
       </CmsSection>
     );
   }
@@ -62,11 +62,12 @@ export default async function GamingProductPage({ params }: PageProps<"/gaming/[
   return (
     <CmsSection ids={entryIds([product], "product")}>
       <ProductJsonLd product={product} siteUrl={siteUrl} categoryName={category.listing.title} />
-      <ProductOverview product={product} category={category} />
+      <ProductChoice>
+        <ProductHero product={product} category={category} />
+        <ProductStory product={product} />
+      </ProductChoice>
       {product.keyFeatures && <KeyFeatures data={product.keyFeatures} productName={product.name} />}
-      <CmsSection ids={["shared:community"]}>
-        <CommunitySection />
-      </CmsSection>
+      <ProductPageEnd product={product} />
     </CmsSection>
   );
 }

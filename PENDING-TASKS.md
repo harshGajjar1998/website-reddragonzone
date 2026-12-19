@@ -6,6 +6,15 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 `Figma/Red Dragonzone V1.fig/` instead (how: memory note `redragon-figma`).
 
 ## Next
+- [ ] **New product pages (design approved 2026-12-19):** built in the real website and CMS, type checks pass, not committed or
+  deployed. Docs: website `docs/change-requests/2026-12-19-product-page-layout.md`, CMS
+  `docs/change-requests/2026-12-19-catalogue-photos-manuals-sku-screen.md` (has the deploy order). Checked in Chrome on 2026-12-19
+  (10 products, 4 widths, real data, no faults). Left: commit, deploy to staging with the imports.
+  Content to fix in the CMS: BM-4186G text says BM4195; M686-RGB says K596, M711-2 says K530, M721-PRO says K585;
+  real colour names for about 150 versions; 3 old drafts (P407-S, K738-RGB-PRO, S101-3) would bring old photos back;
+  7 products can't be saved until an old spec is fixed (H858, HA313, K713RGB-PRO, 7176, CC-2313, BM-4162, GS813). Samples stay at `/samples/product-layouts/` until then. Code backup from
+  before: `../redragon-backups/2026-12-19-before-new-product-pages/`.
+- [ ] CMS data: all five M933-ULT versions are marked "Black"; four are mint, cream, green and teal. K734WCG and K734SP need larger photos.
 - [ ] **Send the client `docs/client-requests/2026-12-07-Redragon-client-requirements.xlsx`** (reply workbook,
   8f42d5a; source `…-client-requirements.md` + `…-product-content-gaps.csv`, 9 merged duplicates removed in 75aa1d9).
   Owner: confirm whether it has been sent. Waiting on: Q1–Q12 answers (Q12 = approve the 12 drafted FAQs); HD photos (645 of 671 products

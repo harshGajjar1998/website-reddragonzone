@@ -81,8 +81,11 @@ export type GalleryImage = {
   crop?: Art["crop"];
 };
 
-/** A colour swatch: its photo (`image`) and up to 3 more photos in that colour (`gallery`). */
-export type ProductColour = { name: string; hex: string; image?: GalleryImage; gallery?: GalleryImage[] };
+/** A photo below the product page's hero, shown whole in its own shape (CMS "Photos below the top of the page") */
+export type StoryPhoto = { src: string; width: number; height: number; alt: string; kind: "lifestyle" | "feature" | "banner" | "product" };
+
+/** A colour swatch: its photo (`image`), more photos in that colour (`gallery`) and its photos below the hero (`story`). */
+export type ProductColour = { name: string; hex: string; image?: GalleryImage; gallery?: GalleryImage[]; story?: StoryPhoto[] };
 
 /**
  * A version in the product page's model switcher: a link to its own page, or (no `href`) its own
@@ -94,6 +97,8 @@ export type ProductModule = {
   name?: string;
   gallery?: GalleryImage[];
   colors?: ProductColour[];
+  /** Its photos below the hero */
+  story?: StoryPhoto[];
   /** Its Product Details panel, when its specs differ from the product's (CMS spec masters) */
   specs?: ProductSpecs;
 };
@@ -174,6 +179,7 @@ export type GamingProduct = {
   /** Spec filter options this product matches ("Connection: 2.4 GHz"), from the CMS spec values */
   facets?: string[];
   gallery?: GalleryImage[];
+  story?: StoryPhoto[];
   modules?: ProductModule[];
   /** image: the photo shown first in the gallery while this colour is picked */
   colors?: ProductColour[];

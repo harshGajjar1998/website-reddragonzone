@@ -3,11 +3,12 @@ import { pageMetadata, productTitle } from "@/lib/seo";
 import CmsSection, { entryIds } from "@/components/cms/CmsSection";
 import { notFound } from "next/navigation";
 import KeyFeatures from "@/components/gaming/KeyFeatures";
-import ProductOverview from "@/components/gaming/ProductOverview";
 import BlueprintSection from "@/components/office/BlueprintSection";
-import NewsletterSection from "@/components/office/NewsletterSection";
 import OfficeShowcase from "@/components/office/OfficeShowcase";
-import OfficeSpecHero from "@/components/office/OfficeSpecHero";
+import ProductChoice from "@/components/product/ProductChoice";
+import ProductHero from "@/components/product/ProductHero";
+import ProductPageEnd from "@/components/product/ProductPageEnd";
+import ProductStory from "@/components/product/ProductStory";
 import ProductJsonLd from "@/components/cms/ProductJsonLd";
 import { findCategory, findProduct, getContent } from "@/lib/cms";
 
@@ -25,8 +26,8 @@ export async function generateMetadata({ params }: PageProps<"/office/[category]
 }
 
 /**
- * Office product detail. Featured products get the "SPECIAL PAGE" layout,
- * everything else the standard "Product page" layout.
+ * Office product detail. Every product has the same hero, photos and page end;
+ * showcase products also have their feature section and blueprint.
  */
 export default async function OfficeProductPage({ params }: PageProps<"/office/[category]/[product]">) {
   const { category: categorySlug, product: slug } = await params;
@@ -40,8 +41,11 @@ export default async function OfficeProductPage({ params }: PageProps<"/office/[
     return (
       <CmsSection ids={entryIds([product], "product")}>
         <ProductJsonLd product={product} siteUrl={siteUrl} categoryName={category.listing.title} />
-        <OfficeSpecHero product={product} category={category} />
-        <OfficeShowcase showcase={product.featured.showcase} />
+        <ProductChoice>
+          <ProductHero product={product} category={category} hero={product.featured.hero} />
+          <OfficeShowcase showcase={product.featured.showcase} />
+          <ProductStory product={product} heading={false} />
+        </ProductChoice>
         <BlueprintSection
           src="/images/office/products/bm4195/blueprint.png"
           alt={`${product.name} exploded view: 2.4GHz + Bluetooth, up to 3 devices, AA battery, 5-level DPI, 250Hz polling rate, silent click`}
@@ -51,10 +55,7 @@ export default async function OfficeProductPage({ params }: PageProps<"/office/[
             subtitle: `Unrivaled Internal Assembly of ${product.name}`,
           }}
         />
-        {/* API: dynamic data – office newsletter content */}
-        <CmsSection ids={["singleton:office_page"]}>
-          <NewsletterSection {...office.newsletter} />
-        </CmsSection>
+        <ProductPageEnd product={product} />
       </CmsSection>
     );
   }
@@ -62,12 +63,12 @@ export default async function OfficeProductPage({ params }: PageProps<"/office/[
   return (
     <CmsSection ids={entryIds([product], "product")}>
       <ProductJsonLd product={product} siteUrl={siteUrl} categoryName={category.listing.title} />
-      <ProductOverview product={product} category={category} />
+      <ProductChoice>
+        <ProductHero product={product} category={category} />
+        <ProductStory product={product} />
+      </ProductChoice>
       {product.keyFeatures && <KeyFeatures data={product.keyFeatures} productName={product.name} light />}
-      {/* API: dynamic data – office newsletter content */}
-      <CmsSection ids={["singleton:office_page"]}>
-          <NewsletterSection {...office.newsletter} />
-        </CmsSection>
+      <ProductPageEnd product={product} />
     </CmsSection>
   );
 }

@@ -16,10 +16,10 @@ export default function Footer() {
     <>
       <MobileFooter />
       <footer className={`site-footer hidden lg:block ${office ? "bg-white" : "bg-silver-footer shadow-[inset_0_0_0_1px_#171a21]"}`}>
-        <div className="page-frame flex flex-col gap-16 px-[120px] pt-20 pb-10">
+        <div className="page-frame flex flex-col gap-16 px-10 pt-20 pb-10 xl:px-[120px]">
           {/* Top: brand + link columns */}
-          <div className="flex items-start gap-12">
-            <div className="flex w-[360px] shrink-0 flex-col gap-4">
+          <div className="flex items-start gap-6 xl:gap-12">
+            <div className="flex w-[360px] flex-col gap-4">
               <FooterLogo />
               <p className="font-archivo text-[13px] leading-[1.5] text-ink/75">
                 {footerBlurb}
@@ -29,7 +29,7 @@ export default function Footer() {
 
             {/* API: dynamic data – footer link columns */}
             {footerColumns.map((col) => (
-              <div key={col.title} className="flex w-[162px] shrink-0 flex-col gap-4">
+              <div key={col.title} className="flex w-[162px] flex-col gap-4">
                 <h3 className="font-lato text-[14px] font-extrabold uppercase leading-normal tracking-[1px] text-ink">
                   {col.title}
                 </h3>

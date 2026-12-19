@@ -73,7 +73,7 @@ export default function NewsletterSection({ eyebrow, title, description, images 
         </ul>
       </div>
 
-      <div className="page-frame hidden h-[375px] items-center gap-12 px-[120px] lg:flex">
+      <div className="page-frame hidden h-[375px] items-center gap-12 px-10 lg:flex xl:px-[120px]">
         <div className="flex w-[420px] shrink-0 flex-col gap-6">
           <div className="flex flex-col gap-3">
             <p className="font-lexend-giga text-[24px] font-semibold leading-[1.2] text-dragon">{eyebrow}</p>
@@ -109,9 +109,9 @@ export default function NewsletterSection({ eyebrow, title, description, images 
           </form>
         </div>
 
-        <ul className="flex gap-4">
+        <ul className="flex min-w-0 flex-1 gap-4">
           {images.map((img) => (
-            <li key={img.src} className="relative h-[236px] w-[233.33px] overflow-hidden rounded-[6px]">
+            <li key={img.src} className="relative h-[236px] max-w-[233.33px] min-w-0 flex-1 overflow-hidden rounded-[6px]">
               <Image src={img.src} alt={img.alt} fill sizes="234px" className="object-cover" />
             </li>
           ))}

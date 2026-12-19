@@ -8,6 +8,7 @@ import { unstable_rethrow } from "next/navigation";
    ================================================================== */
 
 type Str = string;
+export type CmsStoryPhoto = { image: Str; alt: Str; kind: Str };
 export type CmsImage = { image: Str; alt: Str };
 
 /** CMS "Search engines & sharing" fields (pages, products, categories, blog and press posts) and the entry's last change */
@@ -81,14 +82,16 @@ export type CmsProduct = {
   keywords: Str;
   tags: Str[];
   gallery: (CmsImage & { bg: Str })[];
+  /** Photos below the hero, in their own shape */
+  story_photos?: CmsStoryPhoto[];
   modules: {
     label: Str; url: Str;
     /** A version without a page of its own: shown on this page when picked */
-    name?: Str; gallery?: { image: Str; alt: Str }[]; colors?: { name: Str; hex: Str; image?: Str; image_alt?: Str; gallery?: { image: Str; alt: Str }[] }[];
+    name?: Str; story_photos?: CmsStoryPhoto[]; gallery?: { image: Str; alt: Str }[]; colors?: { name: Str; hex: Str; image?: Str; image_alt?: Str; gallery?: { image: Str; alt: Str }[]; story_photos?: CmsStoryPhoto[] }[];
     /** Only when the version's specs differ: its whole Product Details panel (CMS spec masters) */
     spec_dimensions?: Str[]; spec_groups?: { title: Str; items: Str[] }[];
   }[];
-  colors: { name: Str; hex: Str; image?: Str; image_alt?: Str; gallery?: { image: Str; alt: Str }[] }[];
+  colors: { name: Str; hex: Str; image?: Str; image_alt?: Str; gallery?: { image: Str; alt: Str }[]; story_photos?: CmsStoryPhoto[] }[];
   details: { title: Str; body: Str }[];
   features_description: Str;
   features_image: Str;
