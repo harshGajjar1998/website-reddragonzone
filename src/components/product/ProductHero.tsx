@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useEffectEvent, useState, type CSSProperties } from "react";
 import { useProductChoice } from "@/components/product/ProductChoice";
 import ProductLightbox from "@/components/product/ProductLightbox";
 import ProductPointers from "@/components/product/ProductPointers";
@@ -42,6 +42,14 @@ function withVersion(product: GamingProduct, version: ProductModule | undefined,
       })
     : product.downloads;
   return { ...product, ...(version?.name ? { name: version.name } : {}), ...(version?.specs ? { specs: version.specs } : {}), ...(downloads ? { downloads } : {}) };
+}
+
+/** Reads ?v= on arrival and whenever it changes: Search can link to another version of the page that is already open. */
+function VersionFromAddress({ onChange }: { onChange: (version: string | null) => void }) {
+  const v = useSearchParams().get("v");
+  const changed = useEffectEvent(onChange);
+  useEffect(() => changed(v), [v]);
+  return null;
 }
 
 // API: dynamic data – product details, photos, specs (via props)
@@ -105,15 +113,17 @@ export default function ProductHero({
     setColorPicked(false);
   };
 
-  // A version card (category listing, Search) links here with ?v=<version>: open on that version
-  useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get("v");
-    if (!v) return;
-    const i = modules.findIndex((m) => norm(m.label) === norm(v));
-    if (i >= 0 && i !== current && !modules[i].href) setPicked(i);
-    // Only on arrival: later picks are the visitor's
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  /** The address says ?v=<version> (a version card in a listing or Search, or a pick below), or none: this page's own */
+  const showVersion = (v: string | null) => {
+    const i = v ? modules.findIndex((m) => norm(m.label) === norm(v)) : current;
+    if (i === active || (i >= 0 && i !== current && modules[i].href)) return;
+    pickVersion(i < 0 ? current : i);
+  };
+  /** A pick goes into the address too, so it can be shared and a Search result for any version still counts as new */
+  const chooseVersion = (i: number) => {
+    pickVersion(i);
+    window.history.replaceState(null, "", i === current ? window.location.pathname : `?v=${encodeURIComponent(modules[i].label)}`);
+  };
 
   const router = useRouter();
   /** Up to 4 versions show as buttons (the design's switch); more (the old site's long model lists) as a drop-down */
@@ -129,7 +139,7 @@ export default function ProductHero({
           const i = Number(e.target.value);
           const m = modules[i];
           if (m.href && i !== current) router.push(m.href);
-          else pickVersion(i);
+          else chooseVersion(i);
         }}
         className="block w-full cursor-pointer appearance-none rounded-none border border-ink/50 bg-transparent py-[10px] pr-10 pl-3 font-lexend text-[14px] leading-[1.2] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dragon"
       >
@@ -161,7 +171,7 @@ export default function ProductHero({
           );
         }
         return usable ? (
-          <button key={m.label} type="button" aria-pressed={on} onClick={() => pickVersion(i)} className={cls}>
+          <button key={m.label} type="button" aria-pressed={on} onClick={() => chooseVersion(i)} className={cls}>
             {m.label}
           </button>
         ) : (
@@ -200,6 +210,9 @@ export default function ProductHero({
 
   return (
     <section className={`relative overflow-hidden ${office ? "bg-white" : "bg-silver-mobile lg:bg-silver"}`}>
+      <Suspense fallback={null}>
+        <VersionFromAddress onChange={showVersion} />
+      </Suspense>
       {/* Decoration: spotlight panel to the screen's right edge, its mark, and (Office) the faint outlined wordmark */}
       <div aria-hidden className={`pointer-events-none absolute inset-y-0 right-0 hidden overflow-clip lg:block ${office ? "left-[max(71.2%,calc(50%+305px))]" : "bg-hero-panel left-[max(71.9%,calc(50%+316px))]"}`}>
         {office ? (

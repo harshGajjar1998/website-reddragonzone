@@ -107,3 +107,46 @@
   });
   document.querySelectorAll('form:not([method=dialog])').forEach(f => f.addEventListener('submit', e => e.preventDefault()));
 })();
+
+/* The header of these static samples: search (the live site's products) and the phone menu. */
+(() => {
+  const el = (tag, css, text) => { const e = document.createElement(tag); e.style.cssText = css; if (text) e.textContent = text; return e; };
+  const box = el('dialog', 'margin:0;width:100%;max-width:none;max-height:100dvh;border:0;padding:20px max(16px,calc(50% - 600px)) 32px;background:#2b2b2b;color:#fff;font:400 18px/1.3 "Lexend Deca",sans-serif;box-sizing:border-box');
+  const bar = el('form', 'display:flex;gap:12px;align-items:center'), list = el('div', 'margin-top:20px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))');
+  const input = el('input', 'flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #c5c5c7;border-radius:10px;background:#171717;color:#fff;font:inherit;font-size:16px');
+  input.type = 'search'; input.placeholder = 'Search'; input.setAttribute('aria-label', 'Search products');
+  const title = el('strong', 'flex:1', 'Menu'), shut = el('button', 'width:44px;height:44px;border:0;background:none;color:#fff;font-size:28px;cursor:pointer', '×');
+  shut.type = 'button'; shut.setAttribute('aria-label', 'Close'); shut.onclick = () => box.close();
+  bar.append(input, title, shut); box.append(bar, list); document.body.append(box);
+  bar.onsubmit = e => { e.preventDefault(); input.blur(); };
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const link = (href, name, image) => {
+    const a = el('a', 'display:flex;align-items:center;gap:16px;min-height:44px;padding:8px 12px;border-radius:12px;background:#1f1f1f;color:#fff;text-decoration:none', '');
+    a.href = href;
+    if (image) { const im = new Image(96, 72); im.src = image; im.alt = ''; im.loading = 'lazy'; im.style.cssText = 'width:96px;height:72px;object-fit:contain'; a.append(im); }
+    a.append(el('span', '', name)); return a;
+  };
+  let items;
+  const load = () => items ??= fetch('/catalogue.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(c => c.products.flatMap(p => {
+    const url = `/${p.range}/${p.category}/${p.slug}/`, words = [p.category, p.tagline, ...(p.tags || [])].join(' ');
+    return [{ name: p.name, model: p.model, url, image: p.image?.src, words }, ...(p.versions || []).map(v => ({ name: v.name, model: v.label, url: `${url}?v=${encodeURIComponent(v.label)}`, image: (v.image || p.image)?.src, words }))];
+  }));
+  const show = async () => {
+    const q = input.value.trim().toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+    if (!q.length) { list.replaceChildren(); return; }
+    try {
+      const all = await load(), was = input.value;
+      const hits = all.filter(p => { const t = norm([p.name, p.model, p.words].join(' ')); return q.every(w => t.includes(w)); })
+        .sort((a, b) => norm(b.name).includes(q.join('')) - norm(a.name).includes(q.join('')));
+      if (input.value === was) list.replaceChildren(...(hits.length ? hits.slice(0, 24).map(p => link(p.url, p.name, p.image)) : [el('p', '', 'No results. Try a model number (K552) or a shorter word (mouse).')]));
+    } catch { items = undefined; list.replaceChildren(el('p', '', 'Search is not available here.')); }
+  };
+  input.addEventListener('input', show);
+  const open = search => { input.hidden = !search; title.hidden = search; list.replaceChildren(); input.value = ''; box.showModal(); if (search) input.focus(); };
+  document.querySelectorAll('header button[aria-label="Search"]').forEach(b => { b.onclick = () => open(true); });
+  document.querySelectorAll('header button[aria-label="Open menu"]').forEach(b => { b.onclick = () => {
+    open(false);
+    list.replaceChildren(...[...document.querySelectorAll('header nav[aria-label="Main"] li > a')].map(a => link(a.href, a.textContent.trim())));
+  }; });
+})();

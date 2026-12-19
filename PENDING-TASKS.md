@@ -1,17 +1,23 @@
 # Pending tasks – Redragon website + CMS
 
-Updated 2026-12-10 (checked against both repos' commits to 2026-12-10). Hosting: staging on Hostinger; production will be AWS Singapore (no China server).
+Updated 2026-12-20 (older items checked against both repos' commits to 2026-12-10). Hosting: staging on Hostinger; production will be AWS Singapore (no China server).
 Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Change to be made in design"
 (`3223:4652`), last read 2026-11-26 (newest node 3367). The Figma MCP Starter limit is used up; read the local copy
 `Figma/Red Dragonzone V1.fig/` instead (how: memory note `redragon-figma`).
 
 ## Next
+- [x] **Colours, 3 missing products, search (2026-12-20), on staging:** 464 colour labels corrected from the photos on 311 products
+  (`products:correct-colours`), K568 RGB, K710W-RGB-PRO and M686 added, the broken M918AKB-PRO photo replaced, search on
+  the sample pages and version picks from Search fixed. CMS fede79f. DB backup on the server: `database/before-colours-20261220.sqlite`.
+- [ ] **Send the client `../redragon-catalogue/client-sheet/2026-12-20-Redragon-product-check.xlsx`** (every SKU with photo and
+  colour, wrong-colour and low-quality photos, data problems, missing content). When it comes back: correct colours, SKU
+  codes and specs, remove the wrong-colour photos, load the new photos.
 - [x] **New product pages (design approved 2026-12-19):** built, committed, pushed and on staging with the imports (SKUs, photos,
   49 manuals, impedance). DB backup on the server: `database/before-new-product-pages-20261219-1611.sqlite`. Reports and sources: `~/catalogue-import/`. Docs: website `docs/change-requests/2026-12-19-product-page-layout.md`, CMS
   `docs/change-requests/2026-12-19-catalogue-photos-manuals-sku-screen.md` (has the deploy order). Checked in Chrome on 2026-12-19
   (10 products, 4 widths, real data, no faults). Left: owner checks staging.
   Content to fix in the CMS: BM-4186G text says BM4195; M686-RGB says K596, M711-2 says K530, M721-PRO says K585;
-  real colour names for about 150 versions; 3 old drafts (P407-S, K738-RGB-PRO, S101-3) would bring old photos back;
+  3 old drafts (P407-S, K738-RGB-PRO, S101-3) would bring old photos back;
   7 products can't be saved until an old spec is fixed (H858, HA313, K713RGB-PRO, 7176, CC-2313, BM-4162, GS813). Samples stay at `/samples/product-layouts/` until then. Code backup from
   before: `../redragon-backups/2026-12-19-before-new-product-pages/`.
 - [ ] CMS data: all five M933-ULT versions are marked "Black"; four are mint, cream, green and teal. K734WCG and K734SP need larger photos.
