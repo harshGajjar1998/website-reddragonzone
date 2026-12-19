@@ -28,14 +28,21 @@ const env = { ...process.env };
 if (!preview && cms) {
   const url = `${cms}/api/public/bundle?build=${Date.now()}`;
   let body;
-  try {
-    const res = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(120_000) });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    body = await res.text();
-    JSON.parse(body);
-  } catch (e) {
-    console.error(`Could not fetch the CMS bundle from ${url}: ${e instanceof Error ? e.message : e}`);
-    process.exit(1);
+  // The host sometimes refuses a connection for a moment: try again before failing the deploy
+  const tries = 5;
+  for (let n = 1; !body; n++) {
+    try {
+      const res = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(120_000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      JSON.parse(text);
+      body = text;
+    } catch (e) {
+      const why = e instanceof Error ? [e.message, e.cause?.code ?? e.cause?.message].filter(Boolean).join(": ") : e;
+      console.error(`Could not fetch the CMS bundle from ${url} (try ${n} of ${tries}): ${why}`);
+      if (n === tries) process.exit(1);
+      await new Promise((r) => setTimeout(r, n * 15_000));
+    }
   }
   const file = resolve("node_modules/.cache/redragon/cms-bundle.json");
   mkdirSync(resolve(file, ".."), { recursive: true });
