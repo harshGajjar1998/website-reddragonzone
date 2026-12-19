@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, useSyncExternalStore } from "react";
-import { storeCountries, storesForProduct, type CountryStores, type OfflineStore, type OnlineStore } from "@/data/pages";
+import { countriesWith, directionsHref, storeCountries, storesForProduct, type CountryStores, type OfflineStore, type OnlineStore } from "@/data/pages";
 
 type Mode = "online" | "offline";
 type Coords = { lat: number; lng: number };
@@ -78,8 +78,7 @@ export default function StoreFinder({
   heading: string;
   subtitle: string;
 }) {
-  // The selector lists every country we cover plus any the CMS adds
-  const countries = [...new Set([...storeCountries, ...Object.keys(storesByCountry)])].sort();
+  const countries = countriesWith(storesByCountry);
   // Set when the visitor arrives from a product page's "Where to Buy" button
   const params = useSearchParams();
   const productSlug = params.get("product");
@@ -127,7 +126,8 @@ export default function StoreFinder({
         let best: { country: string; km: number } | null = null;
         for (const [c, s] of Object.entries(storesByCountry)) {
           for (const st of s.offline) {
-            const km = distanceKm(here, st);
+            if (st.lat === undefined || st.lng === undefined) continue;
+            const km = distanceKm(here, { lat: st.lat, lng: st.lng });
             if (!best || km < best.km) best = { country: c, km };
           }
         }
@@ -287,8 +287,12 @@ const noSubscribe = () => () => {};
 function withDistances(stores: OfflineStore[], pos: Coords | null) {
   if (!pos) return stores;
   return stores
-    .map((s) => ({ ...s, distanceKm: Math.round(distanceKm(pos, s) * 10) / 10 }))
-    .sort((a, b) => a.distanceKm - b.distanceKm);
+    .map((s) =>
+      s.lat === undefined || s.lng === undefined
+        ? s
+        : { ...s, distanceKm: Math.round(distanceKm(pos, { lat: s.lat, lng: s.lng }) * 10) / 10 },
+    )
+    .sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity) || 0);
 }
 
 function ResultsHeading({ title, subtitle }: { title: string; subtitle: string }) {
@@ -377,7 +381,7 @@ function TypeBadge({ children }: { children: string }) {
  * design offset; below lg the wrappers become a normal flex layout.
  */
 function OfflineCard({ store, index, active, onSelect }: { store: OfflineStore; index: number; active: boolean; onSelect: () => void }) {
-  const directions = `https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}`;
+  const directions = directionsHref(store);
   const photo = store.image && store.image !== PLACEHOLDER_PHOTO ? store.image : "";
   return (
     <li
@@ -446,13 +450,13 @@ export function StoreMap({
   className?: string;
 }) {
   if (!store) return null;
-  const q = encodeURIComponent(`${store.name}, ${store.address.join(", ")}`);
+  const q = encodeURIComponent([store.name, ...store.address].filter(Boolean).join(", "));
   return (
     <div className={`overflow-hidden rounded-[9px] bg-[#eef1f0] ${className}`}>
       <iframe
-        key={`${store.lat},${store.lng}`}
+        key={store.name}
         title={`Map showing ${store.name}`}
-        src={`https://maps.google.com/maps?q=${q}&ll=${store.lat},${store.lng}&z=13&output=embed`}
+        src={`https://maps.google.com/maps?q=${q}${store.lat !== undefined ? `&ll=${store.lat},${store.lng}` : ""}&z=13&output=embed`}
         className="size-full border-0"
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"

@@ -62,8 +62,9 @@ export type OfflineStore = {
   type: "Retail Store" | "Authorized Retailer";
   /** Two address lines, as on the card */
   address: [string, string];
-  lat: number;
-  lng: number;
+  /** Missing when the CMS has no map position: the map and directions then use the address, and there is no distance */
+  lat?: number;
+  lng?: number;
   image: string;
   /** API: dynamic data – distance from the shopper. Replaced by a live value once "Find stores near me" has the user's location. */
   distanceKm?: number;
@@ -86,31 +87,43 @@ export const storesForProduct = (
 export const whereToBuyHref = (product: { slug: string; name: string }) =>
   `/where-to-buy/?product=${encodeURIComponent(product.slug)}&name=${encodeURIComponent(product.name)}`;
 
-// API: dynamic data – countries shown in the selector (ones without stores show "No stores found")
+// The countries of redragonzone.com's Where to Buy page; the CMS stores add any others.
+// Ones without stores show "No stores found".
 export const storeCountries = [
   "Australia",
   "Brazil",
-  "Canada",
-  "France",
-  "Germany",
+  "China",
+  "Egypt",
   "India",
   "Indonesia",
-  "Italy",
-  "Japan",
-  "Malaysia",
-  "Mexico",
-  "Netherlands",
+  "Iran",
+  "Iraq",
+  "Jordan",
+  "Lebanon",
+  "Morocco",
+  "Pakistan",
   "Philippines",
-  "Saudi Arabia",
-  "Singapore",
+  "Poland",
+  "Romania",
+  "Russia",
+  "Serbia",
   "South Africa",
-  "Spain",
-  "Thailand",
-  "United Arab Emirates",
-  "United Kingdom",
+  "South America",
+  "Syria",
+  "Tunisia",
   "United States",
-  "Vietnam",
+  "Uzbekistan",
 ];
+
+/** Every country to choose from: the list above plus any other with stores in the CMS */
+export const countriesWith = (storesByCountry: Record<string, CountryStores>) =>
+  [...new Set([...storeCountries, ...Object.keys(storesByCountry)])].sort();
+
+/** Google Maps directions to a shop: its exact position when the CMS has one, else its name and address */
+export const directionsHref = (s: OfflineStore) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${
+    s.lat !== undefined && s.lng !== undefined ? `${s.lat},${s.lng}` : encodeURIComponent([s.name, ...s.address].filter(Boolean).join(", "))
+  }`;
 
 /** Category tiles (Figma "Desktop - 8" on the Support page). Art is pre-rendered with shadow + 85% opacity. */
 export type SupportTile = {

@@ -15,7 +15,8 @@ const uniqueBySrc = (images: GalleryImage[]) => images.filter((g, i) => g.src &&
 
 /** "EISA PRO K686WB-RGB-PRO" → ["EISA PRO", "K686", "WB-RGB-PRO"]: the model part is shown in red. */
 function splitName(name: string): [string, string, string] {
-  const m = /(?:^|\s)([A-Z]+-?\d+)(.*)$/i.exec(name);
+  // Two digits or more first: in "K1NG MAX M918-PRO" and "Tiger2 M709-1" the first word isn't the model
+  const m = /(?:^|\s)([A-Z]+-?\d{2,})(.*)$/i.exec(name) ?? /(?:^|\s)([A-Z]+-?\d+)(.*)$/i.exec(name);
   return m ? [name.slice(0, m.index).trim(), m[1], m[2]] : [name, "", ""];
 }
 

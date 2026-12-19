@@ -30,7 +30,7 @@ function TileArt({ art, sizes, className, delay }: { art: Art; sizes: string; cl
 }
 
 /**
- * One 720×308 category tile: copy column and photo frame side by side. Left-column tiles inset their
+ * One 720×308 category tile: copy column and photo frame side by side. The copy sits at the bottom, clear of the ghost word. Left-column tiles inset their
  * copy 96px, right-column tiles 64px, and the right column's patterned background is mirrored vertically.
  */
 function CategoryTile({
@@ -55,13 +55,13 @@ function CategoryTile({
       </div>
       <p
         aria-hidden
-        className="piece pointer-events-none absolute top-14 font-gotham text-[136px] font-black leading-[1.2] tracking-[4.08px] whitespace-nowrap text-[#bababa]"
+        className="piece pointer-events-none absolute top-4 font-gotham text-[136px] font-black leading-[1.2] tracking-[4.08px] whitespace-nowrap text-[#bababa]"
         style={{ left: column === "left" ? -16 : -20, ...piece("left", delay + 100) }}
       >
         {category.ghost}
       </p>
 
-      <div className={`relative flex min-w-0 flex-col items-start justify-center gap-8 pr-4 ${column === "left" ? "pl-24" : "pl-16"}`}>
+      <div className={`relative flex min-w-0 flex-col items-start justify-end gap-2 pr-4 pb-6 ${column === "left" ? "pl-24" : "pl-16"}`}>
         <h3 className="piece font-lexend-deca text-[32px] font-medium leading-[1.2] text-black" style={piece("bottom", delay + 250)}>
           {category.labelLines ? (
             <>
@@ -98,12 +98,12 @@ function MobileTile({ category, flip, delay }: { category: GamingCategory; flip:
       </div>
       <p
         aria-hidden
-        className="piece pointer-events-none absolute left-[-4px] top-1.5 font-gotham text-[72px] font-black leading-[1.2] tracking-[2.16px] whitespace-nowrap text-[#bababa]"
+        className="piece pointer-events-none absolute left-[-4px] -top-2 font-gotham text-[72px] font-black leading-[1.2] tracking-[2.16px] whitespace-nowrap text-[#bababa]"
         style={piece("left", delay + 100)}
       >
         {category.ghost}
       </p>
-      <div className="relative flex min-w-0 flex-col items-start justify-center gap-5 pl-4">
+      <div className="relative flex min-w-0 flex-col items-start justify-end gap-0.5 pb-2.5 pl-4">
         <h3 className="piece font-lexend-deca text-[20px] font-medium leading-[1.2] text-ink" style={piece("bottom", delay + 250)}>
           {category.label}
         </h3>

@@ -12,6 +12,9 @@ The search icon in the top bar did nothing on the new product page designs.
   `/catalogue.json` (products and versions), and the phone menu icon opens the main links.
 - `src/components/product/ProductHero.tsx`: the page follows `?v=<version>` whenever it changes, not only on arrival
   (`VersionFromAddress`). Picking a version on the page also writes it to the address, so the link can be shared.
+- The sample pages load `layout.js?v=20261220`: the CDN keeps the old script for up to 7 days. Change the number when the script changes.
+- `splitName()` in `ProductHero.tsx`: the model code needs two digits, so "K1NG MAX M918AKB-PRO" shows M918 in red and outlined,
+  not K1 (33 product and version names).
 
 ## How to check
 1. Open a sample page, click the search icon, type `k552`, open a result. On a phone, also open the menu icon.

@@ -11,7 +11,8 @@ import SegmentedControl from "@/components/ui/SegmentedControl";
 import type { GamingProduct } from "@/data/gaming";
 import {
   contactHref,
-  storeCountries,
+  countriesWith,
+  directionsHref,
   storesForProduct,
   type DownloadGroup,
   type DownloadOs,
@@ -266,7 +267,7 @@ function Manuals({ product, titleId }: { product: GamingProduct; titleId: string
 
 /* ---------------- Where to buy ---------------- */
 
-function CountryRow({ country, onChange }: { country: string; onChange: (country: string) => void }) {
+function CountryRow({ country, countries, onChange }: { country: string; countries: string[]; onChange: (country: string) => void }) {
   return (
     <label className="flex items-center gap-2 font-lexend-deca text-[16px] leading-[1.6] text-[#626466]">
       Country :
@@ -277,7 +278,7 @@ function CountryRow({ country, onChange }: { country: string; onChange: (country
           onChange={(e) => onChange(e.target.value)}
           className="min-w-0 cursor-pointer appearance-none bg-transparent pr-5 text-ink outline-none [field-sizing:content]"
         >
-          {storeCountries.map((c) => (
+          {countries.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>
@@ -390,7 +391,7 @@ function OfflineRow({ store, index, onSelect }: { store: OfflineStore; index: nu
           </p>
         )}
         <a
-          href={`https://www.google.com/maps/dir/?api=1&destination=${store.lat},${store.lng}`}
+          href={directionsHref(store)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1 font-lexend-deca text-[12px] leading-[15px] font-semibold whitespace-nowrap text-[#e11a2b] hover:underline"
@@ -404,12 +405,13 @@ function OfflineRow({ store, index, onSelect }: { store: OfflineStore; index: nu
 }
 
 function WhereToBuy({ product, titleId }: { product: GamingProduct; titleId: string }) {
-  const [country, setCountry] = useState(() => localeCountry() ?? DEFAULT_COUNTRY);
+  const { storesByCountry } = useChrome();
+  const countries = countriesWith(storesByCountry);
+  const [country, setCountry] = useState(() => localeCountry(countries) ?? DEFAULT_COUNTRY);
   const [mode, setMode] = useState<Mode>("online");
   const [activeStore, setActiveStore] = useState(0);
 
   // API: dynamic data – stores selling this product in the chosen country
-  const { storesByCountry } = useChrome();
   const stores = storesForProduct(storesByCountry, product.slug, country);
   const online = stores?.online ?? [];
   const offline = stores?.offline ?? [];
@@ -426,7 +428,7 @@ function WhereToBuy({ product, titleId }: { product: GamingProduct; titleId: str
 
   const card = (
     <ProductCard product={product}>
-      <CountryRow country={country} onChange={changeCountry} />
+      <CountryRow country={country} countries={countries} onChange={changeCountry} />
     </ProductCard>
   );
 

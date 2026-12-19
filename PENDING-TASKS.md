@@ -20,7 +20,12 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
   3 old drafts (P407-S, K738-RGB-PRO, S101-3) would bring old photos back;
   7 products can't be saved until an old spec is fixed (H858, HA313, K713RGB-PRO, 7176, CC-2313, BM-4162, GS813). Samples stay at `/samples/product-layouts/` until then. Code backup from
   before: `../redragon-backups/2026-12-19-before-new-product-pages/`.
-- [ ] CMS data: all five M933-ULT versions are marked "Black"; four are mint, cream, green and teal. K734WCG and K734SP need larger photos.
+- [x] **2026-12-20:** colours corrected from the photos (incl. M933-ULT), search on product and sample pages, gaming category cards
+  (name at the bottom), 10 FAQs and 43 stores in 17 countries from redragonzone (CMS command `content:sync-faqs-stores`).
+- [ ] Owner sends the client `../redragon-catalogue/client-sheet/2026-12-20-Redragon-product-check.xlsx`. Also ask: the "Key Test Tool" and
+  "Firmware Rescue Tool" the FAQs mention; stores for Egypt, Iran, Iraq, Jordan, Philippines, Tunisia; is `redragon.es` right for South America;
+  is the new Lebanon link right.
+- [ ] K734WCG and K734SP need larger photos.
 - [ ] **Send the client `docs/client-requests/2026-12-07-Redragon-client-requirements.xlsx`** (reply workbook,
   8f42d5a; source `…-client-requirements.md` + `…-product-content-gaps.csv`, 9 merged duplicates removed in 75aa1d9).
   Owner: confirm whether it has been sent. Waiting on: Q1–Q12 answers (Q12 = approve the 12 drafted FAQs); HD photos (645 of 671 products

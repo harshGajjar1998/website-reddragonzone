@@ -704,8 +704,7 @@ function storesByCountry(b: CmsBundle): Record<string, CountryStores> {
         name: st.name,
         type: st.type === "Authorized retailer" ? "Authorized Retailer" : "Retail Store",
         address: [st.address_line1, st.address_line2],
-        lat: st.lat ?? 0,
-        lng: st.lng ?? 0,
+        ...(st.lat && st.lng ? { lat: st.lat, lng: st.lng } : {}),
         image: st.photo || "/images/pages/where-to-buy/store-gamers-hub.png",
       });
       continue;
