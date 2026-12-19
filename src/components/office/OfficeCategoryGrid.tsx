@@ -49,7 +49,7 @@ function TileArt({ src, label, sizes, className, delay }: { src: string; label: 
 
 const ghostWord = "piece pointer-events-none absolute font-gotham font-black leading-[1.2] whitespace-nowrap";
 
-/** One 632×248 tile (Keyboards / Combo): copy column and photo frame side by side */
+/** One 632×248 tile (Keyboards / Combo): copy column and photo frame side by side. The copy sits at the bottom, clear of the ghost word. */
 function ShortTile({ tile, bg, delay }: { tile: OfficeTile; bg: string; delay: number }) {
   return (
     <div className="group/card relative grid h-[248px] grid-cols-[minmax(0,1fr)_300px] overflow-clip border border-black">
@@ -64,10 +64,10 @@ function ShortTile({ tile, bg, delay }: { tile: OfficeTile; bg: string; delay: n
           style={{ transform: bg }}
         />
       </div>
-      <p aria-hidden className={`${ghostWord} left-[-10px] top-0 text-[120px] text-[#b6b6b6]/50`} style={piece("left", delay + 100)}>
+      <p aria-hidden className={`${ghostWord} left-[-10px] -top-5 text-[120px] text-[#b6b6b6]/50`} style={piece("left", delay + 100)}>
         {tile.ghost}
       </p>
-      <div className="relative flex min-w-0 flex-col items-start justify-between pt-12 pb-6 pl-10">
+      <div className="relative flex min-w-0 flex-col items-start justify-end gap-2 pb-6 pl-10">
         <h3 className="piece font-lexend-deca text-[40px] font-medium leading-[1.2] text-ink" style={piece("bottom", delay + 250)}>
           {tile.label}
         </h3>
@@ -90,7 +90,7 @@ function MobileTile({ tile, flip, delay }: { tile: OfficeTile; flip: boolean; de
       <p aria-hidden className={`${ghostWord} left-[-9px] top-[23px] text-[88px] tracking-[-0.88px] text-[#bababa]`} style={piece("left", delay + 100)}>
         {tile.ghost === "Mice" ? "MICE" : tile.ghost}
       </p>
-      <div className="relative flex min-w-0 flex-col items-start justify-between pt-16 pb-5 pl-4">
+      <div className="relative flex min-w-0 flex-col items-start justify-end gap-1 pb-5 pl-4">
         <h3 className="piece font-lexend-deca text-[20px] font-medium leading-[1.2] text-ink" style={piece("bottom", delay + 250)}>
           {tile.label}
         </h3>
@@ -132,7 +132,7 @@ export default function OfficeCategoryGrid({ tall, short }: { tall: OfficeTile; 
             <p aria-hidden className={`${ghostWord} left-[-18px] top-10 text-[152px] text-[#b6b6b6]/50`} style={piece("left", 100)}>
               {tall.ghost}
             </p>
-            <div className="relative flex min-w-0 flex-col items-start justify-between pt-[107px] pb-12 pl-[38px]">
+            <div className="relative flex min-w-0 flex-col items-start justify-end gap-2 pb-12 pl-[38px]">
               <h3 className="piece font-lexend-deca text-[40px] font-medium leading-[1.2] text-ink" style={piece("bottom", 250)}>
                 {tall.label}
               </h3>
