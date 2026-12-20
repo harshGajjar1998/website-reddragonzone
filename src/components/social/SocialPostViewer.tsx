@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import ExternalContent from "@/components/consent/ExternalContent";
 import { embedUrl, type SocialPost } from "@/data/social";
 import { Chevron, ExternalIcon, PlatformIcon, PlayIcon } from "./icons";
 
@@ -13,7 +14,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * (publisher, title, caption, "View on <platform>", three more posts, previous/next with "01 / 05").
  *
  * The post plays here as soon as it opens: a self-hosted MP4 in our own player, otherwise the platform's
- * player (YouTube, TikTok or Instagram). Nothing loads from the platforms until a post is opened; the wall
+ * player (YouTube, TikTok or Instagram) once the visitor allows it. Nothing loads from the platforms before that; the wall
  * shows self-hosted covers. A link we can't embed shows its cover, and play opens the original.
  */
 export default function SocialPostViewer({ posts, start, onClose }: { posts: SocialPost[]; start: number; onClose: () => void }) {
@@ -70,14 +71,18 @@ export default function SocialPostViewer({ posts, start, onClose }: { posts: Soc
               className="aspect-[9/16] h-full max-w-full rounded-[6px] bg-black object-contain"
             />
           ) : embed ? (
-            <iframe
-              key={embed}
-              src={embed}
-              title={`${post.title} (${post.platform} player)`}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write"
-              allowFullScreen
-              className="aspect-[9/16] h-full max-w-full rounded-[6px] border-0 bg-black"
-            />
+            <div className="aspect-[9/16] h-full max-w-full">
+              <ExternalContent service={post.platform} what="video" dark>
+                <iframe
+                  key={embed}
+                  src={embed}
+                  title={`${post.title} (${post.platform} player)`}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write"
+                  allowFullScreen
+                  className="size-full rounded-[6px] border-0 bg-black"
+                />
+              </ExternalContent>
+            </div>
           ) : (
             <a
               href={post.url}

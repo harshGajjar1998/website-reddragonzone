@@ -3,12 +3,12 @@
  * server for Hostinger's Node.js app. That host's Linux is too old for Next's native compiler, so
  * Turbopack can't run there: the preview is built with webpack (WebAssembly compiler) instead.
  *
- * After a static export, writes out/.htaccess with the old-site 301 redirects from the CMS
+ * After a static export, adds the old-site 301 redirects from the CMS to out/.htaccess (from public/.htaccess)
  * (/api/public/redirects/apache) for Apache / LiteSpeed hosts. Netlify ignores the file; the China
  * nginx server gets the same rules from deploy/china/site-build.sh in the CMS repo.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
@@ -56,10 +56,24 @@ const { status } = spawnSync(process.execPath, [require.resolve("next/dist/bin/n
 if (status !== 0 || preview || !existsSync("out")) process.exit(status ?? 1);
 
 try {
-  const res = await fetch(`${cms}/api/public/redirects/apache`, { signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  writeFileSync("out/.htaccess", `${await res.text()}\nErrorDocument 404 /404.html\n`);
-  console.log("Wrote out/.htaccess (old-site redirects)");
+  // A dropped connection must not take the redirects off the live site: try a few times
+  let res;
+  for (let n = 1; !res; n++) {
+    try {
+      const r = await fetch(`${cms}/api/public/redirects/apache`, { signal: AbortSignal.timeout(30_000) });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      res = r;
+    } catch (e) {
+      if (n === 5) throw e;
+      await new Promise((wait) => setTimeout(wait, n * 5_000));
+    }
+  }
+  // After our own rules (security headers, HTTPS, 404 page), never instead of them
+  const rules = `${readFileSync("public/.htaccess", "utf8")}\n${await res.text()}`;
+  // LiteSpeed ignores a file over 64 KB and silently keeps the old one
+  if (Buffer.byteLength(rules) > 64_000) throw new Error(`.htaccess would be ${Buffer.byteLength(rules)} bytes, over the server's 64 KB limit`);
+  writeFileSync("out/.htaccess", rules);
+  console.log(`Wrote out/.htaccess (security headers and old-site redirects, ${Math.round(Buffer.byteLength(rules) / 1024)} KB)`);
 } catch (e) {
   // Never fail the build over redirects: the site works without them.
   console.warn(`Old-site redirects skipped: ${e instanceof Error ? e.message : e}`);

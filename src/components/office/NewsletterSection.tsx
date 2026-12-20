@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Honeypot from "@/components/ui/Honeypot";
 import { Button } from "@/components/ui/Button";
-import FormFeedback from "@/components/ui/FormFeedback";
-import { useNewsletterForm } from "@/lib/forms";
+import EmailFormNote from "@/components/ui/EmailFormNote";
+import { useEmailForm } from "@/lib/forms";
 
 type NewsletterSectionProps = {
   eyebrow: string;
@@ -16,7 +16,7 @@ type NewsletterSectionProps = {
 // API: dynamic data – newsletter block content (via props)
 /** Office "Section 9" (top half) – newsletter sign-up on #bebebe (375px). */
 export default function NewsletterSection({ eyebrow, title, description, images }: NewsletterSectionProps) {
-  const { feedback, sending, onSubmit, onChange, invalid } = useNewsletterForm();
+  const { feedback, sending, onSubmit, onChange, invalid } = useEmailForm("newsletter");
 
   const signUp = (
     <Button
@@ -54,7 +54,7 @@ export default function NewsletterSection({ eyebrow, title, description, images 
           />
           {signUp}
         </form>
-        {feedback && <FormFeedback feedback={feedback} compact className="mt-3" />}
+        <EmailFormNote form="newsletter" feedback={feedback} tone="text-ink/80" className="mt-3" />
         <ul className="mt-6 grid grid-cols-3 gap-4">
           <li className="relative col-span-3 h-[192px] overflow-hidden rounded-[6px]">
             <Image
@@ -105,7 +105,7 @@ export default function NewsletterSection({ eyebrow, title, description, images 
               Sign Up
             </Button>
             {/* Absolute so a message doesn't change the fixed section height */}
-            {feedback && <FormFeedback feedback={feedback} compact className="absolute top-full right-0 left-0 mt-2" />}
+            <EmailFormNote form="newsletter" feedback={feedback} tone="text-ink/80" className="absolute top-full right-0 left-0 mt-2" />
           </form>
         </div>
 

@@ -1,19 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { useNewsletterForm } from "@/lib/forms";
+import { useEmailForm } from "@/lib/forms";
 import Honeypot from "@/components/ui/Honeypot";
 import { Button } from "@/components/ui/Button";
-import FormFeedback from "@/components/ui/FormFeedback";
+import EmailFormNote from "@/components/ui/EmailFormNote";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { useChrome } from "@/components/layout/ChromeProvider";
 import type { Community } from "@/data/home";
 
-/** Figma "Section 6" (top half) – Esports community newsletter sign-up. */
+/** Figma "Section 6" (top half) – "Press Contact": the address lands in the CMS Inbox under Press contacts. */
 // API: dynamic data – copy and photos (CMS homepage "Email signup" section, shown on most pages)
 export default function CommunitySection({ community }: { community?: Community }) {
   const chrome = useChrome();
-  const { feedback, sending, onSubmit, onChange, invalid } = useNewsletterForm();
+  const { feedback, sending, onSubmit, onChange, invalid } = useEmailForm("press");
   // A homepage section passes its own content; other pages show the homepage's first one.
   const c = community ?? chrome.community;
   if (!c) return null;
@@ -50,7 +50,7 @@ export default function CommunitySection({ community }: { community?: Community 
             {c.button}
           </Button>
         </form>
-        {feedback && <FormFeedback feedback={feedback} compact className="mt-3" />}
+        <EmailFormNote form="press" feedback={feedback} tone="text-white/80" className="mt-3" />
         {/* API: dynamic data – community images (mobile) */}
         <ul className="mt-6 grid grid-cols-3 gap-4">
           {c.mobileImages[0] && (
@@ -107,7 +107,7 @@ export default function CommunitySection({ community }: { community?: Community 
               {c.button}
             </Button>
             {/* Absolute so a message doesn't change the fixed section height */}
-            {feedback && <FormFeedback feedback={feedback} compact className="absolute top-full right-0 left-0 mt-2" />}
+            <EmailFormNote form="press" feedback={feedback} tone="text-white/80" className="absolute top-full right-0 left-0 mt-2" />
           </form>
         </div>
 

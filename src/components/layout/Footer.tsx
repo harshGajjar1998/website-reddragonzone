@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useProductRange } from "@/lib/useProductRange";
+import { CookieSettingsLink } from "@/components/consent/CookieBanner";
 import { useChrome } from "./ChromeProvider";
 import ContactLinks from "./ContactLinks";
 import FooterLogo from "./FooterLogo";
@@ -53,7 +54,10 @@ export default function Footer() {
 
           {/* Bottom: copyright + socials */}
           <div className="flex items-center justify-between">
-            <p className="font-lexend text-[12px] leading-normal text-ink/80">{copyright}</p>
+            <p className="flex items-center gap-6 font-lexend text-[12px] leading-normal text-ink/80">
+              {copyright}
+              <CookieSettingsLink />
+            </p>
             <ul className="flex items-center gap-4">
               {/* API: dynamic data – social links */}
               {socialLinks.map((s) => (

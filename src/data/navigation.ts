@@ -105,6 +105,8 @@ export type ChromeContent = {
   copyright: string;
   /** Phone and email from the CMS (Footer screen); empty strings are not shown */
   contact: { phone: string; email: string };
+  /** Policy pages that are live in the CMS (text pages privacy-policy, cookie-policy); missing ones aren't linked */
+  legal: { privacy?: string; cookies?: string };
   socialLinks: SocialLink[];
   community: Community | null;
   /** Settings & SEO logos; each is drawn in a fixed box (object-contain), so a new file can't move the layout */

@@ -1,5 +1,6 @@
 "use client";
 
+import ExternalContent from "@/components/consent/ExternalContent";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -453,15 +454,17 @@ export function StoreMap({
   const q = encodeURIComponent([store.name, ...store.address].filter(Boolean).join(", "));
   return (
     <div className={`overflow-hidden rounded-[9px] bg-[#eef1f0] ${className}`}>
-      <iframe
-        key={store.name}
-        title={`Map showing ${store.name}`}
-        src={`https://maps.google.com/maps?q=${q}${store.lat !== undefined ? `&ll=${store.lat},${store.lng}` : ""}&z=13&output=embed`}
-        className="size-full border-0"
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        allowFullScreen
-      />
+      <ExternalContent service="Google Maps" what="map">
+        <iframe
+          key={store.name}
+          title={`Map showing ${store.name}`}
+          src={`https://maps.google.com/maps?q=${q}${store.lat !== undefined ? `&ll=${store.lat},${store.lng}` : ""}&z=13&output=embed`}
+          className="size-full border-0"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+        />
+      </ExternalContent>
     </div>
   );
 }

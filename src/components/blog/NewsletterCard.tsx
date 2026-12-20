@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Honeypot from "@/components/ui/Honeypot";
-import FormFeedback from "@/components/ui/FormFeedback";
-import { useNewsletterForm } from "@/lib/forms";
+import EmailFormNote from "@/components/ui/EmailFormNote";
+import { useEmailForm } from "@/lib/forms";
 
 /**
  * "Stay in the Game!" newsletter card (Figma "Newslette section", 1312×286).
  * The faint grid overlay sits on top of the copy, fading its right edge as in the design.
  */
 export default function NewsletterCard() {
-  const { feedback, sending, onSubmit, onChange, invalid } = useNewsletterForm();
+  const { feedback, sending, onSubmit, onChange, invalid } = useEmailForm("newsletter");
 
   return (
     <section className="page-frame px-5 pb-10 lg:px-16">
@@ -47,7 +47,7 @@ export default function NewsletterCard() {
             </button>
           </div>
           {/* Absolute on desktop so a message doesn't change the fixed card height */}
-          {feedback && <FormFeedback feedback={feedback} compact className="lg:absolute lg:top-full lg:right-0 lg:left-0 lg:mt-2" />}
+          <EmailFormNote form="newsletter" feedback={feedback} tone="text-[#111]/70" className="lg:absolute lg:top-full lg:right-0 lg:left-0 lg:mt-2" />
         </form>
 
         <Image

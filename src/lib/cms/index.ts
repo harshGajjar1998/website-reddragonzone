@@ -777,6 +777,7 @@ function chrome(b: CmsBundle, community: HomeContent["community"], products: Gam
       products.find((p) => key(p.name) === key(name) || (!!p.model && key(p.model) === key(name)));
     return hit ? productHref(hit) : url;
   };
+  const hasPage = (slug: string) => (b.collections.text_pages ?? []).some((p) => p.slug === slug);
   const search = b.singletons.search;
   const home = b.pages.find((p) => p.slug === "home");
 
@@ -825,6 +826,7 @@ function chrome(b: CmsBundle, community: HomeContent["community"], products: Gam
     footerColumns: navigation.footer.map((c) => ({ title: c.title, links: c.links.map((l) => ({ label: l.label, href: l.url })) })),
     footerBlurb: settings.footer_text || s(home?.sections.find((x) => x.type === "footer")?.data.blurb),
     contact: { phone: (settings.contact_phone ?? "").trim(), email: (settings.contact_email ?? "").trim() },
+    legal: { ...(hasPage("privacy-policy") && { privacy: "/privacy-policy/" }), ...(hasPage("cookie-policy") && { cookies: "/cookie-policy/" }) },
     cardWatermark: settings.card_watermark !== false,
     copyright: (settings.copyright || "© {year} REDRAGON").replace(/\{year\}/g, String(new Date().getFullYear())),
     socialLinks: Object.entries(settings.social).flatMap(([key, href]) =>

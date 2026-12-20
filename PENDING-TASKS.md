@@ -6,6 +6,10 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 `Figma/Red Dragonzone V1.fig/` instead (how: memory note `redragon-figma`).
 
 ## Next
+- [ ] **Email service, Press Contact inbox, cookie consent, security (2026-12-21): on staging.** CMS d5c213a; DB backup `database/before-security-20261221.sqlite`. Policy drafts are in the CMS (not published).
+  7 older CMS tests fail since before this change and need updating. Docs: `docs/change-requests/2026-12-21-cookie-consent-forms-security-headers.md`, CMS `…-email-service-press-inbox-security.md`.
+  Client/owner: AWS SES account, verified domain, production access and key (CMS Email & privacy); company details and legal review for the policy drafts; how long to keep messages.
+  Owner to decide: 3 demo accounts, 2 unused Admin invites, ~23 old database backups on the server, two-step sign-in for Admins.
 - [x] **Product tags (2026-12-20), staging:** CMS Catalogue → Tags; New Gears = products tagged New Arrivals; lists go Featured → New
   Arrivals → rest; Tags filter and card labels. CMS 7f9422e; DB backup `database/before-tags-20261220.sqlite`. Tag many products:
   `artisan products:tag`.

@@ -4,6 +4,7 @@ import { fontVariables } from "@/lib/fonts";
 import CompareBar from "@/components/compare/CompareBar";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import CookieBanner from "@/components/consent/CookieBanner";
 import ScrollReveal from "@/components/layout/ScrollReveal";
 import ChromeProvider from "@/components/layout/ChromeProvider";
 import CmsSection from "@/components/cms/CmsSection";
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <Footer />
           </CmsSection>
           <CompareBar />
+          {!isCmsPreview() && <CookieBanner />}
           <ScrollReveal />
           {isCmsPreview() && <CmsPreviewBridge adminOrigin={process.env.CMS_ADMIN_ORIGIN ?? "http://localhost:5174"} />}
           {/* "Edit this page" for CMS users who opted in (renders nothing for visitors) */}

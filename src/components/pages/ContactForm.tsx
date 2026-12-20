@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useChrome } from "@/components/layout/ChromeProvider";
 import FormFeedback from "@/components/ui/FormFeedback";
 import Honeypot from "@/components/ui/Honeypot";
 import { enquiryFromSlug, type EnquiryType } from "@/data/pages";
@@ -30,6 +32,8 @@ const REQUIRED = [
   { name: "enquiry", word: "enquiry" },
   { name: "message", word: "message" },
 ];
+
+const AGREE = "Please tick the box to agree before you send.";
 
 function Field({
   id,
@@ -62,6 +66,7 @@ export default function ContactForm({ enquiryTypes, enquiry }: { enquiryTypes: s
   const [invalid, setInvalid] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [sending, setSending] = useState(false);
+  const { legal } = useChrome();
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -80,10 +85,18 @@ export default function ContactForm({ enquiryTypes, enquiry }: { enquiryTypes: s
       return;
     }
 
+    const { agree, ...message } = values;
+    if (!agree) {
+      setInvalid(["agree"]);
+      setFeedback({ tone: "error", text: AGREE });
+      form.querySelector<HTMLElement>('[name="agree"]')?.focus();
+      return;
+    }
+
     setInvalid([]);
     setSending(true);
     try {
-      await submitForm("contact", values);
+      await submitForm("contact", message);
       setFeedback({ tone: "success", text: FORM_SUCCESS });
       form.reset();
     } catch (err) {
@@ -167,15 +180,38 @@ export default function ContactForm({ enquiryTypes, enquiry }: { enquiryTypes: s
           />
         </div>
 
+        <label className="mt-4 flex cursor-pointer items-start gap-2.5 font-lexend-deca text-[13px] font-light leading-[1.45] text-ink">
+          <input
+            type="checkbox"
+            name="agree"
+            value="1"
+            required
+            aria-invalid={bad("agree") || undefined}
+            className={`mt-px size-[18px] shrink-0 cursor-pointer accent-crimson ${bad("agree") ? "outline outline-2 outline-[#d32632]" : ""}`}
+          />
+          <span>
+            I agree that Redragon uses these details to answer me
+            {legal.privacy && (
+              <>
+                , as described in the{" "}
+                <Link href={legal.privacy} target="_blank" className="underline underline-offset-2 hover:text-crimson">
+                  Privacy Policy
+                </Link>
+              </>
+            )}
+            . *
+          </span>
+        </label>
+
         <button
           type="submit"
           disabled={sending}
-          className="mt-6 h-12 cursor-pointer rounded-[4px] bg-crimson font-lexend-deca text-[16px] font-semibold uppercase tracking-[1px] text-white transition-colors hover:bg-[#c3151c] disabled:cursor-wait disabled:opacity-70"
+          className="mt-5 h-12 cursor-pointer rounded-[4px] bg-crimson font-lexend-deca text-[16px] font-semibold uppercase tracking-[1px] text-white transition-colors hover:bg-[#c3151c] disabled:cursor-wait disabled:opacity-70"
         >
           {sending ? "Sending…" : "Submit"}
         </button>
 
-        {feedback && <FormFeedback feedback={feedback} className="mt-6" />}
+        {feedback && <FormFeedback feedback={feedback} className="mt-4" />}
       </form>
     </div>
   );

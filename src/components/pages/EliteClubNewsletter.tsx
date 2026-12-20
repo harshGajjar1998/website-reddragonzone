@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Honeypot from "@/components/ui/Honeypot";
-import FormFeedback from "@/components/ui/FormFeedback";
-import { useNewsletterForm } from "@/lib/forms";
+import EmailFormNote from "@/components/ui/EmailFormNote";
+import { useEmailForm } from "@/lib/forms";
 
 /** About page "newsletter-section" – dark boxed sign-up with red outline (1440×385 on #0f1115). */
 export default function EliteClubNewsletter() {
-  const { feedback, sending, onSubmit, onChange, invalid } = useNewsletterForm();
+  const { feedback, sending, onSubmit, onChange, invalid } = useEmailForm("newsletter");
 
   return (
     <section className="bg-[#0f1115]">
@@ -49,7 +49,7 @@ export default function EliteClubNewsletter() {
               <Image src="/icons/pages/signup-chevron.svg" alt="" width={18} height={16} className="h-3.5 w-auto" />
             </button>
             {/* Absolute on desktop so a message doesn't change the fixed card height */}
-            {feedback && <FormFeedback feedback={feedback} compact className="w-full lg:absolute lg:top-full lg:right-0 lg:left-0 lg:mt-1" />}
+            <EmailFormNote form="newsletter" feedback={feedback} tone="text-center text-[#9ba3af]" className="w-full lg:absolute lg:top-full lg:right-0 lg:left-0 lg:mt-1" />
           </form>
         </div>
       </div>

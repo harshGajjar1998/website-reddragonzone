@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { CookieSettingsLink } from "@/components/consent/CookieBanner";
 import { useChrome } from "./ChromeProvider";
 import { useProductRange } from "@/lib/useProductRange";
 import ContactLinks from "./ContactLinks";
@@ -84,6 +85,9 @@ export default function MobileFooter() {
           ))}
         </ul>
         <p className="mt-6 text-center font-lexend text-[12px] leading-normal text-ink/80">{copyright}</p>
+        <p className="mt-2 text-center font-lexend text-[12px] text-ink/80">
+          <CookieSettingsLink className="p-2" />
+        </p>
       </div>
     </footer>
   );

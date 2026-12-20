@@ -11,13 +11,23 @@ export type FeedbackTone = "success" | "error";
 export type Feedback = { tone: FeedbackTone; text: string };
 
 export const FORM_SUCCESS = "Thanks, we'll be in touch";
+/** Sign-ups only count after the link in the email is clicked */
+export const NEWSLETTER_SUCCESS = "Thanks! Please check your email to confirm";
 export const FORM_ERROR = "Something went wrong, try again";
 export const INVALID_EMAIL = "Please enter a valid email address.";
 export const requiredMessage = (field: string) => `Please fill this in. Your ${field} is required.`;
 
 export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
-export type FormName = "contact" | "newsletter";
+export type FormName = "contact" | "press" | "newsletter";
+/** The forms that only ask for an email address */
+export type EmailForm = Exclude<FormName, "contact">;
+
+/**
+ * Which privacy wording each form shows, stored with the message as proof of what the visitor agreed to.
+ * Raise the number when the wording next to the form changes.
+ */
+const CONSENT: Record<FormName, string> = { contact: "contact-v1", press: "press-v1", newsletter: "newsletter-v1" };
 
 /** A failed send; `message` is safe to show the visitor. */
 export class FormError extends Error {}
@@ -33,7 +43,7 @@ export async function submitForm(form: FormName, data: Record<string, string>) {
     res = await fetch(`${process.env.CMS_FORMS_URL}/${form}`, {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ ...data, page: window.location.pathname }),
+      body: JSON.stringify({ ...data, consent: CONSENT[form], page: window.location.pathname }),
     });
   } catch {
     throw new FormError("Couldn't send. Check your connection and try again.");
@@ -48,8 +58,8 @@ export async function submitForm(form: FormName, data: Record<string, string>) {
 /** The visitor-facing text for an error thrown by submitForm. */
 export const errorText = (err: unknown) => (err instanceof FormError ? err.message : FORM_ERROR);
 
-/** Validation, sending and feedback shared by every newsletter sign-up box. */
-export function useNewsletterForm() {
+/** Validation, sending and feedback shared by every email-only box: newsletter sign-ups and Press Contact. */
+export function useEmailForm(name: EmailForm) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [sending, setSending] = useState(false);
 
@@ -64,8 +74,8 @@ export function useNewsletterForm() {
 
     setSending(true);
     try {
-      await submitForm("newsletter", { ...values, email });
-      setFeedback({ tone: "success", text: FORM_SUCCESS });
+      await submitForm(name, { ...values, email });
+      setFeedback({ tone: "success", text: name === "newsletter" ? NEWSLETTER_SUCCESS : FORM_SUCCESS });
       form.reset();
     } catch (err) {
       setFeedback({ tone: "error", text: errorText(err) });
