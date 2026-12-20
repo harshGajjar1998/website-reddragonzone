@@ -265,7 +265,7 @@ function Tile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; 
       <span
         aria-hidden
         className={`pointer-events-none absolute left-[-16px] font-gotham text-[80px] font-black tracking-[2.4px] text-[#bababa]/60 ${
-          tile.lines ? "top-[53px] leading-[0.9]" : "top-[77px] leading-[1.2] whitespace-nowrap"
+          tile.lines ? "top-2 leading-[0.9]" : "top-10 leading-[1.2] whitespace-nowrap"
         }`}
       >
         {tile.lines ? (
@@ -278,7 +278,7 @@ function Tile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; 
           tile.ghost
         )}
       </span>
-      <span className="relative self-center pr-2 font-lexend-deca text-[30px] font-medium leading-[1.2] text-ink" style={{ paddingLeft: tile.inset }}>
+      <span className="relative self-end pr-2 pb-6 font-lexend-deca text-[30px] font-medium leading-[1.2] text-ink" style={{ paddingLeft: tile.inset }}>
         {tile.lines ? (
           <>
             {tile.lines[0]}
@@ -302,7 +302,7 @@ function Tile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; 
   );
 }
 
-/** Mobile tile – Figma "Support — Mobile" categories: 154px high, pattern, watermark; the label on top, a photo frame below. */
+/** Mobile tile – Figma "Support — Mobile" categories: 154px high, pattern, watermark on top, then a photo frame, the label at the bottom. */
 function MobileTile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; onSelect: () => void }) {
   return (
     <button
@@ -318,13 +318,13 @@ function MobileTile({ tile, active, onSelect }: { tile: SupportTile; active: boo
         aria-hidden
         className="pointer-events-none absolute left-[-6px] top-2 font-gotham text-[29px] font-black uppercase leading-[35px] whitespace-nowrap text-[#bababa]/60"
       >
-        {tile.ghost.replace(/s+/g, " ")}
+        {tile.ghost.replace(/\s+/g, " ")}
       </span>
-      <span className="relative font-lexend-deca text-[18px] font-medium leading-[22px] text-ink">{tile.label}</span>
       {/* Photo frame: the rest of the tile; the whole product always fits inside it */}
-      <span className="pointer-events-none relative mt-2 min-h-0 flex-1">
-        <Image src={tile.art.src} alt="" fill sizes="180px" className="object-contain object-right-bottom" />
+      <span className="pointer-events-none relative min-h-0 flex-1">
+        <Image src={tile.art.src} alt="" fill sizes="180px" className="object-contain object-right" />
       </span>
+      <span className="relative mt-2 font-lexend-deca text-[18px] font-medium leading-[22px] text-ink">{tile.label}</span>
       {/* Same 20% dim as the desktop tiles, lifted when selected */}
       <span aria-hidden className={`absolute inset-0 bg-black/20 transition-opacity ${active ? "opacity-0" : ""}`} />
     </button>
