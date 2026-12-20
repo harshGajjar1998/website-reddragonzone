@@ -162,7 +162,7 @@ export default function ProductHero({
         const on = i === active;
         const usable = i === current || !!m.href || onPage(m);
         const cls = `flex min-w-0 flex-1 items-center justify-center px-2 py-[10px] text-center font-lexend text-[12px] leading-[1.2] [overflow-wrap:anywhere] ${
-          on ? `bg-[#e60012] ${office ? "text-white" : "text-[#1f1c1c]"}` : usable ? "cursor-pointer text-ink hover:bg-black/5" : "text-ink/35"
+          on ? "bg-[#e60012] text-white" : usable ? "cursor-pointer text-ink hover:bg-black/5" : "text-ink/35"
         } ${i > 0 ? "border-l border-ink/50" : ""}`;
         if (m.href && i !== current) {
           return (

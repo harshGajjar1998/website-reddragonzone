@@ -162,8 +162,8 @@ Not to commit: `Figma/`. (`UI-Errors/` and `2026-11-24-figma-design-update.md` w
   waiting for an Editor.
 
 ## Hosting and deploys
-- [ ] Faster deploys: built and tested 2026-12-20 (one archive over SSH, FTPS as fallback; `docs/change-requests/2026-12-20-faster-deploys.md`).
-  Left: the owner runs `scripts/setup-deploy-key.sh` once, then run the deploy workflow and time it.
+- [x] **Faster deploys (2026-12-20):** one archive over SSH, FTPS as fallback. First run: 1 min 50 s in all, upload 20 s (was ~30 min).
+  `docs/change-requests/2026-12-20-faster-deploys.md`; new key: `scripts/setup-deploy-key.sh`.
 
 ## Later: AWS production (owner, 2026-12-10: nothing on AWS until everything else is complete; don't suggest it before then)
 - [ ] Adapt `deploy/china` to `deploy/aws` (CloudFront, SES, S3).
