@@ -1,11 +1,11 @@
-# Builds the static site and uploads what changed to a plain Hostinger website (LiteSpeed) over FTPS
-# (scripts/deploy-ftp.sh).
+# Builds the static site and uploads what changed to a plain Hostinger website (LiteSpeed): as one archive
+# over SSH (scripts/deploy-ssh.sh), or over FTPS (scripts/deploy-ftp.sh) without the SSH secrets or when SSH fails.
 # Runs on pushes to this branch, by hand (Actions → Run workflow), and when the CMS publishes
 # (it calls the workflow_dispatch API with its GitHub token; see CMS_GITHUB_* in the CMS .env).
 #
 # Repository settings → Secrets and variables → Actions:
 #   variables  CMS_API_URL (the CMS), FTP_HOST, FTP_USER (an FTP account limited to the website's folder)
-#   secret     FTP_PASSWORD
+#   secrets    FTP_PASSWORD, and DEPLOY_SSH_KEY / _TARGET / _PORT / _HOST_KEY (set by scripts/setup-deploy-key.sh)
 name: Deploy to Hostinger
 
 on:
@@ -31,7 +31,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # A full upload (first deploy, or after one was cut short) takes ~25 min; a normal publish a minute or two
+    # A full upload (first deploy, or after one was cut short) takes ~25 min over FTPS; over SSH any deploy is a minute or two
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +81,20 @@ jobs:
           mv out/.htaccess.new out/.htaccess
           head -8 out/.htaccess
 
+      - name: Upload over SSH (one archive of the changed files)
+        id: ssh
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_TARGET: ${{ secrets.DEPLOY_SSH_TARGET }}
+          DEPLOY_SSH_PORT: ${{ secrets.DEPLOY_SSH_PORT }}
+          DEPLOY_SSH_HOST_KEY: ${{ secrets.DEPLOY_SSH_HOST_KEY }}
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ]; then echo "No SSH key set up; using FTPS"
+          elif timeout 600 bash scripts/deploy-ssh.sh out; then echo "done=yes" >> "$GITHUB_OUTPUT"
+          else echo "::warning::The SSH upload failed; using FTPS instead (slower)"; fi
+
       - name: Upload over FTPS (changed files only)
+        if: ${{ steps.ssh.outputs.done != 'yes' }}
         env:
           FTP_HOST: ${{ vars.FTP_HOST }}
           FTP_USER: ${{ vars.FTP_USER }}
