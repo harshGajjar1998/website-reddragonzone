@@ -9,8 +9,7 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 - [x] **Product tags (2026-12-20), staging:** CMS Catalogue → Tags; New Gears = products tagged New Arrivals; lists go Featured → New
   Arrivals → rest; Tags filter and card labels. CMS 7f9422e; DB backup `database/before-tags-20261220.sqlite`. Tag many products:
   `artisan products:tag`.
-- [ ] Owner: check the 14 Featured products; remove the "KEYWORDS" placeholder on phone cards?; 655 product drafts on staging only repeat
-  the live product ("changes not published" in the list): discard them?
+- [ ] Owner: check the 14 Featured products. (The "Keywords" placeholder label is gone from 3 products, 2026-12-20.)
 - [x] **Colours, 3 missing products, search (2026-12-20), on staging:** 464 colour labels corrected from the photos on 311 products
   (`products:correct-colours`), K568 RGB, K710W-RGB-PRO and M686 added, the broken M918AKB-PRO photo replaced, search on
   the sample pages and version picks from Search fixed. CMS fede79f. DB backup on the server: `database/before-colours-20261220.sqlite`.
