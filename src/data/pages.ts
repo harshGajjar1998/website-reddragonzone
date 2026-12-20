@@ -131,8 +131,6 @@ export type SupportTile = {
   cmsId?: number;
   slug: string;
   label: string;
-  /** Two-line label (Content Creation) */
-  lines?: [string, string];
   ghost: string;
   width: number;
   art: { src: string; width: number; height: number; left: number; top: number };

@@ -23,6 +23,9 @@ export const RANGES: Record<ProductRange, { label: string; base: string }> = {
    Categories
    ------------------------------------------------------------------ */
 
+/** A product tag. `key` is fixed for the ones the site gives a place to ("featured", "new-arrivals", "best-sellers"). */
+export type ProductLabel = { key: string; name: string };
+
 export type FilterGroup = {
   title: string;
   options: string[];
@@ -174,6 +177,8 @@ export type GamingProduct = {
   largeArt?: ArtSpec;
   /** Values matched against the category's filter options */
   tags?: string[];
+  /** Labels from the CMS (Catalogue → Tags): shown on cards, in the Tags filter, and they order the lists */
+  labels?: ProductLabel[];
   /** Category page only: the filter options this product matches (tags plus options named in its name, tagline or specs); see listingFor() in lib/cms */
   filterTags?: string[];
   /** Spec filter options this product matches ("Connection: 2.4 GHz"), from the CMS spec values */
@@ -257,6 +262,8 @@ export function versionCards(product: GamingProduct): GamingProduct[] {
     return [
       {
         ...product,
+        // The tags are on the product, so its versions don't all move up the list with it
+        labels: undefined,
         name: m.name || m.label,
         model: m.label,
         version: m.label,

@@ -123,7 +123,7 @@ function MobileSlide({ product, label }: { product: FeaturedProduct; label: stri
         </h3>
         {product.description && (
           <p
-            className="feat-piece mt-1.5 max-w-[310px] font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-ink/60"
+            className="feat-piece mt-1.5 line-clamp-4 max-w-[310px] font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-ink/60"
             style={layer(120, 100)}
           >
             {product.description}

@@ -6,6 +6,9 @@ every "s" ("HEAD ET"), because a pattern meant to match spaces matched the lette
 **Approach:** the name sits at the bottom of the card and the background word moved up (desktop 77 → 40px, two-line 53 → 8px).
 On phones the order is now background word, photo, name.
 
+"Content Creation" is on one line, like the other cards, here and on the Gaming page (`CategorySlider.tsx`). The CMS two-line label
+no longer affects the Support cards.
+
 **File:** `src/components/pages/SupportCenter.tsx` (`Tile`, `MobileTile`).
 
 **How to check:** `/support/`, the category cards below the banner, on desktop and phone.

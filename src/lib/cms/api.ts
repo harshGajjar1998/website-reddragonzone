@@ -81,6 +81,8 @@ export type CmsProduct = {
   series: Str;
   keywords: Str;
   tags: Str[];
+  /** CMS Catalogue → Tags; `key` is fixed for the built-in ones (featured, new-arrivals, best-sellers), else '' */
+  product_tags?: { id: number; key: Str; name: Str }[];
   gallery: (CmsImage & { bg: Str })[];
   /** Photos below the hero, in their own shape */
   story_photos?: CmsStoryPhoto[];

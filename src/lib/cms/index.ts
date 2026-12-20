@@ -108,27 +108,38 @@ const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const names = (text: string, option: string) =>
   [option, option.replace(/\s*\(.*\)$/, "")].some((o) => o && new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(o)}(?![\\p{L}\\p{N}])`, "iu").test(text));
 
+/** Tags that lead every product list, in this order */
+const LIST_ORDER = ["featured", "new-arrivals"];
+const TAG_FILTER = "Tags";
+const tagOption = (name: string) => `${TAG_FILTER}: ${name}`;
+
 /**
  * A category page's filters and products. Products imported from the old site carry its sub-category
  * tags ("CPU Coolers", "RGB Mice") rather than the CMS filter options, so a product also matches an
  * option its name, tagline, tags or specs name. Without spec filters, tags no filter covers become a "Type" group, and
  * options no product matches are left out. Versions without a page of their own follow their product as cards
- * of their own (versionCards()), as the old site listed them.
+ * of their own (versionCards()), as the old site listed them. Products tagged Featured lead the list, then New Arrivals.
  */
 export function listingFor<C extends GamingCategory>(category: C, list: GamingProduct[]): { category: C; products: GamingProduct[] } {
-  const inCategory = productsIn(list, category.slug).flatMap((p) => [p, ...versionCards(p)]);
+  const place = (p: GamingProduct) => {
+    const at = LIST_ORDER.findIndex((key) => p.labels?.some((l) => l.key === key));
+    return at < 0 ? LIST_ORDER.length : at;
+  };
+  // (sort is stable: within each group the CMS order stays)
+  const inCategory = productsIn(list, category.slug).flatMap((p) => [p, ...versionCards(p)]).sort((a, b) => place(a) - place(b));
   const options = category.filters.flatMap((g) => g.options);
   // Spec filters ("Connection: Wired") already hold what the old tags said (the CMS filled them from the tags),
   // so a "Type" group of leftover tags is only built for categories with written filters.
   const specFilters = category.filters.some((g) => g.options.some((o) => o.startsWith(`${g.title}: `)));
   const types = specFilters ? [] : [...new Set(inCategory.flatMap((p) => p.tags ?? []))].filter((t) => !options.some((o) => names(t, o)));
-  const groups = [...(types.length ? [{ title: "Type", options: types }] : []), ...category.filters];
+  const labels = [...new Set(inCategory.flatMap((p) => p.labels ?? []).map((l) => tagOption(l.name)))];
+  const groups = [...(labels.length ? [{ title: TAG_FILTER, options: labels }] : []), ...(types.length ? [{ title: "Type", options: types }] : []), ...category.filters];
 
   const products = inCategory.map((p) => {
     const text = [p.name, p.tagline, ...(p.tags ?? []), ...(p.specs?.technical.flatMap((g) => g.items) ?? [])].join("\n");
     // Spec filters ("Connection: 2.4 GHz") match the product's facets; written filters match its text.
     const matched = options.filter((o) => p.tags?.includes(o) || p.facets?.includes(o) || names(text, o));
-    return { ...p, filterTags: [...new Set([...(p.tags ?? []), ...matched])] };
+    return { ...p, filterTags: [...new Set([...(p.tags ?? []), ...(p.labels ?? []).map((l) => tagOption(l.name)), ...matched])] };
   });
   const filters = groups
     .map((g) => ({ ...g, options: g.options.filter((o) => products.some((p) => p.filterTags.includes(o))) }))
@@ -301,6 +312,7 @@ function product(p: CmsProduct, dims: Dims, downloads?: DownloadGroup[]): Gaming
     ...(smallArt ? { smallArt } : {}),
     ...(largeArt ? { largeArt } : {}),
     tags: nonEmpty(p.tags),
+    ...(p.product_tags?.length ? { labels: p.product_tags.map(({ key, name }) => ({ key, name })) } : {}),
     ...(p.facets?.length ? { facets: p.facets } : {}),
     gallery: nonEmpty(
       p.gallery.map((g) => ({
@@ -602,6 +614,31 @@ function officeContent(b: CmsBundle, products: GamingProduct[], dims: Dims): Off
 const s = (v: unknown) => (typeof v === "string" ? v : "");
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
+type GearSlide = { series: string; model: string; description: string; url: string; image: string };
+/** The New Gears carousel has room for this many */
+const MAX_GEARS = 10;
+
+/**
+ * New Gears: the products tagged New Arrivals. A slide written in the CMS gives the product it links to its own
+ * text and picture, and those come first, in their order. With no tagged product the written slides show as they are.
+ */
+function newGears(written: GearSlide[], products: CmsProduct[]): GearSlide[] {
+  const path = (url: string) => url.split(/[?#]/)[0].replace(/\/+$/, "");
+  const tagged = products.filter((p) => p.product_tags?.some((t) => t.key === "new-arrivals"));
+  if (!tagged.length) return written;
+  const own = written.filter((w) => tagged.some((p) => path(p.path) === path(w.url)));
+  const rest = tagged
+    .filter((p) => !own.some((w) => path(w.url) === path(p.path)))
+    .map((p): GearSlide => {
+      // "EISA PRO K686WB-RGB" → series "EISA PRO", model "K686WB-RGB"
+      const at = p.name.search(/(?:^|\s)[A-Z]+-?\d{2,}/i);
+      const [series, model] = at > 0 ? [p.name.slice(0, at).trim(), p.name.slice(at).trim()] : [p.series, p.name];
+      return { series, model, description: p.tagline, url: p.path, image: p.images[0] ?? "" };
+    })
+    .filter((g) => g.image);
+  return [...own, ...rest].slice(0, MAX_GEARS);
+}
+
 function homeContent(b: CmsBundle): HomeContent {
   const page = b.pages.find((p) => p.slug === "home");
   const img = (src: unknown, alt: unknown): Img => ({ src: s(src), alt: s(alt) });
@@ -665,7 +702,7 @@ function homeContent(b: CmsBundle): HomeContent {
         blocks.push({
           type: "featured",
           ids: [id],
-          products: arr<{ series: string; model: string; description: string; url: string; image: string }>(d.items).map((p, i) => ({
+          products: newGears(arr<GearSlide>(d.items), b.products).map((p, i) => ({
             id: `${i}-${p.model}`,
             series: p.series,
             model: p.model,
@@ -817,7 +854,6 @@ function pagesContent(b: CmsBundle, dims: Dims): PagesContent {
       cmsId: t.id,
       slug: t.slug,
       label: t.label,
-      ...(t.label_lines.length === 2 ? { lines: pair(t.label_lines) } : {}),
       ghost: t.ghost,
       width: l?.width ?? 464,
       inset: l?.inset ?? (i % 3 === 0 ? 88 : 40),

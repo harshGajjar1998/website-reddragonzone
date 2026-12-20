@@ -264,30 +264,12 @@ function Tile({ tile, active, onSelect }: { tile: SupportTile; active: boolean; 
       )}
       <span
         aria-hidden
-        className={`pointer-events-none absolute left-[-16px] font-gotham text-[80px] font-black tracking-[2.4px] text-[#bababa]/60 ${
-          tile.lines ? "top-2 leading-[0.9]" : "top-10 leading-[1.2] whitespace-nowrap"
-        }`}
+        className="pointer-events-none absolute top-10 left-[-16px] font-gotham text-[80px] leading-[1.2] font-black tracking-[2.4px] whitespace-nowrap text-[#bababa]/60"
       >
-        {tile.lines ? (
-          <>
-            {tile.lines[0]}
-            <br />
-            {tile.lines[1]}
-          </>
-        ) : (
-          tile.ghost
-        )}
+        {tile.ghost}
       </span>
-      <span className="relative self-end pr-2 pb-6 font-lexend-deca text-[30px] font-medium leading-[1.2] text-ink" style={{ paddingLeft: tile.inset }}>
-        {tile.lines ? (
-          <>
-            {tile.lines[0]}
-            <br />
-            {tile.lines[1]}
-          </>
-        ) : (
-          tile.label
-        )}
+      <span className="relative self-end pb-6 font-lexend-deca text-[30px] font-medium leading-[1.2] whitespace-nowrap text-ink" style={{ paddingLeft: tile.inset }}>
+        {tile.label}
       </span>
       {/* Photo frame: the whole product always fits inside it */}
       <span className="pointer-events-none relative m-4">
@@ -324,7 +306,7 @@ function MobileTile({ tile, active, onSelect }: { tile: SupportTile; active: boo
       <span className="pointer-events-none relative min-h-0 flex-1">
         <Image src={tile.art.src} alt="" fill sizes="180px" className="object-contain object-right" />
       </span>
-      <span className="relative mt-2 font-lexend-deca text-[18px] font-medium leading-[22px] text-ink">{tile.label}</span>
+      <span className="relative mt-2 font-lexend-deca text-[min(18px,4.2vw)] font-medium leading-[22px] whitespace-nowrap text-ink">{tile.label}</span>
       {/* Same 20% dim as the desktop tiles, lifted when selected */}
       <span aria-hidden className={`absolute inset-0 bg-black/20 transition-opacity ${active ? "opacity-0" : ""}`} />
     </button>

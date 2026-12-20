@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import CompareToggle from "@/components/compare/CompareToggle";
 import { productHref, type FilterGroup, type GamingCategory, type GamingProduct } from "@/data/gaming";
 import Collapse from "@/components/ui/Collapse";
+import TagBadges from "@/components/product/TagBadges";
 import ProductCard from "./ProductCard";
 
 /** Spec filters (CMS spec masters) name their options "Connection: 2.4 GHz" so they stay unique; show "2.4 GHz". */
@@ -217,6 +218,7 @@ function MobileProductCard({ product }: { product: GamingProduct }) {
           <p className="absolute top-3 right-3 left-3 truncate text-right font-lexend text-[12px] uppercase leading-[1.2] text-ink">
             {product.keywords}
           </p>
+          <TagBadges labels={product.labels} className="absolute bottom-2 left-2" />
         </div>
         <h3 className="mt-4 font-lexend text-[16px] font-medium uppercase leading-[1.2] tracking-[-0.16px] text-ink">
           {product.name}

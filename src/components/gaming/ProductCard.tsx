@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import CompareToggle from "@/components/compare/CompareToggle";
+import TagBadges from "@/components/product/TagBadges";
 import { productHref, type GamingProduct } from "@/data/gaming";
 
 type Size = "large" | "small";
@@ -88,6 +89,7 @@ export default function ProductCard({ product, size }: { product: GamingProduct;
         {/* Image slot: takes the space between header and footer; the photo is fitted inside and clipped to it */}
         <div className={`relative min-h-0 flex-1 overflow-hidden ${s.image}`}>
           <Image src={product.image.src} alt={product.name} fill sizes={s.sizes} className="object-contain" />
+          <TagBadges labels={product.labels} named={2} className="absolute top-0 left-0" />
         </div>
 
         {/* Footer: kept free for the hover tagline and arrow */}

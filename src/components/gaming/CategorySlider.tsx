@@ -62,7 +62,7 @@ function CategoryTile({
       </p>
 
       <div className={`relative flex min-w-0 flex-col items-start justify-end gap-2 pr-4 pb-6 ${column === "left" ? "pl-24" : "pl-16"}`}>
-        <h3 className="piece font-lexend-deca text-[32px] font-medium leading-[1.2] text-black" style={piece("bottom", delay + 250)}>
+        <h3 className="piece font-lexend-deca text-[32px] font-medium leading-[1.2] whitespace-nowrap text-black" style={piece("bottom", delay + 250)}>
           {category.labelLines ? (
             <>
               {category.labelLines[0]}
