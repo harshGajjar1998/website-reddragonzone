@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { compareId, productLabels } from "@/data/compare";
-import type { Catalogue, GamingProduct } from "@/data/gaming";
+import { compareGroup, compareGroupLabel, type Catalogue, type GamingProduct } from "@/data/gaming";
 import { COMPARE_MAX, clearCompare, removeFromCompare, setCompareAt } from "@/lib/compare";
 
 /* ------------------------------------------------------------------
@@ -110,7 +110,7 @@ function ModelField({
   });
 
   const choose = (product: GamingProduct) => {
-    setCompareAt(index, compareId(product));
+    setCompareAt(index, compareId(product), compareGroup(product), compareGroupLabel(product));
     setQuery("");
     onClose();
   };

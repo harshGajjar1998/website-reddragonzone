@@ -2,7 +2,7 @@
    Facts from a product's CMS specs ("Label: value" lines), used by the product page's
    description fallback and its "Compare similar products" table
    ------------------------------------------------------------------ */
-import type { GamingProduct } from "@/data/gaming";
+import { compareGroup, type GamingProduct } from "@/data/gaming";
 
 const cache = new WeakMap<GamingProduct, Map<string, string>>();
 
@@ -62,8 +62,10 @@ export function similarProducts(product: GamingProduct, products: GamingProduct[
     }
     return n;
   };
+  // In a combined category only the same kind: a webcam beside webcams, not microphones
+  const group = compareGroup(product);
   return products
-    .filter((p) => p.slug !== product.slug && p.category === product.category && (p.range ?? "gaming") === (product.range ?? "gaming") && p.image.src)
+    .filter((p) => p.slug !== product.slug && compareGroup(p) === group && p.image.src)
     .map((p) => ({ p, n: score(p) }))
     .sort((a, b) => b.n - a.n || a.p.name.localeCompare(b.p.name))
     .slice(0, 3)

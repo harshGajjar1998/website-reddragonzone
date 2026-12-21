@@ -5,13 +5,20 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import CompareToggle from "@/components/compare/CompareToggle";
-import { productHref, type FilterGroup, type GamingCategory, type GamingProduct } from "@/data/gaming";
+import { PRODUCT_TYPE, productHref, splitsByType, type FilterGroup, type GamingCategory, type GamingProduct } from "@/data/gaming";
 import Collapse from "@/components/ui/Collapse";
 import TagBadges from "@/components/product/TagBadges";
 import ProductCard from "./ProductCard";
 
 /** Spec filters (CMS spec masters) name their options "Connection: 2.4 GHz" so they stay unique; show "2.4 GHz". */
 const optionLabel = (title: string, option: string) => (option.startsWith(`${title}: `) ? option.slice(title.length + 2) : option);
+
+/** "?type=" value of a product kind: "PC case" → "pc-case" */
+const kindSlug = (option: string) =>
+  optionLabel(PRODUCT_TYPE, option).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** The Featured / New Arrivals group (TAG_FILTER in lib/cms): it fits every kind of product */
+const TAG_GROUP = "Tags";
 
 /**
  * "Show N": later pages hold N small cards (rows of 3), page 1 the 2 large cards on top plus N small ones.
@@ -240,11 +247,13 @@ type CategoryListingProps = {
   category: GamingCategory;
   products: GamingProduct[];
   page: number;
+  /** Combined categories: the product kind picked, as in `?type=webcam` */
+  type?: string;
 };
 
 // API: dynamic data – category + its products (via props)
 /** Figma "Desktop - 15" (category page) – filters, toolbar, product grid and pagination. */
-export default function CategoryListing({ category, products, page }: CategoryListingProps) {
+export default function CategoryListing({ category, products, page, type }: CategoryListingProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
@@ -252,7 +261,31 @@ export default function CategoryListing({ category, products, page }: CategoryLi
   const [show, setShow] = useState<number | null>(null);
   const [selected, setSelected] = useState<Record<string, Set<string>>>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const activeCount = Object.values(selected).reduce((n, set) => n + set.size, 0);
+
+  // Combined categories (Content Creation, PC Components…): "Product type" picks one kind at a time. The
+  // listing, the other filters and Compare then keep to that kind; with no kind picked, only filters every
+  // kind uses are shown.
+  const typeGroup = splitsByType(category.slug)
+    ? category.filters.find((g) => g.title === PRODUCT_TYPE && g.options.length > 1)
+    : undefined;
+  const typeOption = type ? typeGroup?.options.find((o) => kindSlug(o) === type) : undefined;
+  const scoped = useMemo(
+    () => (typeOption ? products.filter((p) => p.filterTags?.includes(typeOption)) : products),
+    [products, typeOption],
+  );
+  const groups = useMemo(() => {
+    if (!typeGroup) return category.filters;
+    const has = (p: GamingProduct, o: string) => !!p.filterTags?.includes(o);
+    return category.filters.flatMap((g) => {
+      if (g === typeGroup) return [g];
+      const options = g.options.filter((o) => scoped.some((p) => has(p, o)));
+      if (!options.length) return [];
+      const everyKind = typeGroup.options.every((k) => products.some((p) => has(p, k) && options.some((o) => has(p, o))));
+      return typeOption || g.title === TAG_GROUP || everyKind ? [{ ...g, options }] : [];
+    });
+  }, [category.filters, typeGroup, typeOption, scoped, products]);
+
+  const activeCount = Object.values(selected).reduce((n, set) => n + set.size, 0) + (typeOption ? 1 : 0);
 
   // Lock page scroll behind the mobile filter sheet
   useEffect(() => {
@@ -281,8 +314,26 @@ export default function CategoryListing({ category, products, page }: CategoryLi
   const otherSize = show ?? DEFAULT_SHOW;
   const firstSize = otherSize + LARGE_CARDS;
 
+  const link = (p: number, kind: string | undefined) => {
+    const q = new URLSearchParams();
+    if (kind) q.set("type", kindSlug(kind));
+    if (p > 1) q.set("page", String(p));
+    const s = q.toString();
+    return s ? `${pathname}?${s}` : pathname;
+  };
+  const href = (p: number) => link(p, typeOption);
+
   const resetPage = () => {
-    if (page !== 1) router.replace(pathname, { scroll: false });
+    if (page !== 1) router.replace(href(1), { scroll: false });
+  };
+
+  /**
+   * Picking a kind clears the filters of the kind before; picking it again shows every kind. The address
+   * changes in the browser only (Next.js keeps useSearchParams in step), so the switch is instant.
+   */
+  const pickType = (option: string) => {
+    setSelected({});
+    window.history.replaceState(null, "", link(1, option === typeOption ? undefined : option));
   };
 
   const toggle = (group: string, option: string) => {
@@ -297,8 +348,9 @@ export default function CategoryListing({ category, products, page }: CategoryLi
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const active = Object.values(selected).filter((s) => s.size > 0);
-    const list = products.filter(
+    // Only the filters on show count (Back to another kind can leave hidden ones ticked)
+    const active = groups.flatMap((g) => (g !== typeGroup && selected[g.title]?.size ? [selected[g.title]] : []));
+    const list = scoped.filter(
       (p) =>
         (!q || p.name.toLowerCase().includes(q) || p.tagline.toLowerCase().includes(q)) &&
         active.every((set) => (p.filterTags ?? p.tags)?.some((t) => set.has(t))),
@@ -306,7 +358,7 @@ export default function CategoryListing({ category, products, page }: CategoryLi
     if (sort === "az") list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === "za") list.sort((a, b) => b.name.localeCompare(a.name));
     return list;
-  }, [products, query, selected, sort]);
+  }, [scoped, groups, typeGroup, query, selected, sort]);
 
   const total = visible.length <= firstSize ? 1 : 1 + Math.ceil((visible.length - firstSize) / otherSize);
   const current = Math.min(Math.max(page, 1), total);
@@ -315,7 +367,6 @@ export default function CategoryListing({ category, products, page }: CategoryLi
   const large = current === 1 ? pageItems.slice(0, LARGE_CARDS) : [];
   const small = current === 1 ? pageItems.slice(LARGE_CARDS) : pageItems;
 
-  const href = (p: number) => (p === 1 ? pathname : `${pathname}?page=${p}`);
   const { listing } = category;
   const office = category.range === "office";
 
@@ -326,23 +377,26 @@ export default function CategoryListing({ category, products, page }: CategoryLi
         <button
           type="button"
           onClick={() => {
-            setSelected({});
-            resetPage();
+            if (typeOption) pickType(typeOption);
+            else {
+              setSelected({});
+              resetPage();
+            }
           }}
           className="cursor-pointer font-lexend text-[16px] font-light text-[rgba(230,0,18,0.8)] hover:underline"
         >
           Clear
         </button>
       </div>
-      {category.filters.map((group, i) => (
+      {groups.map((group, i) => (
         <FilterGroupBlock
           key={group.title}
           idPrefix={idPrefix}
           group={group}
-          selected={selected[group.title] ?? new Set()}
+          selected={group === typeGroup ? new Set(typeOption ? [typeOption] : []) : (selected[group.title] ?? new Set())}
           office={office}
-          onToggle={(o) => toggle(group.title, o)}
-          last={i === category.filters.length - 1}
+          onToggle={(o) => (group === typeGroup ? pickType(o) : toggle(group.title, o))}
+          last={i === groups.length - 1}
         />
       ))}
     </>
@@ -579,8 +633,9 @@ export default function CategoryListing({ category, products, page }: CategoryLi
   );
 }
 
-/** Reads `?page=` in the browser (static export has no server-side searchParams). Wrap in <Suspense>. */
-export function CategoryListingFromUrl(props: Omit<CategoryListingProps, "page">) {
-  const page = Math.max(1, Number(useSearchParams().get("page")) || 1);
-  return <CategoryListing {...props} page={page} />;
+/** Reads `?page=` and `?type=` in the browser (static export has no server-side searchParams). Wrap in <Suspense>. */
+export function CategoryListingFromUrl(props: Omit<CategoryListingProps, "page" | "type">) {
+  const params = useSearchParams();
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  return <CategoryListing {...props} page={page} type={params.get("type") ?? undefined} />;
 }

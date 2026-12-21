@@ -4,8 +4,8 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { compareId, compareSpecs, findCompareProduct, productLabels } from "@/data/compare";
-import type { GamingProduct } from "@/data/gaming";
-import { COMPARE_MAX, addToCompare, removeFromCompare, useCompareState } from "@/lib/compare";
+import { compareGroup, compareGroupLabel, type GamingProduct } from "@/data/gaming";
+import { COMPARE_MAX, addToCompare, otherKind, removeFromCompare, typedGroup, useCompareState } from "@/lib/compare";
 import { useModalLock } from "@/lib/useModalLock";
 import { useCatalogue } from "@/lib/catalogue";
 
@@ -44,7 +44,7 @@ function ResultRow({ product, full }: { product: GamingProduct; full: boolean })
       <button
         type="button"
         disabled={full}
-        onClick={() => addToCompare(compareId(product))}
+        onClick={() => addToCompare(compareId(product), compareGroup(product), compareGroupLabel(product))}
         className="flex h-10 w-[88px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[4px] bg-crimson pr-1 font-lexend text-[16px] leading-6 text-white shadow-[0_1px_3px_rgb(0_0_0/0.05)] transition-colors hover:bg-[#bc1018] disabled:cursor-not-allowed disabled:bg-graphite disabled:text-[#949494]"
       >
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden>
@@ -62,7 +62,10 @@ export default function AddProductModal({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalLock(dialogRef);
 
-  const { ids } = useCompareState();
+  const state = useCompareState();
+  const { ids } = state;
+  // A comparison of one kind from a combined category ("webcams") only offers that kind
+  const kind = ids.length && typedGroup(state.group) ? state.groupLabel : undefined;
   // API: dynamic data – selected products
   const { catalogue } = useCatalogue();
   const selected = ids.map((id) => findCompareProduct(catalogue, id)).filter((p) => p !== undefined);
@@ -81,7 +84,8 @@ export default function AddProductModal({ onClose }: { onClose: () => void }) {
   const results = catalogue.products.filter(
     (p) =>
       !ids.includes(compareId(p)) &&
-      (term ? normalize(`${p.name} ${p.slug}`).includes(term) : category === "all" || p.category === category),
+      !otherKind(state, compareGroup(p)) &&
+      (term ? normalize(`${p.name} ${p.slug}`).includes(term) : kind || category === "all" || p.category === category),
   );
 
   return createPortal(
@@ -144,10 +148,12 @@ export default function AddProductModal({ onClose }: { onClose: () => void }) {
           </label>
 
           <h3 className="mt-6 font-lexend-deca text-[19px] leading-[29px] font-semibold text-ink md:mt-[25px] md:text-[21px]">
-            {term ? "Search results" : `Suggested ${category === "all" ? "products" : active.label.toLowerCase()}`}
+            {term ? "Search results" : `Suggested ${kind ?? (category === "all" ? "products" : active.label.toLowerCase())}`}
           </h3>
           <p className="mt-1 font-lexend-deca text-[13px] leading-[18px] text-[#626466]">
-            {term
+            {kind
+              ? `Only ${kind} can join this comparison.`
+              : term
               ? "Matching models from every category."
               : category === "all"
                 ? "Browse every product in the range."

@@ -73,7 +73,7 @@ export default function NewsletterSection({ eyebrow, title, description, images 
         </ul>
       </div>
 
-      <div className="page-frame hidden h-[375px] items-center gap-12 px-10 lg:flex xl:px-[120px]">
+      <div className="page-frame hidden min-h-[375px] items-center py-10 gap-12 px-10 lg:flex xl:px-[120px]">
         <div className="flex w-[420px] shrink-0 flex-col gap-6">
           <div className="flex flex-col gap-3">
             <p className="font-lexend-giga text-[24px] font-semibold leading-[1.2] text-dragon">{eyebrow}</p>
@@ -104,9 +104,9 @@ export default function NewsletterSection({ eyebrow, title, description, images 
             >
               Sign Up
             </Button>
-            {/* Absolute so a message doesn't change the fixed section height */}
-            <EmailFormNote form="newsletter" feedback={feedback} tone="text-ink/80" className="absolute top-full right-0 left-0 mt-2" />
           </form>
+          {/* In the flow under the form: the section (min height) grows if it needs the room */}
+          <EmailFormNote form="newsletter" feedback={feedback} tone="text-ink/80" className="-mt-4" />
         </div>
 
         <ul className="flex min-w-0 flex-1 gap-4">

@@ -21,7 +21,7 @@ import { amazonLogo, redragonLogo, type CountryStores, type Download, type Downl
 import type { PressContent } from "@/data/press";
 import type { SocialPlatform, SocialWall } from "@/data/social";
 import { fetchBundle, isCmsPreview, type CmsBundle, type CmsCategory, type CmsFeaturedCard, type CmsLandingPage, type CmsLatest, type CmsProduct, CmsStoryPhoto, type CmsSeo } from "./api";
-import { productHref, versionCards } from "@/data/gaming";
+import { PRODUCT_TYPE, productHref, productType, versionCards } from "@/data/gaming";
 import { layout, placed } from "./layout";
 
 /* ==================================================================
@@ -216,11 +216,15 @@ type Dims = (src: string) => { width: number; height: number };
 
 function slimCatalogue(products: GamingProduct[], categories: GamingCategory[]): Catalogue {
   return {
-    products: products.map((p) => ({
-      range: p.range, slug: p.slug, category: p.category, name: p.name, model: p.model, series: p.series, keywords: p.keywords,
-      tagline: p.tagline, image: p.image, smallArt: p.smallArt, tags: p.tags, compare: p.compare, downloads: p.downloads,
-      ...withVersions(p),
-    })),
+    products: products.map((p) => {
+      const type = productType(p);
+      return {
+        range: p.range, slug: p.slug, category: p.category, name: p.name, model: p.model, series: p.series, keywords: p.keywords,
+        tagline: p.tagline, image: p.image, smallArt: p.smallArt, tags: p.tags, compare: p.compare, downloads: p.downloads,
+        ...(type ? { type } : {}),
+        ...withVersions(p),
+      };
+    }),
     categories: categories.map((c) => ({ range: c.range, slug: c.slug, label: c.label })),
   };
 }
@@ -233,12 +237,27 @@ function withVersions(p: GamingProduct): Pick<CatalogueProduct, "versions"> {
 
 /* ---------------- catalogue ---------------- */
 
+/**
+ * Product types the website shows as one (client, 21 Dec 2026: "Cooler"). The CMS keeps them apart because
+ * each has its own specs (only liquid coolers have a radiator size), so they merge here, in the filters and
+ * in Compare, and nowhere else.
+ */
+const MERGED_KINDS: Record<string, string> = { "CPU air cooler": "Cooler", "Liquid cooler": "Cooler" };
+const mergeKindFacet = (facet: string) => {
+  const kind = facet.startsWith(`${PRODUCT_TYPE}: `) ? facet.slice(PRODUCT_TYPE.length + 2) : undefined;
+  return kind && MERGED_KINDS[kind] ? `${PRODUCT_TYPE}: ${MERGED_KINDS[kind]}` : facet;
+};
+
 function category(c: CmsCategory, dims: Dims): GamingCategory {
   // A category with a spec template filters by it (options "Title: value", matched by product facets); the
   // design settings of a written filter with the same title still apply. Otherwise the written filters as before.
   const design = (title: string) => c.filters.find((f) => f.title.toLowerCase() === title.toLowerCase());
   const source = c.spec_filters?.length
-    ? c.spec_filters.map((f) => ({ ...(design(f.title) ?? { columns: "", collapsed: false }), title: f.title, options: f.options.map((o) => `${f.title}: ${o}`) }))
+    ? c.spec_filters.map((f) => ({
+        ...(design(f.title) ?? { columns: "", collapsed: false }),
+        title: f.title,
+        options: [...new Set(f.options.map((o) => mergeKindFacet(`${f.title}: ${o}`)))],
+      }))
     : c.filters;
   const filters: FilterGroup[] = source.map((f) => ({
     title: f.title,
@@ -313,7 +332,7 @@ function product(p: CmsProduct, dims: Dims, downloads?: DownloadGroup[]): Gaming
     ...(largeArt ? { largeArt } : {}),
     tags: nonEmpty(p.tags),
     ...(p.product_tags?.length ? { labels: p.product_tags.map(({ key, name }) => ({ key, name })) } : {}),
-    ...(p.facets?.length ? { facets: p.facets } : {}),
+    ...(p.facets?.length ? { facets: [...new Set(p.facets.map(mergeKindFacet))] } : {}),
     gallery: nonEmpty(
       p.gallery.map((g) => ({
         src: g.image,

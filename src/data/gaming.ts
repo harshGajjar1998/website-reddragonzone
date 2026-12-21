@@ -215,6 +215,8 @@ export type CatalogueProduct = Pick<
   GamingProduct,
   "range" | "slug" | "category" | "name" | "model" | "series" | "keywords" | "tagline" | "image" | "smallArt" | "tags" | "compare" | "downloads"
 > & {
+  /** Its kind in a combined category ("Webcam"), so Compare keeps to one kind (see compareGroup) */
+  type?: string;
   /** The versions shown on this product's page without a page of their own (found by Search) */
   versions?: { label: string; name: string; image?: GamingProduct["image"] }[];
 };
@@ -230,6 +232,38 @@ export const categoryHref = (c: Pick<GamingCategory, "range" | "slug">) => `${ra
 
 export const productHref = (p: Pick<GamingProduct, "range" | "category" | "slug"> & { version?: string }) =>
   `${rangeOf(p).base}/${p.category}/${p.slug}${p.version ? `?v=${encodeURIComponent(p.version)}` : ""}`;
+
+/**
+ * Combined categories (Content Creation: microphones, webcams, stream stations; PC Components: monitors,
+ * cases, coolers…) hold several kinds of product, told apart by the CMS spec filter "Product type".
+ * There, filters and comparisons stay within one kind. Speakers is one family (2.0, 5.1, soundbar) and
+ * keeps comparing across kinds.
+ */
+export const PRODUCT_TYPE = "Product type";
+const ONE_FAMILY = new Set(["speakers"]);
+export const splitsByType = (category: string) => !ONE_FAMILY.has(category);
+
+/** A product's kind ("Webcam") in a combined category; undefined elsewhere */
+export const productType = (p: Pick<GamingProduct, "category" | "facets">) =>
+  splitsByType(p.category) ? p.facets?.find((f) => f.startsWith(`${PRODUCT_TYPE}: `))?.slice(PRODUCT_TYPE.length + 2) : undefined;
+
+/** "Webcam" → "webcams", "Power supply" → "power supplies", "PC case" → "PC cases" */
+export function pluralKind(kind: string) {
+  const s = kind.replace(/^([A-Z])(?=[a-z])/, (c) => c.toLowerCase());
+  if (/[^aeiou]y$/.test(s)) return `${s.slice(0, -1)}ies`;
+  if (/(s|x|ch|sh)$/.test(s)) return `${s}es`;
+  return `${s}s`;
+}
+
+/** Products that may share a comparison: same range and category, and in a combined category the same kind */
+export const compareGroup = (p: Pick<GamingProduct, "range" | "category"> & { type?: string; facets?: string[] }) => {
+  const type = p.type ?? productType(p);
+  return `${rangeOf(p).base}/${p.category}${type ? `|${type}` : ""}`;
+};
+export const compareGroupLabel = (p: Pick<GamingProduct, "category"> & { type?: string; facets?: string[] }) => {
+  const type = p.type ?? productType(p);
+  return type ? pluralKind(type) : p.category.replace(/-/g, " ");
+};
 
 const normName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 

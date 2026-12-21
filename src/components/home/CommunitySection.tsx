@@ -78,7 +78,7 @@ export default function CommunitySection({ community }: { community?: Community 
         </ul>
       </div>
 
-      <div className="page-frame hidden h-[364px] items-center gap-12 px-10 pb-[60px] pt-[63px] lg:flex xl:px-[120px]">
+      <div className="page-frame hidden min-h-[364px] items-center gap-12 px-10 pb-[60px] pt-[63px] lg:flex xl:px-[120px]">
         <div className="flex w-[420px] shrink-0 flex-col gap-6">
           <SectionHeading eyebrow={c.eyebrow} title={c.title} className="gap-3" />
           <p className="font-lexend-deca text-[16px] font-light leading-[1.4] tracking-[0.48px] text-white/70">
@@ -106,9 +106,9 @@ export default function CommunitySection({ community }: { community?: Community 
             >
               {c.button}
             </Button>
-            {/* Absolute so a message doesn't change the fixed section height */}
-            <EmailFormNote form="press" feedback={feedback} tone="text-white/80" className="absolute top-full right-0 left-0 mt-2" />
           </form>
+          {/* In the flow under the form: the section (min height) grows if it needs the room */}
+          <EmailFormNote form="press" feedback={feedback} tone="text-white/80" className="-mt-4" />
         </div>
 
         <ul className="flex min-w-0 flex-1 gap-4">

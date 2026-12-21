@@ -13,9 +13,33 @@ type CompareState = {
   ids: string[];
   /** Page to return to when the comparison is emptied */
   returnTo: string | null;
+  /** compareGroup() of the products picked, and its words ("webcams"): only that group can join */
+  group?: string;
+  groupLabel?: string;
 };
 
 const EMPTY: CompareState = { ids: [], returnTo: null };
+
+/**
+ * Why a product can't join the comparison (shown on its greyed-out Compare box), or null when it can.
+ * A kind from a combined category ("webcams") only shares the table with its own kind; comparisons of
+ * other categories work as before.
+ */
+export const typedGroup = (group?: string) => !!group?.includes("|");
+
+/** True when a product of `group` is another kind than the comparison holds */
+export const otherKind = (current: CompareState, group: string) =>
+  !!current.ids.length && !!current.group && current.group !== group && (typedGroup(current.group) || typedGroup(group));
+
+export function compareBlock(current: CompareState, id: string, group: string): string | null {
+  if (current.ids.includes(id)) return null;
+  if (current.ids.length >= COMPARE_MAX) return `You can compare up to ${COMPARE_MAX} products`;
+  if (otherKind(current, group)) {
+    return typedGroup(current.group) ? `Compare ${current.groupLabel} with ${current.groupLabel}` : "Clear your comparison to compare these";
+  }
+  return null;
+}
+
 const listeners = new Set<() => void>();
 let state: CompareState | null = null;
 
@@ -64,15 +88,18 @@ export const useCompareReady = () =>
     () => false,
   );
 
-export function addToCompare(id: string) {
+/** `group` and `label` come from compareGroup()/compareGroupLabel() in data/gaming.ts */
+export function addToCompare(id: string, group?: string, label?: string) {
   const current = read();
-  if (current.ids.includes(id) || current.ids.length >= COMPARE_MAX) return;
-  write({ ...current, ids: [...current.ids, id] });
+  if (current.ids.includes(id) || (group && compareBlock(current, id, group))) return;
+  if (current.ids.length >= COMPARE_MAX) return;
+  write({ ...current, ids: [...current.ids, id], ...(current.ids.length || !group ? {} : { group, groupLabel: label }) });
 }
 
 export function removeFromCompare(id: string) {
   const current = read();
-  write({ ...current, ids: current.ids.filter((item) => item !== id) });
+  const ids = current.ids.filter((item) => item !== id);
+  write({ ...current, ids, ...(ids.length ? {} : { group: undefined, groupLabel: undefined }) });
 }
 
 export function setCompareReturn(returnTo: string) {
@@ -80,14 +107,14 @@ export function setCompareReturn(returnTo: string) {
 }
 
 /** Puts a product in a column (0-based); a column past the end adds it. */
-export function setCompareAt(index: number, id: string) {
+export function setCompareAt(index: number, id: string, group?: string, label?: string) {
   const current = read();
   const ids = current.ids.filter((item) => item !== id);
   if (index < ids.length) ids[index] = id;
   else if (ids.length < COMPARE_MAX) ids.push(id);
-  write({ ...current, ids });
+  write({ ...current, ids, ...(group ? { group, groupLabel: label } : {}) });
 }
 
 export function clearCompare() {
-  write({ ...read(), ids: [] });
+  write({ ...read(), ids: [], group: undefined, groupLabel: undefined });
 }

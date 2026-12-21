@@ -1,19 +1,24 @@
 "use client";
 
 import { compareId } from "@/data/compare";
-import type { GamingProduct } from "@/data/gaming";
-import { COMPARE_MAX, addToCompare, removeFromCompare, useCompareState } from "@/lib/compare";
+import { compareGroup, compareGroupLabel, type GamingProduct } from "@/data/gaming";
+import { addToCompare, compareBlock, removeFromCompare, useCompareState } from "@/lib/compare";
 
-/** "Compare" checkbox on product cards. Greyed out once the maximum is selected. */
+/**
+ * "Compare" checkbox on product cards. Greyed out once the maximum is selected, and in a combined category
+ * (Content Creation, PC Components…) for products of another kind than those already picked.
+ */
 export default function CompareToggle({ product, className = "" }: { product: GamingProduct; className?: string }) {
-  const { ids } = useCompareState();
+  const state = useCompareState();
   const id = compareId(product);
-  const checked = ids.includes(id);
-  const disabled = !checked && ids.length >= COMPARE_MAX;
+  const checked = state.ids.includes(id);
+  const group = compareGroup(product);
+  const blocked = checked ? null : compareBlock(state, id, group);
+  const disabled = !!blocked;
 
   return (
     <label
-      title={disabled ? `You can compare up to ${COMPARE_MAX} products` : undefined}
+      title={blocked ?? undefined}
       className={`flex items-center gap-2 font-lexend text-[12px] leading-4 text-ink ${
         disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"
       } ${className}`}
@@ -22,8 +27,8 @@ export default function CompareToggle({ product, className = "" }: { product: Ga
         type="checkbox"
         checked={checked}
         disabled={disabled}
-        aria-label={`Compare ${product.name}`}
-        onChange={() => (checked ? removeFromCompare(id) : addToCompare(id))}
+        aria-label={`Compare ${product.name}${blocked ? ` (${blocked})` : ""}`}
+        onChange={() => (checked ? removeFromCompare(id) : addToCompare(id, group, compareGroupLabel(product)))}
         className="peer sr-only"
       />
       <span
