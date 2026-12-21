@@ -1,15 +1,25 @@
 # Pending tasks – Redragon website + CMS
 
-Updated 2026-12-20 (older items checked against both repos' commits to 2026-12-10). Hosting: staging on Hostinger; production will be AWS Singapore (no China server).
+Updated 2026-12-21 (older items checked against both repos' commits to 2026-12-10). Hosting: staging on Hostinger; production will be AWS Singapore (no China server).
 Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Change to be made in design"
 (`3223:4652`), last read 2026-11-26 (newest node 3367). The Figma MCP Starter limit is used up; read the local copy
 `Figma/Red Dragonzone V1.fig/` instead (how: memory note `redragon-figma`).
 
 ## Next
+- [ ] **Client round 21 Dec 2026: on staging** (website aa3e5e6 + c303d7e, CMS b255b55; DB backups `before-news-categories-*`,
+  `before-menu-six-*`, `before-cabinet-comic-*`, `before-news-import-*` on the server). Done: YouTube → @redragon_channel; combined
+  categories filter and compare one product type (coolers merged as "Cooler", "PC case" → "PC Cabinet"); About "Subscribe to
+  Redragon"; Latest News in the menu (CMS header limit 6); news categories Latest Hardware / Reviews & Advice / Guides / Events /
+  Newsletter; 3 posts with real text and 6 Events posts from redragonzone.com Press; email note no longer spills out of its box.
+  Status sheet for the client: `../Redragon-client-status-2026-12-21-v2.xlsx`.
+  Waiting on the client: Gaming Keyboard banner image (which banner?); 3 About Us images; text for the 4 sample posts (or unpublish);
+  Reviews & Advice and Newsletter posts; where the fake-site alert goes; optional filter specs for cabinets, fans, air coolers.
+  Rule since 21 Dec: check every visual change in Chrome at 1440/1024/390 before reporting.
 - [ ] **Email service, Press Contact inbox, cookie consent, security (2026-12-21): on staging.** CMS d5c213a; DB backup `database/before-security-20261221.sqlite`. Policy drafts are in the CMS (not published).
-  7 older CMS tests fail since before this change and need updating. Docs: `docs/change-requests/2026-12-21-cookie-consent-forms-security-headers.md`, CMS `…-email-service-press-inbox-security.md`.
+  CMS tests all pass (fixed 21 Dec, CMS e923933). Docs: `docs/change-requests/2026-12-21-cookie-consent-forms-security-headers.md`, CMS `…-email-service-press-inbox-security.md`.
   Client/owner: AWS SES account, verified domain, production access and key (CMS Email & privacy); company details and legal review for the policy drafts; how long to keep messages.
-  Owner to decide: 3 demo accounts, 2 unused Admin invites, ~23 old database backups on the server, two-step sign-in for Admins.
+  Owner to decide: 3 demo accounts, 2 unused Admin invites (removing a person now moves their history to the removing Admin, CMS b255b55),
+  ~27 old database backups on the server, two-step sign-in for Admins.
 - [x] **Product tags (2026-12-20), staging:** CMS Catalogue → Tags; New Gears = products tagged New Arrivals; lists go Featured → New
   Arrivals → rest; Tags filter and card labels. CMS 7f9422e; DB backup `database/before-tags-20261220.sqlite`. Tag many products:
   `artisan products:tag`.

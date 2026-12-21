@@ -18,7 +18,7 @@ export default function NewsletterCard() {
         <div className="flex w-full flex-col gap-3 lg:w-[614px] lg:shrink-0 lg:gap-6">
           <h2 className="font-lexend-deca text-[28px] leading-[1.2] text-[#111] lg:text-[40px]">Stay in the Game!</h2>
           <p className="font-lexend text-[16px] leading-[1.5] text-[#111] lg:text-[18px]">
-            Subscribe to the Redragon Zone newsletter for exclusive offers and updates.
+            Subscribe to the Redragon newsletter for exclusive offers and updates.
           </p>
         </div>
 
