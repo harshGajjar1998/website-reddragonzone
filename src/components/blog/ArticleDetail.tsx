@@ -54,22 +54,27 @@ export default function ArticleDetail({
             {/* API: dynamic data – article category, date, title and author */}
             <div className="flex items-center gap-2.5 font-lexend-deca text-[12px] font-bold leading-[1.25] tracking-[-0.32px] lg:text-[16px]">
               <span className="rounded-2xl bg-white px-2 py-1 text-[13px] text-black lg:text-[16px]">{article.category}</span>
-              <span className="text-black/50">{article.date}</span>
+              {article.date && <span className="text-black/50">{article.date}</span>}
             </div>
             <h1 className="font-lexend-deca text-[32px] leading-[1.1] text-black lg:text-[50px] lg:leading-[1.05]">{article.title}</h1>
-            <div className="flex items-center gap-4">
-              <Image
-                src={article.author.avatar}
-                alt=""
-                width={140}
-                height={140}
-                className="size-[70px] rounded-full"
-              />
-              <div className="flex flex-col gap-1 leading-[1.25] tracking-[-0.32px]">
-                <p className="font-lexend-deca text-[14px] font-bold text-black lg:text-[16px]">{article.author.name}</p>
-                <p className="font-lexend text-[13px] text-black/60 lg:text-[16px]">{article.author.position}</p>
+            {/* Press releases and news from the old site have no author: the row is left out */}
+            {article.author.name && (
+              <div className="flex items-center gap-4">
+                {article.author.avatar && (
+                  <Image
+                    src={article.author.avatar}
+                    alt=""
+                    width={140}
+                    height={140}
+                    className="size-[70px] rounded-full"
+                  />
+                )}
+                <div className="flex flex-col gap-1 leading-[1.25] tracking-[-0.32px]">
+                  <p className="font-lexend-deca text-[14px] font-bold text-black lg:text-[16px]">{article.author.name}</p>
+                  {article.author.position && <p className="font-lexend text-[13px] text-black/60 lg:text-[16px]">{article.author.position}</p>}
+                </div>
               </div>
-            </div>
+            )}
           </header>
 
           <div className="flex flex-col gap-8">
@@ -93,16 +98,20 @@ export default function ArticleDetail({
                 {p}
               </p>
             ))}
-            <figure className="flex flex-col gap-5 rounded-[20px] bg-[#f5f5f5] p-6 lg:p-8">
-              <Image src="/icons/pages/quote.svg" alt="" width={20} height={18} />
-              <blockquote className="font-merriweather text-[18px] italic leading-[1.5] text-black lg:text-[20px]">
-                {body.quote.text}
-              </blockquote>
-              <figcaption className="font-dm-sans text-[12px] font-bold tracking-[0.36px] text-black/48">
-                {body.quote.author}
-              </figcaption>
-            </figure>
-            <p className={`${bodyText} text-black/60`}>{body.closing}</p>
+            {body.quote.text && (
+              <figure className="flex flex-col gap-5 rounded-[20px] bg-[#f5f5f5] p-6 lg:p-8">
+                <Image src="/icons/pages/quote.svg" alt="" width={20} height={18} />
+                <blockquote className="font-merriweather text-[18px] italic leading-[1.5] text-black lg:text-[20px]">
+                  {body.quote.text}
+                </blockquote>
+                {body.quote.author && (
+                  <figcaption className="font-dm-sans text-[12px] font-bold tracking-[0.36px] text-black/48">
+                    {body.quote.author}
+                  </figcaption>
+                )}
+              </figure>
+            )}
+            {body.closing && <p className={`${bodyText} text-black/60`}>{body.closing}</p>}
           </div>
         </article>
       </section>
