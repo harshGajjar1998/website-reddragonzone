@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import type { Art } from "@/components/gaming/ArtImage";
 import type { BlogPost } from "@/data/blog";
+import { gearQuizInfo, quizKey } from "@/data/gearQuiz";
 import type {
   Catalogue,
   CatalogueProduct,
@@ -215,13 +216,16 @@ function adapt(b: CmsBundle): SiteContent {
 type Dims = (src: string) => { width: number; height: number };
 
 function slimCatalogue(products: GamingProduct[], categories: GamingCategory[]): Catalogue {
+  const quiz = gearQuizInfo(products);
   return {
     products: products.map((p) => {
       const type = productType(p);
+      const q = quiz.get(quizKey(p));
       return {
         range: p.range, slug: p.slug, category: p.category, name: p.name, model: p.model, series: p.series, keywords: p.keywords,
         tagline: p.tagline, image: p.image, smallArt: p.smallArt, tags: p.tags, compare: p.compare, downloads: p.downloads,
         ...(type ? { type } : {}),
+        ...(q ? { quiz: q } : {}),
         ...withVersions(p),
       };
     }),
@@ -333,6 +337,7 @@ function product(p: CmsProduct, dims: Dims, downloads?: DownloadGroup[]): Gaming
     tags: nonEmpty(p.tags),
     ...(p.product_tags?.length ? { labels: p.product_tags.map(({ key, name }) => ({ key, name })) } : {}),
     ...(p.facets?.length ? { facets: [...new Set(p.facets.map(mergeKindFacet))] } : {}),
+    ...(p.price_tier ? { priceTier: p.price_tier } : {}),
     gallery: nonEmpty(
       p.gallery.map((g) => ({
         src: g.image,

@@ -1,3 +1,4 @@
+import type { GearQuizInfo } from "@/data/gearQuiz";
 import type { Art } from "@/components/gaming/ArtImage";
 import type { SpecKey } from "@/data/compare";
 import type { DownloadGroup } from "@/data/pages";
@@ -183,6 +184,8 @@ export type GamingProduct = {
   filterTags?: string[];
   /** Spec filter options this product matches ("Connection: 2.4 GHz"), from the CMS spec values */
   facets?: string[];
+  /** CMS "Price tier" (Budget / Mid-range / Premium), when filled in; it sets the gear level in the Find Your Gear quiz */
+  priceTier?: string;
   gallery?: GalleryImage[];
   story?: StoryPhoto[];
   modules?: ProductModule[];
@@ -217,6 +220,8 @@ export type CatalogueProduct = Pick<
 > & {
   /** Its kind in a combined category ("Webcam"), so Compare keeps to one kind (see compareGroup) */
   type?: string;
+  /** Find Your Gear quiz traits and gear level (data/gearQuiz.ts) */
+  quiz?: GearQuizInfo;
   /** The versions shown on this product's page without a page of their own (found by Search) */
   versions?: { label: string; name: string; image?: GamingProduct["image"] }[];
 };
