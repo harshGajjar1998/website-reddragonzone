@@ -8,7 +8,7 @@ import { useProductChoice } from "@/components/product/ProductChoice";
 import ProductLightbox from "@/components/product/ProductLightbox";
 import ProductPointers from "@/components/product/ProductPointers";
 import ProductThumbs from "@/components/product/ProductThumbs";
-import { categoryHref, currentVersion, rangeOf, type FeaturedHero, type GalleryImage, type GamingCategory, type GamingProduct, type ProductModule } from "@/data/gaming";
+import { categoryHref, currentVersion, rangeOf, shownVersion, versionName, type FeaturedHero, type GalleryImage, type GamingCategory, type GamingProduct, type ProductModule } from "@/data/gaming";
 import { productDescription } from "@/data/productFacts";
 
 const uniqueBySrc = (images: GalleryImage[]) => images.filter((g, i) => g.src && images.findIndex((x) => x.src === g.src) === i);
@@ -42,7 +42,7 @@ function withVersion(product: GamingProduct, version: ProductModule | undefined,
         return mine.length ? { ...g, releases: mine } : g;
       })
     : product.downloads;
-  return { ...product, ...(version?.name ? { name: version.name } : {}), ...(version?.specs ? { specs: version.specs } : {}), ...(downloads ? { downloads } : {}) };
+  return { ...product, ...(version ? { name: versionName(product, version) } : {}), ...(version?.specs ? { specs: version.specs } : {}), ...(downloads ? { downloads } : {}) };
 }
 
 /** Reads ?v= on arrival and whenever it changes: Search can link to another version of the page that is already open. */
@@ -85,10 +85,10 @@ export default function ProductHero({
   const modules = product.modules ?? [];
   // Same choice as currentVersion() in data/gaming, which the listings' version cards use
   const current = currentVersion(product);
-  const onPage = (m: ProductModule) => !m.href && !!(m.name || m.gallery?.length || m.colors?.length);
+  const onPage = (m: ProductModule) => !m.href && !!(m.here || m.name || m.gallery?.length || m.colors?.length);
   const showModules = modules.some((m, i) => i !== current && (!!m.href || onPage(m)));
   const active = picked ?? current;
-  const version = active !== current ? modules[active] : undefined;
+  const version = shownVersion(product, active);
 
   // What the page shows: this product, or the picked version's name, photos and colours
   const shown = withVersion(product, version, modules[active]);
@@ -248,7 +248,7 @@ export default function ProductHero({
                   </Link>
                   <span aria-hidden className="ml-[0.3em]">/</span>
                 </li>
-                <li aria-current="page">{product.name}</li>
+                <li aria-current="page">{shown.name}</li>
               </ol>
             </nav>
             {/* Long names step down so they stay on two or three short lines */}

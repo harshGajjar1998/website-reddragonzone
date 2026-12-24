@@ -209,9 +209,8 @@ function Manuals({ product, titleId }: { product: GamingProduct; titleId: string
   const [choice, setChoice] = useState(() => OS_CHOICES.findIndex((c) => c.os === detectOs()));
   const { os, label } = OS_CHOICES[choice];
 
-  // API: dynamic data – this product's software and manuals for the chosen OS
+  // API: dynamic data – this product's drivers, firmware, software and manuals for the chosen OS
   const groups = (product.downloads ?? [])
-    .filter((group) => group.type === "software" || group.type === "manual")
     .map((group) => ({ group, releases: group.releases.filter((release) => release.os.includes(os)) }))
     .filter(({ releases }) => releases.length > 0);
 

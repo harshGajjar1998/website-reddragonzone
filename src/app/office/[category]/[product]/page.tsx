@@ -45,17 +45,17 @@ export default async function OfficeProductPage({ params }: PageProps<"/office/[
           <ProductHero product={product} category={category} hero={product.featured.hero} />
           <OfficeShowcase showcase={product.featured.showcase} />
           <ProductStory product={product} heading={false} />
+          <BlueprintSection
+            src="/images/office/products/bm4195/blueprint.png"
+            alt={`${product.name} exploded view: 2.4GHz + Bluetooth, up to 3 devices, AA battery, 5-level DPI, 250Hz polling rate, silent click`}
+            heading={{
+              lead: "Built for your",
+              accent: "Everyday workflow",
+              subtitle: `Unrivaled Internal Assembly of ${product.name}`,
+            }}
+          />
+          <ProductPageEnd product={product} />
         </ProductChoice>
-        <BlueprintSection
-          src="/images/office/products/bm4195/blueprint.png"
-          alt={`${product.name} exploded view: 2.4GHz + Bluetooth, up to 3 devices, AA battery, 5-level DPI, 250Hz polling rate, silent click`}
-          heading={{
-            lead: "Built for your",
-            accent: "Everyday workflow",
-            subtitle: `Unrivaled Internal Assembly of ${product.name}`,
-          }}
-        />
-        <ProductPageEnd product={product} />
       </CmsSection>
     );
   }
@@ -66,9 +66,9 @@ export default async function OfficeProductPage({ params }: PageProps<"/office/[
       <ProductChoice>
         <ProductHero product={product} category={category} />
         <ProductStory product={product} />
+        {product.keyFeatures && <KeyFeatures data={product.keyFeatures} productName={product.name} light />}
+        <ProductPageEnd product={product} />
       </ProductChoice>
-      {product.keyFeatures && <KeyFeatures data={product.keyFeatures} productName={product.name} light />}
-      <ProductPageEnd product={product} />
     </CmsSection>
   );
 }

@@ -64,7 +64,13 @@ const firstTag = (tags: string[], pattern: RegExp) => tags.find((tag) => pattern
 
 /** The product's compare values from the CMS ("Compare table" in the product editor); empty rows fall back to what its catalogue tags can tell us. */
 export function compareSpecs(catalogue: Catalogue, product: GamingProduct): ProductSpecs {
-  return { ...derivedSpecs(catalogue, product), ...product.compare };
+  const specs = { ...derivedSpecs(catalogue, product), ...product.compare };
+  if (product.compare?.summary) return specs;
+  // The card's line comes from the same specs as the table ("Mechanical · 96% · Wired, 2.4 GHz, Bluetooth"),
+  // not the old-site tags, so the two can't disagree
+  const first = (v?: string) => v?.split(" · ")[0];
+  const line = [first(product.compare?.switch), first(product.compare?.layout), product.compare?.connectivity].filter(Boolean);
+  return line.length ? { ...specs, summary: line.join(" · ") } : specs;
 }
 
 function derivedSpecs(catalogue: Catalogue, product: GamingProduct): ProductSpecs {

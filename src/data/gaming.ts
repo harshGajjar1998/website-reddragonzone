@@ -98,6 +98,8 @@ export type ProductColour = { name: string; hex: string; image?: GalleryImage; g
 export type ProductModule = {
   label: string;
   href?: string;
+  /** The CMS links this version to this same page (old-site pages list several models): it switches in place */
+  here?: boolean;
   name?: string;
   gallery?: GalleryImage[];
   colors?: ProductColour[];
@@ -280,11 +282,34 @@ export function currentVersion(product: Pick<GamingProduct, "slug" | "name" | "m
   const modules = product.modules ?? [];
   const here = `/${product.slug}/`;
   const names = [product.name, product.model].filter(Boolean).map((s) => normName(s!));
-  let i = modules.findIndex((m) => !!m.href && (m.href.endsWith(here) || m.href.endsWith(here.slice(0, -1))));
+  const linksHere = (m: ProductModule) => !!m.here || (!!m.href && (m.href.endsWith(here) || m.href.endsWith(here.slice(0, -1))));
+  // Several versions can link here: the one the address names (/k552-m-pt/ → K552-M PT), else the one named like the product
+  let i = modules.findIndex((m) => linksHere(m) && normName(m.label) === normName(product.slug));
+  if (i < 0) i = modules.findIndex((m) => linksHere(m) && (names.includes(normName(m.label)) || (!!m.name && names.includes(normName(m.name)))));
+  if (i < 0) i = modules.findIndex(linksHere);
   if (i < 0) i = modules.findIndex((m) => names.includes(normName(m.label)));
   if (i < 0) i = modules.findIndex((m) => !!m.name && names.includes(normName(m.name)));
   if (i < 0) i = modules.findIndex((m) => !m.href);
   return i;
+}
+
+/** A version's name: its own, else the product's with this version's model in it ("KUMARA RT K552BGC-M" → "KUMARA RT K552-M PT") */
+export function versionName(product: Pick<GamingProduct, "name" | "model">, m: ProductModule): string {
+  if (m.name) return m.name;
+  if (product.model && product.name.includes(product.model)) return product.name.replace(product.model, m.label);
+  return product.name;
+}
+
+/**
+ * The version whose name and photos the product page shows for the version at `index`: a picked one, or this page's own
+ * version when it isn't what the product's name says (old-site pages that carry another model's name and photos).
+ */
+export function shownVersion(product: Pick<GamingProduct, "slug" | "name" | "model" | "modules">, index: number): ProductModule | undefined {
+  const current = currentVersion(product);
+  const m = product.modules?.[index];
+  if (!m) return undefined;
+  if (index !== current) return m;
+  return normName(versionName(product, m)) !== normName(product.name) ? m : undefined;
 }
 
 /**
@@ -296,7 +321,7 @@ export function versionCards(product: GamingProduct): GamingProduct[] {
   const modules = product.modules ?? [];
   const current = currentVersion(product);
   return modules.flatMap((m, i) => {
-    if (i === current || m.href || !(m.name || m.gallery?.length || m.colors?.length)) return [];
+    if (i === current || m.href || m.here || !(m.name || m.gallery?.length || m.colors?.length)) return [];
     const photo = m.gallery?.[0] ?? m.colors?.find((c) => c.image)?.image;
     return [
       {

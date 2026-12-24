@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ChosenName } from "@/components/product/ProductChoice";
 import { productHref, type GamingProduct } from "@/data/gaming";
 import { comparisonRows, similarProducts } from "@/data/productFacts";
 
@@ -38,7 +39,9 @@ export default function ProductCompare({ product, products }: { product: GamingP
                     ) : (
                       <>
                         <span className="mb-1 block text-[12px] text-[#c3151c]">This product</span>
-                        <span className="block font-semibold">{p.name}</span>
+                        <span className="block font-semibold">
+                          <ChosenName product={{ slug: p.slug, name: p.name, model: p.model, modules: p.modules }} />
+                        </span>
                       </>
                     )}
                   </th>

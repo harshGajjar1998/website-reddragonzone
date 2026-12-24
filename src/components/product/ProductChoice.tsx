@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { currentVersion, type GamingProduct } from "@/data/gaming";
+import { currentVersion, shownVersion, versionName, type GamingProduct } from "@/data/gaming";
 
 type Choice = {
   /** Index of the picked version; null = the product itself */
@@ -33,10 +33,17 @@ export function useProductChoice() {
 /** The photos below the hero for what is picked: the colour's, else the version's, else the product's. */
 export function useChosenPhotos(product: GamingProduct) {
   const { picked, color, colorPicked } = useProductChoice();
-  const version = picked !== null && picked !== currentVersion(product) ? product.modules?.[picked] : undefined;
+  const version = shownVersion(product, picked ?? currentVersion(product));
   const colour = colorPicked ? (version?.colors ?? product.colors)?.[color] : undefined;
   return {
     story: colour?.story ?? (version ? version.story : product.story) ?? [],
     cutouts: (colorPicked && color > 0 ? colour?.gallery : version ? (version.gallery ?? version.colors?.[0]?.gallery) : product.gallery) ?? [],
   };
+}
+
+/** The name of what is picked (the comparison table's "This product" column); outside a product page, the product's own. */
+export function ChosenName({ product }: { product: Pick<GamingProduct, "slug" | "name" | "model" | "modules"> }) {
+  const choice = useContext(Context);
+  const version = choice ? shownVersion(product, choice.picked ?? currentVersion(product)) : undefined;
+  return <>{version ? versionName(product, version) : product.name}</>;
 }

@@ -35,6 +35,8 @@ export function localeCountry(countries: string[] = storeCountries) {
 
 /** Flag emoji for an English country name ("India" → 🇮🇳), or "" when unknown */
 let flagCodes: Map<string, string> | undefined;
+/** Retired codes that share a name with today's ("Russia" is RU, not SU; "Germany" DE, not DD; "United Kingdom" GB, not UK) */
+const RETIRED = new Set(["AN", "BU", "CS", "DD", "DY", "FX", "HV", "NH", "NT", "QU", "RH", "SU", "TP", "UK", "VD", "YD", "YU", "ZR"]);
 function flagOf(country: string) {
   try {
     if (!flagCodes) {
@@ -44,7 +46,7 @@ function flagOf(country: string) {
         for (let b = 65; b <= 90; b++) {
           const code = String.fromCharCode(a, b);
           const name = names.of(code);
-          if (name && name !== code) flagCodes.set(name, code);
+          if (name && name !== code && !RETIRED.has(code) && !flagCodes.has(name)) flagCodes.set(name, code);
         }
       }
     }

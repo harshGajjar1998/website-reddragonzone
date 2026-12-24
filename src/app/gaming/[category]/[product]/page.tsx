@@ -46,15 +46,15 @@ export default async function GamingProductPage({ params }: PageProps<"/gaming/[
           <ProductHero product={product} category={category} hero={featured.hero} />
           <FeaturedShowcase showcase={featured.showcase} />
           <ProductStory product={product} heading={false} />
+          {featured.exploded && (
+            <ExplodedBlueprint
+              productName={product.name}
+              parts={featured.explodedParts ?? []}
+              mobileImage={featured.mobileExploded}
+            />
+          )}
+          <ProductPageEnd product={product} />
         </ProductChoice>
-        {featured.exploded && (
-          <ExplodedBlueprint
-            productName={product.name}
-            parts={featured.explodedParts ?? []}
-            mobileImage={featured.mobileExploded}
-          />
-        )}
-        <ProductPageEnd product={product} />
       </CmsSection>
     );
   }
@@ -65,9 +65,9 @@ export default async function GamingProductPage({ params }: PageProps<"/gaming/[
       <ProductChoice>
         <ProductHero product={product} category={category} />
         <ProductStory product={product} />
+        {product.keyFeatures && <KeyFeatures data={product.keyFeatures} productName={product.name} />}
+        <ProductPageEnd product={product} />
       </ProductChoice>
-      {product.keyFeatures && <KeyFeatures data={product.keyFeatures} productName={product.name} />}
-      <ProductPageEnd product={product} />
     </CmsSection>
   );
 }

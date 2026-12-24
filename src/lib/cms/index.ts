@@ -355,7 +355,8 @@ function product(p: CmsProduct, dims: Dims, downloads?: DownloadGroup[]): Gaming
         const versionColors = colorsOf(m.colors ?? [], name || m.label);
         return {
           label: m.label,
-          ...(m.url ? { href: m.url } : {}),
+          // A link to this same page is no link: the version switches in place
+          ...(m.url && !(m.url.endsWith(`/${p.slug}/`) || m.url.endsWith(`/${p.slug}`)) ? { href: m.url } : m.url ? { here: true } : {}),
           ...(name ? { name } : {}),
           ...(gallery.length ? { gallery } : {}),
           ...(story ? { story } : {}),

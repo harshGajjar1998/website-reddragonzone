@@ -6,9 +6,14 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 `Figma/Red Dragonzone V1.fig/` instead (how: memory note `redragon-figma`).
 
 ## Next
+- [ ] **Client issues sheet (24 Dec, CMS `docs/client-requests/Client Issues/Redragon_Website_V1.0_EN.xlsx`):** round 1 done on staging 25 Dec
+  (`docs/change-requests/2026-12-25-client-issues-round-1.md`). Open: owner reads and publishes the 15 category intro drafts;
+  round 2 = photos (rows 1, 20, 70, 86, 94, 103, 105), Office Combo banner (BS model), compare cards; client: mouse pad specs
+  (P008–P039), K768VI-PRO keys, K596-RGB, K705WG-R-PRO switch, K717WB description file, M806 version, P022/P039 wrist rests.
 - [ ] **New redragonzone products (2026-12-23):** fresh export `../reddragon-live-export-2026-12-23` (666 products). 12 new ones
   imported as CMS drafts #688–699 (backup `before-new-products-20261223-104851`; only these 12 were in the import):
   K774-WL, K784-WL (client's "Valo"), K786-WL, K711GBP-WL, K710W-WL, K556BP-RGB-M, M807-ULT, M732-WL, M733-ULT, M921-WL, H931, H386-PRO.
+  All 12 tagged New Arrivals, and the 7 on the client's list also Featured (24 Dec, backup `before-new-arrivals-new12-*`); they show once published.
   They have specs and box contents but no photos (the client folders have none for these editions), and the description is a driver
   note to clear. Not done: 6 new versions of existing products (K686-PRO-M BP, K673-PRO-M WG, H510-ULT, H510W-PRO,
   K723-RGB-PRO-JP, K768-WL WG). redragonzone keeps specs and box contents per product, not per version (its H510 page now lists the H510-ULT box), so
