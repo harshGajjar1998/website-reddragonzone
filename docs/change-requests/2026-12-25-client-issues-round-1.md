@@ -44,3 +44,17 @@ K556-SE-BLUE, M997-ULT and the other version pages open on the right version and
 compare column and photos; K768VI-PRO's panel lists its driver and manual; Where to Buy shows RU/RS/US/IN flags
 and Micro Center under Nearby; K556-PRO's table says Wired, 2.4 GHz, Bluetooth; 7176 says Magnetic with no
 duplicate Switches row; no sideways scroll.
+
+## Round 2 (25 Dec): content changes on staging, no code
+
+- **Compare cards:** `src/data/compare.ts` builds the card summary from switch, layout and connection when the CMS has no summary, so the cards match the table (row 119).
+- **Category introductions:** all 15 category drafts are published (backup `before-publish-cats-20261225-191250`).
+- **Office Combo banner:** 3 slides, BS-7640, BS-8804 and BS-7641, linking to their pages (row 55).
+- **Client photos** (backup `before-client-photos-20261225-*`; 34 photos, 1600×1600, white backgrounds made transparent; revision note "Client issues 24 Dec: photos"):
+  - K701W-RGB-M version: the client's white K701W photos;
+  - K526SP-PRO version: the client's black K526SP-PRO photos (the main gallery keeps the white K526WB photo);
+  - K767-WL-M and M995: galleries replaced with the client's own photos only;
+  - K757W-WL: the grey K757GG-WL photos removed.
+- **Status workbook:** `reddragon-cms/docs/client-requests/Client Issues/Redragon_Website_V1.0_EN - status 2026-12-25.xlsx` (the client's file is left as it was).
+
+**Verify:** on staging, /office/combo/ shows the 3 BS slides; k767-wl-m, m995, k526sp-pro and the K701W version show the new photos; no sideways scroll at 1440, 1024 or 390.
