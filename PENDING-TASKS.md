@@ -6,6 +6,32 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 `Figma/Red Dragonzone V1.fig/` instead (how: memory note `redragon-figma`).
 
 ## Next
+- [ ] **New redragonzone products (2026-12-23):** fresh export `../reddragon-live-export-2026-12-23` (666 products). 12 new ones
+  imported as CMS drafts #688–699 (backup `before-new-products-20261223-104851`; only these 12 were in the import):
+  K774-WL, K784-WL (client's "Valo"), K786-WL, K711GBP-WL, K710W-WL, K556BP-RGB-M, M807-ULT, M732-WL, M733-ULT, M921-WL, H931, H386-PRO.
+  They have specs and box contents but no photos (the client folders have none for these editions), and the description is a driver
+  note to clear. Not done: 6 new versions of existing products (K686-PRO-M BP, K673-PRO-M WG, H510-ULT, H510W-PRO,
+  K723-RGB-PRO-JP, K768-WL WG). redragonzone keeps specs and box contents per product, not per version (its H510 page now lists the H510-ULT box), so
+  only name, tagline and manual per version are known: wait for client specs and photos. 4 products gone from redragonzone
+  (VISION ARGB, BS-7162, GW900, GW800) taken off the site on 24 Dec (backup `before-hide-removed-*`). Never run the full
+  import: its dry run would update 648 products and add 2,522 old-site photos and 290 colours.
+- [ ] **Client's Featured + New Arrivals list (2026-12-22, CMS `docs/client-requests/Copy of Gaming&Office_New Arrival and Featured Products.xlsx`):**
+  live on staging (backups `before-client-tags-*`, `before-featured-cards-*`, `before-featured-grid-*`): 17 products carry both
+  tags, 16 old ones untagged; Gaming/Office Featured cards and the Gaming phone list show the client's products (23 Dec).
+  About banner text live (backup `before-about-hero-*`). Not on the site, ask the client: Valo 7767, LEVIA K786-WL,
+  K774-WL, K686-PRO-M, M807-ULT, M733-WL, M732-WL, H931 MATRIX, H510-Ult, G831, G903, G715, BM-4175. Home banner (CMS, backup `before-home-hero-*`):
+  M829OB-WL, H894, K686RGB-M (= client's K686-PRO-M, also tagged), G820 (1 old-site photo, no small photos; ask the client).
+  BK-7114BG tagline is all capitals.
+- [ ] **Client photos first (2026-12-22):** the client says redragonzone.com photos are AI-made, so client photos (the 4
+  `Redragon-Shop-Zone/product_photos_collected/PRODUCT CONTENT-…` folders) replace them wherever possible. Report:
+  `../Redragon-photo-sources-2026-12-22.xlsx` (script: CMS `tools/catalogue-photos/photo_source_report.py`). On 665 products: 12,175 photos,
+  5,369 from the client, 7,355 from redragonzone (2,439 product photos, 3,383 banners, 1,243 features, 291 lifestyle).
+  The client folders have no banners and few feature or lifestyle pictures. "New Website work file" holds manuals only.
+  The product groups: 286 have unused client photos (check each, then replace); 22 have used all their client photos; 211 have
+  no client photos; 141 only have redragonzone banners, features or lifestyle pictures. 57 client folders (549 photos) are for
+  models not on the site. Note: K732WLB-RGB-PRO banners and features are from redragonzone (downloaded 13 Dec), not the client.
+  Owner to decide: keep the redragonzone photos where there's no client photo, or remove them (recommended: keep them, and ask the
+  client for the missing ones). Then plan the replacement; back up the DB first.
 - [ ] **Client round 21 Dec 2026: on staging** (website aa3e5e6 + c303d7e, CMS b255b55; DB backups `before-news-categories-*`,
   `before-menu-six-*`, `before-cabinet-comic-*`, `before-news-import-*` on the server). Done: YouTube → @redragon_channel; combined
   categories filter and compare one product type (coolers merged as "Cooler", "PC case" → "PC Cabinet"); About "Subscribe to
@@ -27,7 +53,7 @@ Design source: Figma "Red Dragonzone V1" (`CJElvK5XeCWL1a7hc9QnOZ`), section "Ch
 - [x] **Colours, 3 missing products, search (2026-12-20), on staging:** 464 colour labels corrected from the photos on 311 products
   (`products:correct-colours`), K568 RGB, K710W-RGB-PRO and M686 added, the broken M918AKB-PRO photo replaced, search on
   the sample pages and version picks from Search fixed. CMS fede79f. DB backup on the server: `database/before-colours-20261220.sqlite`.
-- [ ] **Send the client `../redragon-catalogue/client-sheet/2026-12-20-Redragon-product-check.xlsx`** (every SKU with photo and
+- [ ] **Send the client `../redragon-catalogue/client-sheet/2026-12-24-Redragon-client-inputs.xlsx`** (20 Dec check + photos from the old website + their folders not on the site + New products) (every SKU with photo and
   colour, wrong-colour and low-quality photos, data problems, missing content). When it comes back: correct colours, SKU
   codes and specs, remove the wrong-colour photos, load the new photos.
 - [x] **New product pages (design approved 2026-12-19):** built, committed, pushed and on staging with the imports (SKUs, photos,
