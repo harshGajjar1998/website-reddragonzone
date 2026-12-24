@@ -28,7 +28,9 @@ const SHOW_OPTIONS = [12, 24, 36];
 const DEFAULT_SHOW = SHOW_OPTIONS[0];
 const LARGE_CARDS = 2;
 
-type Sort = "featured" | "az" | "za";
+/** featured: Featured products first, then New Arrivals, then the rest (the CMS order); new: New Arrivals first. */
+type Sort = "featured" | "new" | "az" | "za";
+const tagged = (p: { labels?: { key: string }[] }, key: string) => (p.labels?.some((l) => l.key === key) ? 0 : 1);
 
 /* ------------------------------------------------------------------
    Sidebar filters (Figma "Frame 98")
@@ -355,6 +357,8 @@ export default function CategoryListing({ category, products, page, type }: Cate
         (!q || p.name.toLowerCase().includes(q) || p.tagline.toLowerCase().includes(q)) &&
         active.every((set) => (p.filterTags ?? p.tags)?.some((t) => set.has(t))),
     );
+    // (sort is stable: the rest keep the list's own order)
+    if (sort === "new") list.sort((a, b) => tagged(a, "new-arrivals") - tagged(b, "new-arrivals"));
     if (sort === "az") list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === "za") list.sort((a, b) => b.name.localeCompare(a.name));
     return list;
@@ -409,7 +413,8 @@ export default function CategoryListing({ category, products, page, type }: Cate
       onChange={(e) => setSort(e.target.value as Sort)}
       className={`h-full w-full cursor-pointer appearance-none bg-transparent outline-none ${className}`}
     >
-      <option value="featured">Feature</option>
+      <option value="featured">Featured</option>
+      <option value="new">New Arrivals</option>
       <option value="az">Name A–Z</option>
       <option value="za">Name Z–A</option>
     </select>
@@ -446,8 +451,9 @@ export default function CategoryListing({ category, products, page, type }: Cate
             Filters
             {activeCount > 0 && <span className="text-[rgba(230,0,18,1)]">({activeCount})</span>}
           </button>
-          <label className="relative flex h-10 w-[103px] items-center rounded-[4px] border border-[#9f9e9e]">
-            {sortSelect("pr-8 pl-4 font-lexend-deca text-[12px] text-ink")}
+          {/* 120px: room for "New Arrivals" */}
+          <label className="relative flex h-10 w-[120px] items-center rounded-[4px] border border-[#9f9e9e]">
+            {sortSelect("pr-7 pl-3 font-lexend-deca text-[12px] text-ink")}
             <span className="pointer-events-none absolute right-2">
               <ArrowDown />
             </span>
@@ -551,7 +557,8 @@ export default function CategoryListing({ category, products, page, type }: Cate
                 onChange={(e) => setSort(e.target.value as Sort)}
                 className={`h-full w-full cursor-pointer appearance-none bg-transparent pr-8 pl-2 outline-none ${toolbarText} ${office ? "text-ink" : "text-ink/70"}`}
               >
-                <option value="featured">Feature</option>
+                <option value="featured">Featured</option>
+                <option value="new">New Arrivals</option>
                 <option value="az">Name A–Z</option>
                 <option value="za">Name Z–A</option>
               </select>
