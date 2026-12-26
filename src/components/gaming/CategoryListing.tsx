@@ -28,7 +28,7 @@ const SHOW_OPTIONS = [12, 24, 36];
 const DEFAULT_SHOW = SHOW_OPTIONS[0];
 const LARGE_CARDS = 2;
 
-/** featured: Featured products first, then New Arrivals, then the rest (the CMS order); new: New Arrivals first. */
+/** featured: New Arrivals first, then Featured products, then the rest (the CMS order); new: New Arrivals first. */
 type Sort = "featured" | "new" | "az" | "za";
 const tagged = (p: { labels?: { key: string }[] }, key: string) => (p.labels?.some((l) => l.key === key) ? 0 : 1);
 

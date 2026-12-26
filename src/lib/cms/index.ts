@@ -110,7 +110,7 @@ const names = (text: string, option: string) =>
   [option, option.replace(/\s*\(.*\)$/, "")].some((o) => o && new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRe(o)}(?![\\p{L}\\p{N}])`, "iu").test(text));
 
 /** Tags that lead every product list, in this order */
-const LIST_ORDER = ["featured", "new-arrivals"];
+const LIST_ORDER = ["new-arrivals", "featured"];
 const TAG_FILTER = "Tags";
 const tagOption = (name: string) => `${TAG_FILTER}: ${name}`;
 
@@ -119,7 +119,7 @@ const tagOption = (name: string) => `${TAG_FILTER}: ${name}`;
  * tags ("CPU Coolers", "RGB Mice") rather than the CMS filter options, so a product also matches an
  * option its name, tagline, tags or specs name. Without spec filters, tags no filter covers become a "Type" group, and
  * options no product matches are left out. Versions without a page of their own follow their product as cards
- * of their own (versionCards()), as the old site listed them. Products tagged Featured lead the list, then New Arrivals.
+ * of their own (versionCards()), as the old site listed them. Products tagged New Arrivals lead the list (in the CMS order, which the client ranks), then Featured.
  */
 export function listingFor<C extends GamingCategory>(category: C, list: GamingProduct[]): { category: C; products: GamingProduct[] } {
   const place = (p: GamingProduct) => {
