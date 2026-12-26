@@ -17,3 +17,6 @@ Five ranked products are drafts waiting for specs: K774-WL, K784-WL, M807-ULT, M
 
 ## Verify
 On a category page, for example /gaming/keyboards/, the first cards follow the client's rank (K686RGB-M, K673WB-RGB-M, K786-WL, K710W-WL…). Drafts aren't shown.
+
+## Follow-up: version cards stay with their product
+On staging, version cards (for example Thale G833 on the G902 page, or Zeus Ultra H510-ULT) fell to the bottom group, because version cards carry no tags. `listingFor()` now sorts products first and then adds each product's version cards right behind it.

@@ -126,8 +126,9 @@ export function listingFor<C extends GamingCategory>(category: C, list: GamingPr
     const at = LIST_ORDER.findIndex((key) => p.labels?.some((l) => l.key === key));
     return at < 0 ? LIST_ORDER.length : at;
   };
-  // (sort is stable: within each group the CMS order stays)
-  const inCategory = productsIn(list, category.slug).flatMap((p) => [p, ...versionCards(p)]).sort((a, b) => place(a) - place(b));
+  // (sort is stable: within each group the CMS order stays). Version cards carry no tags, so they are added after
+  // the sort and stay right behind their product.
+  const inCategory = productsIn(list, category.slug).sort((a, b) => place(a) - place(b)).flatMap((p) => [p, ...versionCards(p)]);
   const options = category.filters.flatMap((g) => g.options);
   // Spec filters ("Connection: Wired") already hold what the old tags said (the CMS filled them from the tags),
   // so a "Type" group of leftover tags is only built for categories with written filters.
