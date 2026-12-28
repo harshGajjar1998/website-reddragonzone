@@ -1,17 +1,22 @@
 # Production: builds the static site here (the EC2 server has 1 GB, too little for a Next.js build), uploads it
 # to the AWS Singapore server with rsync, then runs deploy/aws/site-release.sh there (switches the release,
-# refreshes the old-site redirects, clears CloudFront). Runs by hand (Actions → Run workflow) and when the
-# production CMS publishes (CMS_GITHUB_WORKFLOW=deploy-aws.yml). Add a push trigger for the production
-# branch once it is decided; never this staging branch.
+# refreshes the old-site redirects). Runs on pushes to main (the production branch), by hand (Actions → Run
+# workflow) and when the production CMS publishes (CMS_GITHUB_WORKFLOW=deploy-aws.yml, CMS_GITHUB_REF=main).
+# Staging deploys from feature/cms-integration with deploy-hostinger.yml; merge to main to release.
 #
 # Repository settings → Environments → "production":
-#   variables  PROD_CMS_API_URL (https://cms.example.com)
+#   variables  PROD_CMS_API_URL (https://cms.redragonzone.com)
 #   secrets    PROD_SSH_KEY (private key of a key pair whose public half is in redragon's authorized_keys),
 #              PROD_SSH_HOST (Elastic IP), PROD_SSH_KNOWN_HOSTS (output of: ssh-keyscan -t ed25519 <Elastic IP>),
 #              BUILD_STATUS_TOKEN (same value as the CMS .env, optional: lets the admin show "Website up to date")
+#   PROD_PRE_DNS_IP (variable, temporary): while redragonzone.com still points at the old site, set it to the
+#              server's IP: the build then reaches the new CMS by IP and accepts its temporary certificate.
+#              Delete it once DNS points at the server and the Let's Encrypt certificate is in place.
 name: Deploy to production (AWS)
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       reason:
@@ -19,7 +24,7 @@ on:
         required: false
         default: Manual deploy
 
-run-name: ${{ inputs.reason }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.reason || github.event.head_commit.message }}
 
 # One deploy at a time; a publish during a deploy queues (only the newest waits)
 concurrency:
@@ -38,14 +43,23 @@ jobs:
       CMS_API_URL: ${{ vars.PROD_CMS_API_URL }}
       BUILD_STATUS_TOKEN: ${{ secrets.BUILD_STATUS_TOKEN }}
     steps:
+      - name: Before the DNS switch, reach the new server by IP
+        if: ${{ vars.PROD_PRE_DNS_IP != '' }}
+        env:
+          IP: ${{ vars.PROD_PRE_DNS_IP }}
+        run: |
+          echo "$IP cms.redragonzone.com www.redragonzone.com" | sudo tee -a /etc/hosts
+          echo "NODE_TLS_REJECT_UNAUTHORIZED=0" >> "$GITHUB_ENV"
+          echo "CURL_K=-k" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v4
 
       - name: Tell the CMS a build started
         run: |
-          version=$(curl -fsS --max-time 10 "$CMS_API_URL/api/public/version" | jq -r '.data.version')
+          version=$(curl ${CURL_K:-} -fsS --max-time 10 "$CMS_API_URL/api/public/version" | jq -r '.data.version')
           echo "CMS_VERSION=$version" >> "$GITHUB_ENV"
           [ -n "$BUILD_STATUS_TOKEN" ] || exit 0
-          curl -fsS --max-time 10 -o /dev/null -X POST "$CMS_API_URL/api/build-status" \
+          curl ${CURL_K:-} -fsS --max-time 10 -o /dev/null -X POST "$CMS_API_URL/api/build-status" \
             -H "Authorization: Bearer $BUILD_STATUS_TOKEN" -H 'Accept: application/json' \
             --data-urlencode "state=building" --data-urlencode "version=$version" || true
 
@@ -85,6 +99,6 @@ jobs:
         run: |
           [ -n "$BUILD_STATUS_TOKEN" ] || exit 0
           if [ "$OUTCOME" = success ]; then state=ok; msg=""; else state=failed; msg="The website update failed. The live site is unchanged."; fi
-          curl -fsS --max-time 10 -o /dev/null -X POST "$CMS_API_URL/api/build-status" \
+          curl ${CURL_K:-} -fsS --max-time 10 -o /dev/null -X POST "$CMS_API_URL/api/build-status" \
             -H "Authorization: Bearer $BUILD_STATUS_TOKEN" -H 'Accept: application/json' \
             --data-urlencode "state=$state" --data-urlencode "version=${CMS_VERSION:-0}" --data-urlencode "message=$msg" || true
