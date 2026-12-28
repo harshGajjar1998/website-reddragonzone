@@ -191,7 +191,7 @@ export default function BlogListing({
           </div>
         ))}
         {filtered.length === 0 && (
-          <p className="py-16 text-center font-lexend text-[16px] text-[#111]/60">No articles in this category yet.</p>
+          <p className="py-16 text-center font-lexend text-[16px] text-[#111]/60">Coming soon</p>
         )}
       </div>
 
