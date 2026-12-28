@@ -1,0 +1,90 @@
+# Production: builds the static site here (the EC2 server has 1 GB, too little for a Next.js build), uploads it
+# to the AWS Singapore server with rsync, then runs deploy/aws/site-release.sh there (switches the release,
+# refreshes the old-site redirects, clears CloudFront). Runs by hand (Actions → Run workflow) and when the
+# production CMS publishes (CMS_GITHUB_WORKFLOW=deploy-aws.yml). Add a push trigger for the production
+# branch once it is decided; never this staging branch.
+#
+# Repository settings → Environments → "production":
+#   variables  PROD_CMS_API_URL (https://cms.example.com)
+#   secrets    PROD_SSH_KEY (private key of a key pair whose public half is in redragon's authorized_keys),
+#              PROD_SSH_HOST (Elastic IP), PROD_SSH_KNOWN_HOSTS (output of: ssh-keyscan -t ed25519 <Elastic IP>),
+#              BUILD_STATUS_TOKEN (same value as the CMS .env, optional: lets the admin show "Website up to date")
+name: Deploy to production (AWS)
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Why (shown in the run title)
+        required: false
+        default: Manual deploy
+
+run-name: ${{ inputs.reason }}
+
+# One deploy at a time; a publish during a deploy queues (only the newest waits)
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 30
+    env:
+      CMS_API_URL: ${{ vars.PROD_CMS_API_URL }}
+      BUILD_STATUS_TOKEN: ${{ secrets.BUILD_STATUS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tell the CMS a build started
+        run: |
+          version=$(curl -fsS --max-time 10 "$CMS_API_URL/api/public/version" | jq -r '.data.version')
+          echo "CMS_VERSION=$version" >> "$GITHUB_ENV"
+          [ -n "$BUILD_STATUS_TOKEN" ] || exit 0
+          curl -fsS --max-time 10 -o /dev/null -X POST "$CMS_API_URL/api/build-status" \
+            -H "Authorization: Bearer $BUILD_STATUS_TOKEN" -H 'Accept: application/json' \
+            --data-urlencode "state=building" --data-urlencode "version=$version" || true
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build (static export → out/)
+        run: pnpm build
+
+      - name: Upload and release
+        env:
+          SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          SSH_HOST: ${{ secrets.PROD_SSH_HOST }}
+          KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+        run: |
+          [ -f out/index.html ] || { echo "The build made no homepage"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          SSH="ssh -i $HOME/.ssh/id_deploy -o IdentitiesOnly=yes -o BatchMode=yes"
+          # Only changed files travel (checksums, since a fresh build gives every file a new time)
+          rsync -az --delete --checksum -e "$SSH" out/ "redragon@$SSH_HOST:/var/www/redragon-site/incoming/"
+          $SSH "redragon@$SSH_HOST" /var/www/redragon-cms/current/deploy/aws/site-release.sh
+
+      - name: Tell the CMS how it went
+        if: always()
+        env:
+          OUTCOME: ${{ job.status }}
+        run: |
+          [ -n "$BUILD_STATUS_TOKEN" ] || exit 0
+          if [ "$OUTCOME" = success ]; then state=ok; msg=""; else state=failed; msg="The website update failed. The live site is unchanged."; fi
+          curl -fsS --max-time 10 -o /dev/null -X POST "$CMS_API_URL/api/build-status" \
+            -H "Authorization: Bearer $BUILD_STATUS_TOKEN" -H 'Accept: application/json' \
+            --data-urlencode "state=$state" --data-urlencode "version=${CMS_VERSION:-0}" --data-urlencode "message=$msg" || true
