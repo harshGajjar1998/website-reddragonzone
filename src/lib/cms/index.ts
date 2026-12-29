@@ -89,10 +89,20 @@ export type LandingPage = {
 );
 
 /** CMS text page (Privacy Policy, Careers, …) at /<slug>/ */
-export type TextPage = { slug: string; title: string; intro: string; updated?: string; sections: { heading: string; paragraphs: string[] }[] };
+export type TextSections = { heading: string; paragraphs: string[] }[];
+export type TextPage = {
+  slug: string; title: string; intro: string; updated?: string; sections: TextSections;
+  /** Chinese version (Privacy Policy): when present the page shows an English | 简体中文 switch */
+  zh?: { title: string; intro: string; updated?: string; sections: TextSections };
+};
 
 /** Search-engine and link-preview text for one page. Empty CMS fields are left out, so pages fall back to their own text. */
 export type PageSeo = { title?: string; description?: string; image?: string; updated?: string };
+
+const textSections = (list?: { heading: string | null; paragraphs: (string | null)[] | null }[] | null): TextSections =>
+  (list ?? []).map((s) => ({ heading: s.heading ?? "", paragraphs: (s.paragraphs ?? []).filter((x): x is string => !!x) }));
+/** "2026-12-07" → "2026 年 12 月 7 日" */
+const zhDate = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return m && d ? `${y} 年 ${m} 月 ${d} 日` : iso; };
 
 /** The whole site, fetched once per build and shared by every page. */
 export const getContent = cache(async (): Promise<SiteContent> => adapt(await fetchBundle()));
@@ -192,7 +202,10 @@ function adapt(b: CmsBundle): SiteContent {
       title: p.title,
       intro: p.intro ?? "",
       ...(p.updated ? { updated: longDate(p.updated) } : {}),
-      sections: (p.sections ?? []).map((s) => ({ heading: s.heading ?? "", paragraphs: (s.paragraphs ?? []).filter(Boolean) })),
+      sections: textSections(p.sections),
+      ...((p.sections_zh ?? []).length || p.title_zh
+        ? { zh: { title: p.title_zh || p.title, intro: p.intro_zh ?? "", ...(p.updated ? { updated: zhDate(p.updated) } : {}), sections: textSections(p.sections_zh) } }
+        : {}),
     })),
     landingPages: (b.collections.landing_pages ?? []).map((p) => landingPage(p, products, [...gaming.categories, ...office.categories], dims)),
     blog: {

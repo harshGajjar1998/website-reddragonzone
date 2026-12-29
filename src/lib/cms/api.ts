@@ -184,7 +184,10 @@ export type CmsBundle = {
     }[];
     awards: { id: number; title: Str; publication: Str; date: Str; description: Str }[];
     /** CMS "Text pages": Privacy Policy, Careers, …, each at /<slug>/ */
-    text_pages?: (CmsSeo & { id: number; slug: Str; title: Str; intro: Str; updated: Str; sections: { heading: Str; paragraphs: Str[] }[] })[];
+    text_pages?: (CmsSeo & {
+      id: number; slug: Str; title: Str; intro: Str; updated: Str; sections: { heading: Str; paragraphs: Str[] }[];
+      title_zh?: Str; intro_zh?: Str; sections_zh?: { heading: Str; paragraphs: Str[] }[] | null;
+    })[];
     /** CMS "Landing pages" (U7.5): Product launch / Promotion templates, each at /<slug>/ */
     landing_pages?: (CmsSeo & CmsLandingPage)[];
     /** Retired 2026-12-08 (the Support list uses the catalogue); older CMS builds still send it */
