@@ -9,7 +9,7 @@
 #   secrets    PROD_SSH_KEY (private key of a key pair whose public half is in redragon's authorized_keys),
 #              PROD_SSH_HOST (Elastic IP), PROD_SSH_KNOWN_HOSTS (output of: ssh-keyscan -t ed25519 <Elastic IP>),
 #              BUILD_STATUS_TOKEN (same value as the CMS .env, optional: lets the admin show "Website up to date")
-#   PROD_PRE_DNS_IP (variable, temporary): while redragonzone.com still points at the old site, set it to the
+#   PROD_PRE_DNS_IP (variable, temporary): while the CMS's name doesn't point at the server yet, set it to the
 #              server's IP: the build then reaches the new CMS by IP and accepts its temporary certificate.
 #              Delete it once DNS points at the server and the Let's Encrypt certificate is in place.
 name: Deploy to production (AWS)
@@ -48,7 +48,9 @@ jobs:
         env:
           IP: ${{ vars.PROD_PRE_DNS_IP }}
         run: |
-          echo "$IP cms.redragonzone.com www.redragonzone.com" | sudo tee -a /etc/hosts
+          # The CMS's own name (PROD_CMS_API_URL: the temporary test name or cms.redragonzone.com)
+          cms="${CMS_API_URL#*://}"; cms="${cms%%/*}"
+          echo "$IP $cms cms.redragonzone.com www.redragonzone.com" | sudo tee -a /etc/hosts
           echo "NODE_TLS_REJECT_UNAUTHORIZED=0" >> "$GITHUB_ENV"
           echo "CURL_K=-k" >> "$GITHUB_ENV"
 
