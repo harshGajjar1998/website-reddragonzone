@@ -235,16 +235,20 @@ export const supportProducts = (catalogue: Catalogue): SupportProduct[] =>
 
 const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-/** Matches a search term or card slug to one product. */
+/**
+ * Matches a search term or card slug to one product. Versions count too: the model on a customer's box is
+ * often a version of a product (M735-WL on the M735BP-WL page), and its files are on that product.
+ * Exact slug, model or version model first; then the term anywhere in the names, models or keywords.
+ */
 // API: dynamic data – replace with the product search endpoint
 export function findSupportProduct(catalogue: Catalogue, query: string): SupportProduct | undefined {
   const term = normalize(query);
   if (!term) return undefined;
-  const all = supportProducts(catalogue);
-  return (
-    all.find((p) => normalize(p.slug) === term) ??
-    all.find((p) => normalize(`${p.slug} ${p.name} ${p.model}`).includes(term))
-  );
+  const models = (p: Catalogue["products"][number]) => [p.slug, p.model ?? "", ...(p.versions ?? []).map((v) => v.label)].map(normalize);
+  const text = (p: Catalogue["products"][number]) =>
+    normalize([p.slug, p.name, p.model ?? "", p.keywords ?? "", ...(p.versions ?? []).flatMap((v) => [v.label, v.name])].join(" "));
+  const hit = catalogue.products.find((p) => models(p).includes(term)) ?? catalogue.products.find((p) => text(p).includes(term));
+  return hit && fromCatalogue(hit, categoryOf(catalogue, hit)?.label);
 }
 
 /** Finder URL for a search term or slug; `section` jumps to a download group. */
