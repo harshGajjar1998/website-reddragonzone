@@ -21,12 +21,12 @@ const kindSlug = (option: string) =>
 const TAG_GROUP = "Tags";
 
 /**
- * "Show N": later pages hold N small cards (rows of 3), page 1 the 2 large cards on top plus N small ones.
- * N is a multiple of 6, so rows fill on desktop (3 across) and mobile (2 across).
+ * "Show N": every page holds N cards of one size (owner, 31 Dec 2026: no large cards; the category's optional
+ * "Banner above the products" takes their place on page 1). N is a multiple of 6, so rows fill on desktop
+ * (3 across) and mobile (2 across).
  */
 const SHOW_OPTIONS = [12, 24, 36];
 const DEFAULT_SHOW = SHOW_OPTIONS[0];
-const LARGE_CARDS = 2;
 
 /** featured: New Arrivals first, then Featured products, then the rest (the CMS order); new: New Arrivals first. */
 type Sort = "featured" | "new" | "az" | "za";
@@ -313,8 +313,7 @@ export default function CategoryListing({ category, products, page, type }: Cate
     }
   }, [page]);
 
-  const otherSize = show ?? DEFAULT_SHOW;
-  const firstSize = otherSize + LARGE_CARDS;
+  const perPage = show ?? DEFAULT_SHOW;
 
   const link = (p: number, kind: string | undefined) => {
     const q = new URLSearchParams();
@@ -364,12 +363,9 @@ export default function CategoryListing({ category, products, page, type }: Cate
     return list;
   }, [scoped, groups, typeGroup, query, selected, sort]);
 
-  const total = visible.length <= firstSize ? 1 : 1 + Math.ceil((visible.length - firstSize) / otherSize);
+  const total = Math.max(1, Math.ceil(visible.length / perPage));
   const current = Math.min(Math.max(page, 1), total);
-  const start = current === 1 ? 0 : firstSize + (current - 2) * otherSize;
-  const pageItems = visible.slice(start, start + (current === 1 ? firstSize : otherSize));
-  const large = current === 1 ? pageItems.slice(0, LARGE_CARDS) : [];
-  const small = current === 1 ? pageItems.slice(LARGE_CARDS) : pageItems;
+  const pageItems = visible.slice((current - 1) * perPage, current * perPage);
 
   const { listing } = category;
   const office = category.range === "office";
@@ -606,17 +602,9 @@ export default function CategoryListing({ category, products, page, type }: Cate
               </div>
             )}
 
-            {large.length > 0 && (
-              <div className="flex gap-4">
-                {large.map((p) => (
-                  <ProductCard key={productHref(p)} product={p} size="large" />
-                ))}
-              </div>
-            )}
-
-            {small.length > 0 && (
+            {pageItems.length > 0 && (
               <div className="grid grid-cols-[repeat(3,308px)] gap-4">
-                {small.map((p) => (
+                {pageItems.map((p) => (
                   <ProductCard key={productHref(p)} product={p} size="small" />
                 ))}
               </div>
