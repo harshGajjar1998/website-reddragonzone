@@ -8,7 +8,8 @@
     "preview:cms": "node scripts/optimize-images.mjs && node scripts/cms-preview.mjs",
     "build": "node scripts/optimize-images.mjs && node scripts/build.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check": "node scripts/check-site.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

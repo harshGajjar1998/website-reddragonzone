@@ -108,7 +108,6 @@ export const storeCountries = [
   "Russia",
   "Serbia",
   "South Africa",
-  "South America",
   "Syria",
   "Tunisia",
   "United States",
